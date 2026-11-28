@@ -20,6 +20,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: node scripts/check-content.mjs
+      - name: Local database seed matches the content
+        run: node scripts/db-seed.mjs && git diff --exit-code ../docker/db/02-seed.sql
       - run: npm run build
       - run: node scripts/check-build.mjs
       - name: Contact function scenarios

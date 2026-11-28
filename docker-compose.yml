@@ -1,0 +1,40 @@
+# Local development only: a PostgreSQL database with the portfolio content
+# loaded, and Adminer to browse it in the browser. The live site does not use
+# this; see docs/DOCKER.md.
+#
+#   docker compose up -d      start (first run loads docker/db/*.sql)
+#   docker compose down       stop (data is kept)
+#   docker compose down -v    stop and delete the data (next start reloads it)
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio_local   # local only, never used in production
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  adminer:
+    image: adminer:4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  pgdata:
