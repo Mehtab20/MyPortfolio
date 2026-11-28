@@ -3,40 +3,24 @@ import { experience, education } from '../../data/site';
 import SectionHead from './SectionHead';
 
 export default function Path() {
+  const items = [
+    ...experience.map((x) => ({ key: x.title, when: x.when, title: x.title, org: `${x.org} · ${x.where}`, body: x.body, href: x.href })),
+    ...education.map((e) => ({ key: e.degree, when: e.when, title: e.degree, org: e.school, body: e.body })),
+  ];
   return (
-    <section id="path" className="s-section" aria-labelledby="path-title">
+    <section id="experience" className="s-section" aria-labelledby="exp-title">
       <div className="s-container">
-        <SectionHead id="path-title" n="04" label="Experience & education" title={['Where the work ', { em: 'happened.' }]} />
-        <div className="s-path">
-          <div>
-            <h3 className="s-label">Experience</h3>
-            {experience.map((x) => (
-              <article key={x.title} className="s-entry" data-reveal>
-                <div className="s-entry__top">
-                  <h4>{x.href ? <Link to={x.href}>{x.title}</Link> : x.title}</h4>
-                  <span className="s-entry__when">{x.when}</span>
-                </div>
-                <p className="s-entry__org">{x.org} · {x.where}</p>
-                <p className="s-entry__body">{x.body}</p>
-                <p className="s-tags">{x.tags.map((t) => <span key={t}>{t}</span>)}</p>
-              </article>
-            ))}
-          </div>
-          <div>
-            <h3 className="s-label">Education</h3>
-            {education.map((e) => (
-              <article key={e.degree} className="s-entry" data-reveal>
-                <div className="s-entry__top">
-                  <h4>{e.degree}</h4>
-                  <span className="s-entry__when">{e.when}</span>
-                </div>
-                <p className="s-entry__org">{e.school}</p>
-                <p className="s-entry__body">{e.body}</p>
-                {e.courses.length > 0 && <p className="s-tags">{e.courses.map((c) => <span key={c}>{c}</span>)}</p>}
-              </article>
-            ))}
-          </div>
-        </div>
+        <SectionHead id="exp-title" eyebrow="Journey" title={['Experience & ', { em: 'education' }]} />
+        <ol className="s-timeline">
+          {items.map((it) => (
+            <li key={it.key} data-reveal>
+              <p className="s-when">{it.when}</p>
+              <h3>{it.href ? <Link to={it.href}>{it.title}</Link> : it.title}</h3>
+              <p className="s-org">{it.org}</p>
+              <p className="s-body">{it.body}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
