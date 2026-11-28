@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { experience, education } from '../../data/site';
+import { useContent } from '../../data/site';
 import SectionHead from './SectionHead';
 
 export default function Path() {
+  const { experience, education } = useContent();
   const items = [
     ...experience.map((x) => ({ key: x.title, when: x.when, title: x.title, org: `${x.org} · ${x.where}`, body: x.body, href: x.href })),
     ...education.map((e) => ({ key: e.degree, when: e.when, title: e.degree, org: e.school, body: e.body })),

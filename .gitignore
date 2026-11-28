@@ -27,3 +27,7 @@ backend/portfolio.sqlite
 *.sw?
 *.local
 dist-ssr
+
+# Convex: generated on deploy; local dev settings
+frontend/convex/_generated/
+.env.local

@@ -1,7 +1,7 @@
 import SiteLayout from '../components/site/SiteLayout';
 import { Icon } from '../components/site/Icons';
 import { usePageMeta, useReveal } from '../components/site/hooks';
-import { profile, experience, education, work, toolkit } from '../data/site';
+import { useContent } from '../data/site';
 
 /*
  * Résumé generated from src/content — the same verified facts as the site.
@@ -9,6 +9,7 @@ import { profile, experience, education, work, toolkit } from '../data/site';
  * "Print / save as PDF" uses the print stylesheet in styles/site.css.
  */
 export default function Resume() {
+  const { profile, experience, education, work, toolkit } = useContent();
   usePageMeta({
     title: `Résumé — ${profile.name}`,
     description: `${profile.name}: ${profile.positioning.join(', ')}. Experience, projects, skills and education.`,
