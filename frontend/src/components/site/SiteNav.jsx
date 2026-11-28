@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from './Icons';
 import { profile } from '../../data/site';
+import portrait from '../../assets/portrait.webp';
 
 export const NAV_ITEMS = [
-  { id: 'work', label: 'Work' },
   { id: 'about', label: 'About' },
-  { id: 'capabilities', label: 'Capabilities' },
-  { id: 'path', label: 'Experience' },
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -30,8 +30,8 @@ export function useSectionNav() {
 function Mark({ onClick }) {
   return (
     <Link to="/" className="s-mono-mark" onClick={onClick} aria-label={`${profile.name}, home`}>
-      <span className="s-mono-mark__glyph" aria-hidden="true">ma</span>
-      <span className="s-mono-mark__name">{profile.name}</span>
+      <img className="s-avatar" src={portrait} alt="" width="34" height="34" />
+      <span className="s-mono-mark__name">Mehtab <em>Akbar</em></span>
     </Link>
   );
 }

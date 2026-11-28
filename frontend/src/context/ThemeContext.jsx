@@ -5,9 +5,9 @@ const ThemeContext = createContext();
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('portfolio-theme') || 'dark';
+      return localStorage.getItem('portfolio-theme') || 'light';
     }
-    return 'dark';
+    return 'light';
   });
 
   const toggleTheme = useCallback(() => {

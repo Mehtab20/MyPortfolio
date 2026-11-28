@@ -1,17 +1,15 @@
 /**
- * Section header: numbered mono label, serif title, optional lede.
- * `title` is an array of parts; strings render plain, { em: 'word' } renders gold italic.
+ * Centred section header: eyebrow, title with one accent word, optional subtitle.
+ * `title` is an array of parts; strings render plain, { em: 'word' } renders in the accent colour.
  */
-export default function SectionHead({ id, n, label, title, lede }) {
+export default function SectionHead({ id, eyebrow, title, subtitle }) {
   return (
-    <header className="s-sec-head" data-reveal>
-      <div>
-        <p className="s-label"><b>{n}</b> — {label}</p>
-        <h2 id={id} className="s-display">
-          {title.map((part, i) => (typeof part === 'string' ? <span key={i}>{part}</span> : <em key={i}>{part.em}</em>))}
-        </h2>
-      </div>
-      {lede && <p className="s-lede">{lede}</p>}
+    <header className="s-head" data-reveal>
+      <p className="s-eyebrow">{eyebrow}</p>
+      <h2 id={id} className="s-display">
+        {title.map((part, i) => (typeof part === 'string' ? <span key={i}>{part}</span> : <em key={i}>{part.em}</em>))}
+      </h2>
+      {subtitle && <p>{subtitle}</p>}
     </header>
   );
 }
