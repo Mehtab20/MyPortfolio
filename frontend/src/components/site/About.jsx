@@ -1,7 +1,8 @@
-import { about, glance, toolkit } from '../../data/site';
+import { useContent } from '../../data/site';
 import SectionHead from './SectionHead';
 
 export default function About() {
+  const { about, glance, toolkit } = useContent();
   const skills = toolkit.filter((g) => !g.learning).flatMap((g) => g.items).slice(0, 14);
   return (
     <section id="about" className="s-section" aria-labelledby="about-title">

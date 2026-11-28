@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { work } from '../../data/site';
+import { useContent } from '../../data/site';
 import SectionHead from './SectionHead';
 
 export function StatusBadge({ status }) {
@@ -8,6 +8,7 @@ export function StatusBadge({ status }) {
 }
 
 export default function Work() {
+  const { work } = useContent();
   const [filter, setFilter] = useState('all');
   const list = filter === 'featured' ? work.filter((p) => p.featured) : work;
   return (

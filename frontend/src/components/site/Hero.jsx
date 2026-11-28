@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import portrait from '../../assets/portrait.webp';
-import { profile } from '../../data/site';
+import { useContent } from '../../data/site';
 import { useSectionNav } from './SiteNav';
 import { Icon } from './Icons';
 
 export default function Hero() {
+  const { profile } = useContent();
   const goTo = useSectionNav();
   const [first, ...rest] = profile.name.split(' ');
   return (

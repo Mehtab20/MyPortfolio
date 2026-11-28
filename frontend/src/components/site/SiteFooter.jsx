@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { profile } from '../../data/site';
+import { useContent } from '../../data/site';
 import { NAV_ITEMS, useSectionNav } from './SiteNav';
 
 export default function SiteFooter() {
+  const { profile } = useContent();
   const goTo = useSectionNav();
   return (
     <footer className="s-footer">

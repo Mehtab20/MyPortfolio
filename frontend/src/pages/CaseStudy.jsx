@@ -5,7 +5,7 @@ import ProjectDiagram, { nodeId } from '../components/site/ProjectDiagram';
 import { StatusBadge } from '../components/site/Work';
 import { Icon } from '../components/site/Icons';
 import { useReveal, usePageMeta } from '../components/site/hooks';
-import { getProject, work } from '../data/site';
+import { useContent } from '../data/site';
 
 export const GRADES = {
   verified: { label: 'Verified · ran it', note: 'I ran this code against sample inputs while reviewing it.' },
@@ -120,6 +120,7 @@ function DiagramExplorer({ project }) {
 }
 
 export default function CaseStudy() {
+  const { getProject, work } = useContent();
   const { slug } = useParams();
   const project = getProject(slug);
   const cs = project?.caseStudy;

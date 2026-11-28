@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { profile } from '../../data/site';
+import { useContent } from '../../data/site';
 import SectionHead from './SectionHead';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Contact() {
+  const { profile } = useContent();
   const email = profile.email;
   const phone = profile.phone;
   const startedAt = useRef(0);
@@ -23,6 +24,26 @@ export default function Contact() {
       return;
     }
     setState({ status: 'sending', msg: '' });
+    const done = () => {
+      setForm({ name: '', email: '', subject: '', message: '', company: '' });
+      setState({ status: 'ok', msg: 'Thanks. Your message has been sent, and I’ll reply by email.' });
+    };
+    // 1. Straight into the admin inbox (Convex), when configured.
+    const url = import.meta.env.VITE_CONVEX_URL;
+    if (url) {
+      try {
+        const [{ ConvexHttpClient }, { anyApi }] = await Promise.all([import('convex/browser'), import('convex/server')]);
+        const res = await new ConvexHttpClient(url).mutation(anyApi.messages.submit, { ...form, startedAt: startedAt.current });
+        if (res?.ok) return done();
+        if (res?.error === 'busy') {
+          setState({ status: 'error', msg: 'Too many messages right now. Please try again in a few minutes.' });
+          return;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    // 2. Fallback: the email pipeline at /api/contact.
     try {
       const r = await fetch('/api/contact', {
         method: 'POST',
@@ -34,8 +55,7 @@ export default function Contact() {
         return;
       }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      setForm({ name: '', email: '', subject: '', message: '', company: '' });
-      setState({ status: 'ok', msg: 'Thanks. Your message has been sent, and I’ll reply by email.' });
+      done();
     } catch (err) {
       console.error(err);
       setState({ status: 'error', msg: `That didn’t go through. You can email me directly at ${email}.` });
