@@ -81,26 +81,7 @@
     <!-- Canonical URL -->
     <link rel="canonical" href="https://www.mehtabakbar.com" />
 
-    <!-- Prevent FOUC -->
-    <script>
-      (function() {
-        document.documentElement.classList.add('js');
-        var saved = null;
-        try { saved = localStorage.getItem('portfolio-theme'); } catch (e) {}
-        if (saved) {
-          document.documentElement.setAttribute('data-theme', saved);
-        }
-        var observer = new MutationObserver(function() {
-          var root = document.getElementById('root');
-          if (root && root.children.length > 1) {
-            var spinner = root.querySelector('style');
-            if (spinner) spinner.remove();
-            observer.disconnect();
-          }
-        });
-        observer.observe(document.getElementById('root') || document.documentElement, { childList: true, subtree: true });
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body class="antialiased">
     <div id="root">
