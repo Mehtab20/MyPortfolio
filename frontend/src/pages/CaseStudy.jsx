@@ -95,6 +95,7 @@ function DiagramExplorer({ project }) {
   const n = all.find((x) => x.id === sel) || first;
   return (
     <div className="s-diagram">
+      <h2 className="s-sr">Architecture diagram</h2>
       <figure className="s-diagram__fig">
         <ProjectDiagram project={project} selected={sel} onSelect={setSel} />
         <figcaption className="s-label s-diagram__hint">Select any part of the diagram to see what it does</figcaption>
