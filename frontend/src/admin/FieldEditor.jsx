@@ -90,14 +90,12 @@ function ListEditor({ name, value, onChange, path }) {
       {value.map((item, i) =>
         objects ? (
           <details key={i} className="adm-item">
-            <summary>
-              <span>{titleOf(item, i)}</span>
-              <span className="adm-item__tools">
-                <button type="button" onClick={(e) => { e.preventDefault(); move(i, -1); }} aria-label={`Move ${titleOf(item, i)} up`}>↑</button>
-                <button type="button" onClick={(e) => { e.preventDefault(); move(i, 1); }} aria-label={`Move ${titleOf(item, i)} down`}>↓</button>
-                <button type="button" onClick={(e) => { e.preventDefault(); remove(i); }} aria-label={`Remove ${titleOf(item, i)}`}>✕</button>
-              </span>
-            </summary>
+            <summary>{titleOf(item, i)}</summary>
+            <div className="adm-item__tools">
+              <button type="button" onClick={() => move(i, -1)} aria-label={`Move ${titleOf(item, i)} up`}>↑</button>
+              <button type="button" onClick={() => move(i, 1)} aria-label={`Move ${titleOf(item, i)} down`}>↓</button>
+              <button type="button" onClick={() => remove(i)} aria-label={`Remove ${titleOf(item, i)}`}>✕</button>
+            </div>
             <FieldEditor value={item} onChange={(x) => set(i, x)} path={`${path}-${i}`} />
           </details>
         ) : (

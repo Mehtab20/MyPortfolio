@@ -4,6 +4,16 @@ import SectionHead from './SectionHead';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// One message per field, written as what to do rather than what went wrong.
+function validate(f) {
+  const e = {};
+  if (!f.name.trim()) e.name = 'Add your name.';
+  if (!f.email.trim()) e.email = 'Add your email so I can reply.';
+  else if (!EMAIL_RE.test(f.email.trim())) e.email = 'Check the email address, for example you@company.com.';
+  if (f.message.trim().length < 10) e.message = 'Write at least 10 characters.';
+  return e;
+}
+
 export default function Contact() {
   const { profile } = useContent();
   const email = profile.email;
@@ -15,12 +25,27 @@ export default function Contact() {
 
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', company: '' });
   const [state, setState] = useState({ status: 'idle', msg: '' });
-  const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const [errors, setErrors] = useState({});
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+    // Clear a field's error as soon as it becomes valid.
+    if (errors[name]) setErrors((prev) => { const next = validate({ ...form, [name]: value }); return { ...prev, [name]: next[name] }; });
+  };
+  const fieldProps = (name) => ({
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? `c-${name}-err` : undefined,
+  });
+  const fieldError = (name) => errors[name] ? <span id={`c-${name}-err`} className="s-field__err">{errors[name]}</span> : null;
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !EMAIL_RE.test(form.email) || form.message.trim().length < 10) {
-      setState({ status: 'error', msg: 'Please add your name, a valid email and a message of at least 10 characters.' });
+    const found = validate(form);
+    setErrors(found);
+    const first = ['name', 'email', 'message'].find((k) => found[k]);
+    if (first) {
+      setState({ status: 'error', msg: 'Please fix the highlighted field' + (Object.keys(found).length > 1 ? 's.' : '.') });
+      document.getElementById(`c-${first}`)?.focus();
       return;
     }
     setState({ status: 'sending', msg: '' });
@@ -79,11 +104,13 @@ export default function Contact() {
             <div className="s-form__row">
               <div className="s-field">
                 <label htmlFor="c-name">Name</label>
-                <input id="c-name" name="name" className="s-input" autoComplete="name" required value={form.name} onChange={onChange} placeholder="Your name" />
+                <input id="c-name" name="name" className="s-input" autoComplete="name" required value={form.name} onChange={onChange} placeholder="Your name" {...fieldProps('name')} />
+                {fieldError('name')}
               </div>
               <div className="s-field">
                 <label htmlFor="c-email">Email</label>
-                <input id="c-email" name="email" type="email" className="s-input" autoComplete="email" required value={form.email} onChange={onChange} placeholder="you@company.com" />
+                <input id="c-email" name="email" type="email" className="s-input" autoComplete="email" required value={form.email} onChange={onChange} placeholder="you@company.com" {...fieldProps('email')} />
+                {fieldError('email')}
               </div>
             </div>
             <div className="s-field">
@@ -92,7 +119,8 @@ export default function Contact() {
             </div>
             <div className="s-field">
               <label htmlFor="c-message">Message</label>
-              <textarea id="c-message" name="message" className="s-input" required rows={5} value={form.message} onChange={onChange} placeholder="A few lines about what you have in mind." />
+              <textarea id="c-message" name="message" className="s-input" required rows={5} value={form.message} onChange={onChange} placeholder="A few lines about what you have in mind." {...fieldProps('message')} />
+              {fieldError('message')}
             </div>
             <p className={`s-form__status${state.status === 'ok' ? ' s-form__status--ok' : state.status === 'error' ? ' s-form__status--err' : ''}`} role="status" aria-live="polite">
               {state.msg}

@@ -24,3 +24,9 @@ jobs:
       - run: node scripts/check-build.mjs
       - name: Contact function scenarios
         run: node scripts/test-contact.mjs
+      - name: Dependency audit (runtime)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Quality gate (WCAG 2.2 AA, CSP, headers, form errors)
+        run: node scripts/check-quality.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome

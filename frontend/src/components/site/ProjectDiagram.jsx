@@ -200,7 +200,6 @@ export default function ProjectDiagram({ project, hideCaption = false, selected 
             role="button"
             tabIndex={sel || (!selected && n.id === order[0]) ? 0 : -1}
             aria-pressed={sel}
-            aria-label={`${n.t}, ${n.col}`}
             onClick={() => onSelect(n.id)}
             onKeyDown={(e) => onKey(e, n.id)}
           >

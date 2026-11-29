@@ -112,6 +112,8 @@
 .s-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Page chrome outside .site (overscroll, scrollbar) follows the same palette. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; }
 body:has(.site) { background: var(--s-bg); color: var(--s-text); }
 body:has(.site)::-webkit-scrollbar-thumb { background: var(--s-line-2); }
 body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
@@ -273,6 +275,9 @@ textarea.s-input { resize: vertical; min-height: 140px; }
 .s-form__status--ok { color: var(--s-accent); }
 .s-form__status--err { color: #e48a7a; }
 :root[data-theme='light'] .s-form__status--err { color: #a3321f; }
+.s-field__err { display: block; margin-top: 6px; font-size: 13px; color: #f29b8f; }
+:root[data-theme='light'] .s-field__err { color: #a3321f; }
+.site .s-input[aria-invalid='true'] { border-color: #e0705f; }
 
 /* Footer */
 .s-footer { border-top: 1px solid var(--s-line); padding-block: 24px; font-size: 13px; color: var(--s-text-2); }

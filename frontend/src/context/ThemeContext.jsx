@@ -4,16 +4,27 @@ const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('portfolio-theme') || 'light';
-    }
-    return 'light';
+    if (typeof window === 'undefined') return 'light';
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   });
+
+  // With no saved choice, keep following the OS setting as it changes.
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mq) return undefined;
+    const onChange = (e) => {
+      let saved = null;
+      try { saved = localStorage.getItem('portfolio-theme'); } catch { /* storage blocked */ }
+      if (!saved) setTheme(e.matches ? 'dark' : 'light');
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('portfolio-theme', next);
+      try { localStorage.setItem('portfolio-theme', next); } catch { /* storage blocked */ }
       return next;
     });
   }, []);
