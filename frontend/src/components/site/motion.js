@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /*
- * Visitor control over the site's continuous motion (particle field, blinking caret).
+ * Visitor control over the site's continuous motion (the turning profile ring, the blinking caret).
  * WCAG 2.2.2: anything that moves for more than five seconds needs a way to pause it,
  * not only the operating-system "reduce motion" setting. Stored per browser and
  * applied before first paint by public/theme-init.js (data-motion="off" on <html>).

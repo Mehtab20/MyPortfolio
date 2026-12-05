@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from './Icons';
 import { profile } from '../../data/site';
 import portrait from '../../assets/portrait.webp';
-import { useMotionSetting } from './motion';
 
 export const RESUME_PDF = '/resume.pdf';
 const PDF_NAME = 'Mehtab-Akbar-Resume.pdf';
@@ -107,7 +106,6 @@ export default function SiteNav({ theme, toggleTheme }) {
     document.body.style.overflow = '';
     setTimeout(() => goTo(null, id), 30);
   };
-  const motion = useMotionSetting();
   const current = (id) => (isHome && active === id ? 'true' : undefined);
 
   return (
@@ -127,11 +125,11 @@ export default function SiteNav({ theme, toggleTheme }) {
           <div className="s-nav__actions">
             <ThemeSwitch isDark={isDark} toggleTheme={toggleTheme} />
             <a href={RESUME_PDF} download={PDF_NAME} className="s-btn s-btn--outline s-btn--sm s-nav__resume">Résumé <Icon name="download" /></a>
-            <a href={RESUME_PDF} download={PDF_NAME} className="s-icon-btn s-nav__cv" aria-label="Download résumé (PDF)" title="Download résumé (PDF)"><Icon name="download" /></a>
+            <Link to="/admin" className="s-icon-btn s-icon-btn--plain s-nav__admin" aria-label="Admin sign-in" title="Admin"><Icon name="user" /></Link>
             <button
               ref={btnRef}
               type="button"
-              className="s-icon-btn s-nav__menu-btn"
+              className="s-icon-btn s-icon-btn--plain s-nav__menu-btn"
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label="Open menu"
@@ -147,7 +145,7 @@ export default function SiteNav({ theme, toggleTheme }) {
       <div id="site-menu" ref={menuRef} className={`s-menu${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open} inert={!open}>
         <div className="s-menu__head">
           <Mark onClick={(e) => onItem(e, 'top')} />
-          <button type="button" className="s-icon-btn" onClick={() => setOpen(false)} aria-label="Close menu">
+          <button type="button" className="s-icon-btn s-icon-btn--plain" onClick={() => setOpen(false)} aria-label="Close menu">
             <Icon name="close" />
           </button>
         </div>
@@ -161,12 +159,9 @@ export default function SiteNav({ theme, toggleTheme }) {
           ))}
         </nav>
         <div className="s-menu__foot">
-          <a href={RESUME_PDF} download={PDF_NAME} className="s-menu__row"><Icon name="download" /> Download résumé (PDF)</a>
-          <button type="button" className="s-menu__row" aria-pressed={motion.paused} onClick={motion.toggle}>
-            <Icon name="sparkles" /> {motion.paused ? 'Play background animation' : 'Pause background animation'}
-          </button>
-          <button type="button" className="s-menu__row s-menu__row--box" onClick={toggleTheme}>
-            <Icon name={isDark ? 'sun' : 'moon'} /> {isDark ? 'Light theme' : 'Dark theme'}
+          <Link to="/admin" className="s-menu__row" onClick={() => setOpen(false)}><Icon name="user" /> Admin panel</Link>
+          <button type="button" className="s-menu__row s-menu__row--box" onClick={toggleTheme} aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}>
+            <Icon name={isDark ? 'sun' : 'moon'} /> Toggle theme
           </button>
         </div>
       </div>

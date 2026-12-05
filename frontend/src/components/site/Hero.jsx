@@ -20,7 +20,11 @@ export default function Hero() {
           <p className="s-badge-code s-enter" style={{ '--d': '0.05s' }}>
             <span className="s-badge-code__dot" aria-hidden="true" />
             <span className="s-badge-code__tag" aria-hidden="true">&lt;/&gt;</span>
-            {profile.positioning.join(' | ')}
+            <span className="s-badge-code__roles">
+              {profile.positioning.map((r, i) => (
+                <span key={r} className="s-badge-code__role">{i > 0 && <span aria-hidden="true" className="s-badge-code__sep">|</span>}{r}</span>
+              ))}
+            </span>
           </p>
           <h1 id="hero-title" className="s-display s-hero__name s-enter" style={{ '--d': '0.15s' }}>
             {first} <em>{rest.join(' ')}</em>
@@ -37,7 +41,7 @@ export default function Hero() {
               <Icon name="grid" /> View projects
             </a>
             <a href={RESUME_PDF} download="Mehtab-Akbar-Resume.pdf" className="s-btn s-btn--outline s-btn--cv">
-              <Icon name="download" /> Résumé <span className="s-sr">(PDF)</span>
+              <Icon name="download" /> <span className="s-btn--cv__long">Download résumé</span><span className="s-btn--cv__short">Résumé</span> <span className="s-sr">(PDF)</span>
             </a>
           </div>
           <div className="s-socials s-enter" style={{ '--d': '0.45s' }}>
@@ -46,7 +50,7 @@ export default function Hero() {
             <a className="s-round" href={`mailto:${profile.email}`} aria-label="Email"><Icon name="mail" /></a>
           </div>
         </div>
-        <div className="s-photo s-enter" style={{ '--d': '0.1s' }} data-glow="300,1,0.15">
+        <div className="s-photo s-enter" style={{ '--d': '0.1s' }}>
           <img src={portrait} alt={`Portrait of ${profile.name}`} width="320" height="320" fetchPriority="high" />
         </div>
       </div>
@@ -61,7 +65,6 @@ export default function Hero() {
           ))}
         </dl>
       </div>
-      <span className="s-hero__glow" aria-hidden="true" data-glow="260,0.85,0.95" />
     </section>
   );
 }
