@@ -1,0 +1,124 @@
+/*
+ * Admin end-to-end suite (needs a local Convex backend, so it runs locally,
+ * not in CI): sign-in and lockout, drafts, realtime publish, banned-claim
+ * block, version restore, reorder, inbox, unsaved-edit recovery, session
+ * expiry, phone layout.
+ *
+ *   npx convex dev                      (local backend on 127.0.0.1:3210)
+ *   npm run build                       (with VITE_CONVEX_URL pointing at it)
+ *   ADMIN_TEST_PASSWORD=... node tests/admin-e2e.mjs
+ *
+ * ADMIN_TEST_PASSWORD is the ADMIN_PASSWORD of your *local* deployment only.
+ */
+import { serve } from './lib/serve.mjs';
+import { launch } from './lib/browser.mjs';
+
+const PASSWORD = process.env.ADMIN_TEST_PASSWORD;
+if (!PASSWORD) { console.error('Set ADMIN_TEST_PASSWORD (local deployment only).'); process.exit(2); }
+const site_ = await serve();
+const B = site_.url;
+const b = await launch();
+const res = []; const ok = (n, c) => res.push(`${c ? 'PASS' : 'FAIL'}  ${n}`);
+const errs = [];
+const CSPV = [];
+const _np = b.newPage.bind(b), _nc = b.newContext.bind(b);
+const watch = (pg) => { pg.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) CSPV.push(m.text().slice(0, 160)); }); return pg; };
+b.newPage = async (o) => watch(await _np(o));
+b.newContext = async (o) => { const c = await _nc(o); const n = c.newPage.bind(c); c.newPage = async () => watch(await n()); return c; };
+const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } });
+const admin = await ctx.newPage(); const site = await ctx.newPage();
+for (const p of [admin, site]) { p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404') && !m.text().includes('fonts.g')) errs.push(m.text()); }); }
+admin.on('dialog', (d) => d.accept());
+const TAG = `Realtime test ${Date.now()}: published from the admin.`;
+const waitFor = async (fn, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 200)); } return false; };
+
+await admin.goto(B + '/admin'); await admin.waitForSelector('#adm-pw');
+ok('login page', true);
+await admin.fill('#adm-pw', 'nope'); await admin.click('text=Sign in');
+ok('wrong password refused', await waitFor(async () => (await admin.locator('.adm-msg[role=alert]').innerText()).includes('isn’t right')));
+await admin.fill('#adm-pw', PASSWORD); await admin.click('text=Sign in');
+ok('signs in to overview', await waitFor(async () => (await admin.locator('h1').innerText()) === 'Overview'));
+ok('overview shows unread count', /^\d+$/.test(await admin.locator('.adm-stat >> nth=0 >> strong').innerText()));
+
+await site.goto(B + '/'); await site.waitForTimeout(1500);
+const tag0 = await site.locator('.s-hero__tag').innerText();
+await admin.click('.adm-side nav >> text=Profile');
+ok('profile opens its editor', await waitFor(async () => (await admin.locator('label:has-text("Tagline")').count()) === 1));
+const tagline = admin.locator('textarea#' + (await admin.locator('label:has-text("Tagline")').getAttribute('for')).replace(/([^\w-])/g, '\\$1') + ', input#' + (await admin.locator('label:has-text("Tagline")').getAttribute('for')).replace(/([^\w-])/g, '\\$1'));
+await tagline.fill(TAG);
+await admin.click('text=Save draft'); await admin.waitForTimeout(800);
+ok('draft not visible on site', (await site.locator('.s-hero__tag').innerText()) === tag0);
+await admin.click('.adm-actions >> text=Publish');
+ok('published edit appears on open site without reload', await waitFor(async () => (await site.locator('.s-hero__tag').innerText()) === TAG));
+
+await tagline.fill('We are 92% accurate.'); await admin.click('.adm-actions >> text=Publish');
+ok('banned claim blocks publish', await waitFor(async () => (await admin.locator('.adm-toast').innerText()).includes('92%')));
+await admin.click('text=Discard changes'); await admin.waitForTimeout(500);
+ok('site unchanged after blocked publish', (await site.locator('.s-hero__tag').innerText()) === TAG);
+
+const nVersions = await admin.locator('.adm-list li').count();
+ok(`versions listed (${nVersions})`, nVersions >= 2);
+await admin.locator('.adm-list li >> text=Restore').last().click(); await admin.waitForTimeout(600);
+await admin.click('.adm-actions >> text=Publish');
+ok('restore an older version + publish reverts site', await waitFor(async () => (await site.locator('.s-hero__tag').innerText()) !== TAG));
+
+await admin.click('.adm-side nav >> text=Projects'); await admin.waitForSelector('.adm-rowitem');
+ok('projects list (4)', (await admin.locator('.adm-rowitem').count()) === 4);
+await admin.locator('.adm-rowitem >> nth=3 >> [aria-label="Move up"]').click();
+ok('reorder is live on site', await waitFor(async () => (await site.locator('.s-project h3 >> nth=2').innerText()).includes('Imad')));
+await admin.locator('.adm-rowitem >> nth=2 >> [aria-label="Move down"]').click();
+ok('reorder back', await waitFor(async () => (await site.locator('.s-project h3 >> nth=3').innerText()).includes('Imad')));
+
+await admin.click('.adm-side nav >> text=Experience'); await admin.waitForSelector('.adm-rowitem');
+await admin.click('text=+ New');
+ok('new item opens as not on site', await waitFor(async () => (await admin.locator('.adm-head .adm-pill').innerText()).includes('Not on site') || (await admin.locator('.adm-head .adm-pill').innerText()).includes('changes')));
+const tfor = await admin.locator('label:has-text("Title") >> nth=0').getAttribute('for');
+await admin.locator(`[id="${tfor}"]`).fill('Test role from admin');
+await admin.click('.adm-actions >> text=Publish');
+ok('new item appears on site', await waitFor(async () => (await site.locator('.s-timeline').innerText()).includes('Test role from admin')));
+await admin.click('text=Delete…'); await admin.click('text=Confirm delete');
+ok('deleted item leaves site', await waitFor(async () => !(await site.locator('.s-timeline').innerText()).includes('Test role from admin')));
+
+await site.goto(B + '/#contact'); await site.waitForTimeout(3200);
+await site.fill('#c-name', 'Sara'); await site.fill('#c-email', 'sara@example.com'); await site.fill('#c-message', 'Hi Mehtab, are you open to a Flutter role?');
+await site.click('button[type=submit]');
+ok('contact form saves to inbox', await waitFor(async () => (await site.locator('.s-form__status').innerText()).includes('sent')));
+await admin.click('.adm-side nav >> text=Messages');
+ok('inbox shows new message live', await waitFor(async () => (await admin.locator('.adm-msgrow:has-text("Sara")').count()) === 1));
+await admin.click('.adm-msgrow:has-text("Sara")');
+ok('opening marks read', await waitFor(async () => !(await admin.locator('.adm-msgrow:has-text("Sara")').getAttribute('class')).includes('is-unread')));
+await admin.click('.adm-inbox__view >> text=Archive');
+ok('archive moves it out of inbox', await waitFor(async () => (await admin.locator('.adm-msgrow:has-text("Sara")').count()) === 0));
+await admin.screenshot({ path: '/home/claude/shots/adm-inbox.png' });
+// Unsaved edits survive a reload and can be restored.
+await admin.click('.adm-side nav >> text=Profile'); await admin.waitForSelector('label:has-text("Tagline")');
+await tagline.fill('Unsaved backup check'); await admin.waitForTimeout(700);
+await admin.reload(); await admin.waitForSelector('.adm-banner', { timeout: 8000 }).catch(() => {});
+ok('unsaved edits offered after reload', (await admin.locator('.adm-banner').count()) === 1);
+await admin.click('.adm-banner >> text=Restore them');
+ok('restored edits back in the form', await waitFor(async () => (await admin.locator('textarea, input').evaluateAll((els) => els.some((e) => e.value === 'Unsaved backup check')))));
+await admin.click('.adm-banner >> text=Discard').catch(() => {});
+await admin.click('text=Save draft'); await admin.waitForTimeout(500); await admin.click('text=Discard changes'); await admin.waitForTimeout(500);
+ok('success feedback shown', (await admin.locator('.adm-toast').innerText()).length > 0);
+
+
+await admin.click('.adm-side nav >> text=Projects'); await admin.click('.adm-rowitem >> nth=1 >> .adm-rowitem__title'); await admin.waitForTimeout(800);
+await admin.locator('.adm-item >> nth=0').evaluate((d) => (d.open = true));
+await admin.screenshot({ path: '/home/claude/shots/adm-editor.png' });
+await admin.click('.adm-side nav >> text=Overview'); await admin.waitForTimeout(600);
+await admin.screenshot({ path: '/home/claude/shots/adm-overview.png' });
+await admin.click('text=Sign out');
+ok('sign out returns to login', await waitFor(async () => (await admin.locator('#adm-pw').count()) === 1));
+
+const m = await b.newPage({ viewport: { width: 390, height: 844 } });
+await m.addInitScript(() => localStorage.setItem('mehtab-admin-token', 'x'.repeat(64)));
+await m.goto(B + '/admin'); await m.waitForSelector('#adm-pw');
+ok('expired token → login with explanation (mobile)', (await m.locator('.adm-msg').first().innerText()).includes('session ended'));
+ok('no horizontal overflow on mobile admin', await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+ok('no runtime errors' + (errs.length ? ': ' + [...new Set(errs)].join(' | ') : ''), errs.length === 0);
+console.log(res.join('\n'));
+await b.close();
+site_.close();
+const failed = res.filter((r) => r.startsWith('FAIL')).length;
+console.log(`${failed ? '✗' : '✓'} admin e2e: ${res.length - failed}/${res.length} pass, CSP violations ${CSPV.length}`);
+if (failed || CSPV.length) process.exit(1);
