@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.0.1 — 2026-12-06 — Admin on phones
+
+### Fixed
+- Admin header on phones: the "Menu" label sat at the top of its button; it is now centred and reads "Close" while the menu is open (`aria-controls` added).
+- Admin editor on phones: Publish and Save draft were only reachable after scrolling past the whole form; they now stay in a bar at the bottom of the screen.
+
 ## 1.0.0 — 2026-12-06 — Every audit item applied (PRs #16–#21)
 
 ### Added

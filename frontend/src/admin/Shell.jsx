@@ -41,9 +41,9 @@ export default function Shell({ token, onSignOut, onExpired }) {
       <aside className={`adm-side${menu ? ' is-open' : ''}`} aria-label="Admin menu">
         <div className="adm-side__top">
           <Link to="/admin" className="adm-brand">Mehtab <em>Admin</em></Link>
-          <button type="button" className="adm-menu-btn" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
+          <button type="button" className="adm-menu-btn" aria-expanded={menu} aria-controls="adm-nav" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}</button>
         </div>
-        <nav aria-label="Admin" onClick={() => setMenu(false)}>
+        <nav id="adm-nav" aria-label="Admin" onClick={() => setMenu(false)}>
           <NavLink end to="/admin">Overview</NavLink>
           {SECTIONS.map((s) => <NavLink key={s.id} to={`/admin/${s.id}`}>{s.label}</NavLink>)}
           <NavLink to="/admin/messages">Messages {o?.unread ? <span className="adm-badge">{o.unread}</span> : null}</NavLink>

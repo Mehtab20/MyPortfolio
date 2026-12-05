@@ -116,6 +116,10 @@ export default function Editor({ token }) {
           <Versions versions={versions} onRestore={async (v) => { if (await act(() => restore({ token, historyId: v._id }).then(() => true), 'Version restored as a draft. Review, then publish.')) setEdits(null); }} />
         </aside>
       </div>
+      <div className="adm-mobilebar" role="group" aria-label="Publish actions">
+        <button type="button" className="adm-btn" onClick={doPublish} disabled={busy}>{busy ? 'Working…' : 'Publish'}</button>
+        <button type="button" className="adm-btn adm-btn--ghost" onClick={save} disabled={!dirty || busy}>Save draft</button>
+      </div>
     </>
   );
 }
