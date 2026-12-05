@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.0.2 — 2026-12-06 — Audit against the Portfolio Engineering Standard
+
+### Fixed
+- Anchor scrolling (menu links, deep links, back to top) jumps instantly when the visitor prefers reduced motion or has paused animation; it was always smooth before.
+- Standalone links under 24 px tall: case-study "All work", repository links and source links are now 44 px; résumé contact links at least 24 px.
+- Text under 12 px: case-study fact labels, the "Why" label in the architecture explorer and the project-card diagram caption are now 12–12.5 px.
+
+### Added
+- `tests/responsive.mjs` in CI: 6 pages × 10 sizes (320 px to 1920 px, plus phone landscape) × 2 themes; fails on sideways scrolling, targets under 24 px or text under 12 px.
+
 ## 1.0.1 — 2026-12-06 — Admin on phones
 
 ### Fixed

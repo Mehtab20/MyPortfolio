@@ -1,5 +1,12 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 
+/** 'smooth' unless the visitor asked for less motion (OS setting or the footer Pause control). */
+export function scrollBehavior() {
+  if (typeof window === 'undefined') return 'auto';
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+  return reduce ? 'auto' : 'smooth';
+}
+
 export const RESUME_PDF = '/resume.pdf';
 export const PDF_NAME = 'Mehtab-Akbar-Resume.pdf';
 
@@ -18,8 +25,8 @@ export function useSectionNav() {
   return (e, id) => {
     e?.preventDefault();
     if (location.pathname === '/') {
-      if (id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
-      else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (id === 'top') window.scrollTo({ top: 0, behavior: scrollBehavior() });
+      else document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
       window.history.replaceState(null, '', id === 'top' ? '/' : `#${id}`);
     } else {
       navigate(id === 'top' ? '/' : `/#${id}`);

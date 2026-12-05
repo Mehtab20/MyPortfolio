@@ -8,6 +8,7 @@ import Path from '../components/site/Path';
 import Contact from '../components/site/Contact';
 import Services from '../components/site/Services';
 import { useReveal, usePageMeta } from '../components/site/hooks';
+import { scrollBehavior } from '../components/site/nav';
 
 // Section ids from the previous design, so old links still land somewhere sensible.
 const OLD_HASHES = { projects: 'work', skills: 'about', capabilities: 'about', path: 'experience', education: 'experience' };
@@ -27,7 +28,7 @@ export default function Landing() {
   useEffect(() => {
     if (!hash) return undefined;
     const id = OLD_HASHES[hash.slice(1)] || hash.slice(1);
-    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }), 80);
     return () => clearTimeout(t);
   }, [hash]);
 
