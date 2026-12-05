@@ -1,0 +1,10 @@
+/* ── Direction C: cards instead of hairline grids ─────── */
+.s-decisions { border-top: 0; gap: 10px; }
+.s-decision { padding: 22px !important; border: 1px solid var(--s-line) !important; border-radius: var(--s-r-card); background: var(--s-surface); }
+.s-cs__next { padding: 28px; border: 1px solid var(--s-line); border-radius: var(--s-r-card); background: var(--s-surface); }
+.s-cs__next:hover { background: var(--s-hover); }
+.s-layer[aria-selected='true'] { background: var(--s-accent-soft); }
+.s-explorer__panel, .s-diagram__panel { background: var(--s-raised); }
+/* The amber orb marks AI, and only AI. */
+.s-orb { flex: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--s-ai-hi), var(--s-ai) 55%, var(--s-ai-lo)); box-shadow: 0 0 0 3px var(--s-ai-tint); }
+.s-ai-label { display: inline-flex; align-items: center; gap: 10px; font-family: var(--s-mono); font-size: 12px; font-weight: 800; color: var(--s-ai); letter-spacing: 0.02em; }
