@@ -5,6 +5,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +26,13 @@ export async function serve(root = path.join(here, '../../dist')) {
     if (!f.startsWith(root)) { s.writeHead(403); return s.end(); }
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
     if (!fs.existsSync(f)) f = path.join(root, 'app.html');
-    s.writeHead(200, { ...headers, 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+    const type = TYPES[path.extname(f)] || 'application/octet-stream';
+    // Compress text like Vercel does, so sizes and timings match production.
+    if (/text|javascript|json|svg|xml/.test(type) && /gzip/.test(q.headers['accept-encoding'] || '')) {
+      s.writeHead(200, { ...headers, 'Content-Type': type, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
+      return fs.createReadStream(f).pipe(zlib.createGzip()).pipe(s);
+    }
+    s.writeHead(200, { ...headers, 'Content-Type': type });
     fs.createReadStream(f).pipe(s);
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));

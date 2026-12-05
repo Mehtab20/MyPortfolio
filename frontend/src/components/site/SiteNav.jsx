@@ -101,7 +101,6 @@ export default function SiteNav({ theme, toggleTheme }) {
           <div className="s-nav__actions">
             <ThemeSwitch isDark={isDark} toggleTheme={toggleTheme} />
             <a href={RESUME_PDF} download={PDF_NAME} className="s-btn s-btn--outline s-btn--sm s-nav__resume">Résumé <Icon name="download" /></a>
-            <Link to="/admin" className="s-icon-btn s-icon-btn--plain s-nav__admin" aria-label="Admin sign-in" title="Admin"><Icon name="user" /></Link>
             <button
               ref={btnRef}
               type="button"
@@ -135,7 +134,7 @@ export default function SiteNav({ theme, toggleTheme }) {
           ))}
         </nav>
         <div className="s-menu__foot">
-          <Link to="/admin" className="s-menu__row" onClick={() => setOpen(false)}><Icon name="user" /> Admin panel</Link>
+          <Link to="/admin" className="s-menu__row" onClick={() => setOpen(false)}><Icon name="user" /> Admin <span className="s-menu__note">owner only</span></Link>
           <button type="button" className="s-menu__row s-menu__row--box" onClick={toggleTheme} aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}>
             <Icon name={isDark ? 'sun' : 'moon'} /> Toggle theme
           </button>

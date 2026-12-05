@@ -106,6 +106,30 @@ await p.close();
 p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await p.goto(B + '/'); await p.waitForTimeout(300);
 ok('reduced motion shows content at once', (await p.evaluate(() => getComputedStyle(document.querySelector('.s-hero__name')).opacity)) === '1');
 await p.close();
+// Screen-reader structure (what TalkBack and VoiceOver read out).
+for (const path of ['/', '/work/medref', '/resume']) {
+  p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  await p.goto(B + path); await p.waitForTimeout(500);
+  const sr = await p.evaluate(() => {
+    const levels = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter((h) => h.offsetParent !== null).map((h) => +h.tagName[1]);
+    const skips = levels.some((l, i) => i > 0 && l > levels[i - 1] + 1);
+    const nameOf = (el) => (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') && document.getElementById(el.getAttribute('aria-labelledby'))?.textContent || el.textContent || el.querySelector('img')?.alt || el.title || '').trim();
+    const unnamed = [...document.querySelectorAll('a[href], button, [role=button], input, textarea, select')].filter((el) => el.offsetParent !== null && !el.closest('[inert]'))
+      .filter((el) => (el.matches('input, textarea, select') ? !(el.labels?.length || el.getAttribute('aria-label')) : !nameOf(el)));
+    return { landmarks: ['header', 'nav', 'main', 'footer'].every((t) => document.querySelector(t)), mains: document.querySelectorAll('main').length, firstH1: levels[0] === 1, skips, unnamed: unnamed.map((e) => e.outerHTML.slice(0, 80)) };
+  });
+  ok(`SR ${path}: header, nav, main, footer landmarks; one main`, sr.landmarks && sr.mains === 1);
+  ok(`SR ${path}: headings start at h1 and never skip a level`, sr.firstH1 && !sr.skips);
+  ok(`SR ${path}: every control has an accessible name` + (sr.unnamed.length ? `: ${sr.unnamed.join(' | ')}` : ''), sr.unnamed.length === 0);
+  await p.close();
+}
+p = await b.newPage({ viewport: { width: 375, height: 740 } });
+await p.goto(B + '/'); await p.waitForTimeout(400);
+const btn = p.locator('.s-nav__menu-btn');
+const closedState = await btn.getAttribute('aria-expanded');
+await btn.click(); await p.waitForTimeout(400);
+ok('SR: menu button announces expanded state and the menu is a named modal dialog', closedState === 'false' && (await btn.getAttribute('aria-expanded')) === 'true' && (await p.locator('#site-menu[role=dialog][aria-modal=true][aria-label=Menu]').count()) === 1);
+await p.close();
 ok('no runtime errors' + (errs.length ? ': ' + errs.join(' | ') : ''), errs.length === 0);
 console.log(res.join('\n'));
 await b.close();
