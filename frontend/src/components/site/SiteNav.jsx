@@ -5,10 +5,11 @@ import { profile } from '../../data/site';
 import portrait from '../../assets/portrait.webp';
 
 export const NAV_ITEMS = [
-  { id: 'about', label: 'About' },
-  { id: 'work', label: 'Work' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'about', label: 'About', icon: 'userCircle' },
+  { id: 'work', label: 'Work', icon: 'folder' },
+  { id: 'experience', label: 'Experience', icon: 'briefcase' },
+  { id: 'services', label: 'Services', icon: 'layers' },
+  { id: 'contact', label: 'Contact', icon: 'mail' },
 ];
 
 /** Scroll to a section on the landing page, or navigate there from another page. */
@@ -30,9 +31,19 @@ export function useSectionNav() {
 function Mark({ onClick }) {
   return (
     <Link to="/" className="s-mono-mark" onClick={onClick} aria-label={`${profile.name}, home`}>
-      <img className="s-avatar" src={portrait} alt="" width="34" height="34" />
+      <span className="s-avatar-ring"><img className="s-avatar" src={portrait} alt="" width="36" height="36" /></span>
       <span className="s-mono-mark__name">Mehtab <em>Akbar</em></span>
     </Link>
+  );
+}
+
+/** Light / dark as two pressed-state buttons, like the reference. */
+function ThemeSwitch({ isDark, toggleTheme }) {
+  return (
+    <div className="s-theme" role="group" aria-label="Colour theme">
+      <button type="button" aria-pressed={!isDark} aria-label="Light theme" onClick={() => isDark && toggleTheme()}><Icon name="sun" /></button>
+      <button type="button" aria-pressed={isDark} aria-label="Dark theme" onClick={() => !isDark && toggleTheme()}><Icon name="moon" /></button>
+    </div>
   );
 }
 
@@ -89,7 +100,6 @@ export default function SiteNav({ theme, toggleTheme }) {
     setTimeout(() => goTo(null, id), 30);
   };
   const current = (id) => (isHome && active === id ? 'true' : undefined);
-  const themeLabel = isDark ? 'Switch to light theme' : 'Switch to dark theme';
 
   return (
     <>
@@ -106,10 +116,9 @@ export default function SiteNav({ theme, toggleTheme }) {
             ))}
           </ul>
           <div className="s-nav__actions">
-            <button type="button" className="s-icon-btn" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
-              <Icon name={isDark ? 'sun' : 'moon'} />
-            </button>
-            <Link to={profile.resume} className="s-btn s-btn--outline s-btn--sm s-nav__resume">Résumé</Link>
+            <ThemeSwitch isDark={isDark} toggleTheme={toggleTheme} />
+            <Link to={profile.resume} className="s-btn s-btn--outline s-btn--sm s-nav__resume">Résumé <Icon name="download" /></Link>
+            <Link to={profile.resume} className="s-icon-btn s-nav__cv" aria-label="Résumé"><Icon name="file" /></Link>
             <button
               ref={btnRef}
               type="button"
@@ -125,6 +134,7 @@ export default function SiteNav({ theme, toggleTheme }) {
         </nav>
       </header>
 
+      <div className={`s-menu-scrim${open ? ' is-open' : ''}`} aria-hidden="true" onClick={() => setOpen(false)} />
       <div id="site-menu" ref={menuRef} className={`s-menu${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open} inert={!open}>
         <div className="s-menu__head">
           <Mark onClick={(e) => onItem(e, 'top')} />
@@ -133,16 +143,17 @@ export default function SiteNav({ theme, toggleTheme }) {
           </button>
         </div>
         <nav className="s-menu__list" aria-label="Sections">
-          {NAV_ITEMS.map((n, i) => (
-            <a key={n.id} href={`/#${n.id}`} className="s-menu__item" style={{ '--i': i }} aria-current={current(n.id)} onClick={(e) => onItem(e, n.id)}>
-              <small>{String(i + 1).padStart(2, '0')}</small>
-              {n.label}
+          {[{ id: 'top', label: 'Home', icon: 'home' }, ...NAV_ITEMS].map((n, i) => (
+            <a key={n.id} href={n.id === 'top' ? '/' : `/#${n.id}`} className="s-menu__item" style={{ '--i': i }} aria-current={n.id === 'top' ? (isHome && !active ? 'true' : undefined) : current(n.id)} onClick={(e) => onItem(e, n.id)}>
+              <Icon name={n.icon} />
+              <span>{n.label}</span>
+              <span className="s-menu__arrow" aria-hidden="true">→</span>
             </a>
           ))}
         </nav>
         <div className="s-menu__foot">
-          <Link to={profile.resume} className="s-btn s-btn--sm">Résumé</Link>
-          <button type="button" className="s-btn s-btn--outline s-btn--sm" onClick={toggleTheme}>
+          <Link to={profile.resume} className="s-menu__row"><Icon name="download" /> Résumé</Link>
+          <button type="button" className="s-menu__row s-menu__row--box" onClick={toggleTheme}>
             <Icon name={isDark ? 'sun' : 'moon'} /> {isDark ? 'Light theme' : 'Dark theme'}
           </button>
         </div>

@@ -1,5 +1,8 @@
 /* Line icons (24×24, 1.75 stroke) in the style the reference uses. */
 const P = {
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  arrowDown: 'M12 5v14M6 13l6 6 6-6',
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0',
   userCircle: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6.5 18.5a6 6 0 0 1 11 0',
@@ -28,7 +31,6 @@ const P = {
   chevronRight: 'm9 5 7 7-7 7',
   chevronUp: 'm5 15 7-7 7 7',
   arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
-  arrowRight: 'M5 12h14M13 6l6 6-6 6',
   sparkles: 'M10 3.5 11.6 8a2 2 0 0 0 1.4 1.4L17.5 11 13 12.6a2 2 0 0 0-1.4 1.4L10 18.5 8.4 14a2 2 0 0 0-1.4-1.4L2.5 11 7 9.4A2 2 0 0 0 8.4 8ZM18.5 3v4M16.5 5h4M18 16.5v3M16.5 18h3',
   star: 'm12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z',
   server: 'M4.5 3.5h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM4.5 13.5h15a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM7 7h.01M7 17h.01',

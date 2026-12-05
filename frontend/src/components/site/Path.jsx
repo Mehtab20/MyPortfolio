@@ -9,7 +9,7 @@ export default function Path() {
     ...education.map((e) => ({ key: e.degree, when: e.when, title: e.degree, org: e.school, body: e.body })),
   ];
   return (
-    <section id="experience" className="s-section" aria-labelledby="exp-title">
+    <section id="experience" className="s-section" aria-labelledby="exp-title" data-field="0.55">
       <div className="s-container">
         <SectionHead id="exp-title" eyebrow="Journey" title={['Experience & ', { em: 'education' }]} />
         <ol className="s-timeline">

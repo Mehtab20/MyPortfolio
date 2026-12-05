@@ -3,12 +3,13 @@ import '../../styles/site.css';
 import { useTheme } from '../../context/ThemeContext';
 import SiteNav from './SiteNav';
 import SiteFooter from './SiteFooter';
+import ParticleField from './ParticleField';
 
 export default function SiteLayout({ children }) {
   const { theme, toggleTheme } = useTheme();
   const barRef = useRef(null);
 
-  // Thin gold scroll-progress line.
+  // Thin scroll-progress line.
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -32,6 +33,7 @@ export default function SiteLayout({ children }) {
 
   return (
     <div className="site" id="top">
+      <ParticleField />
       <div ref={barRef} className="s-progress" aria-hidden="true" />
       <a href="#main" className="s-skip">Skip to content</a>
       <SiteNav theme={theme} toggleTheme={toggleTheme} />
