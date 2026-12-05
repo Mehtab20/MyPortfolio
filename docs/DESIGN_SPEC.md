@@ -85,3 +85,19 @@ FOOTER:    name · tagline · quick links · contact · © year · back to top
 
 - Skill percentages, "100% Verified" counters and testimonials: Mehtab has no verified data for these, and the brief rules out fake statistics.
 - Certifications and Blog: hidden until there is real content.
+
+---
+
+## Particle identity (December 2026)
+
+Replaces the emerald look. References: the "Type 3" full-screen particle hero, plus the fawadiqbal.dev mobile hero and drawer for phone layouts.
+
+- **Ground:** dark `#030507`, light `#f6f9fb`. Accent turquoise `#2de2c4` (dark) / `#0a6c65` (light), with cyan `#67e8f9` and blue `#4f8cff` for highlights.
+- **Type:** Outfit for everything; system monospace for the role badge and small labels.
+- **Particle field** (`src/components/site/ParticleField.jsx`): one fixed, viewport-sized canvas. Its grid is laid out in page coordinates, so it scrolls with the page.
+    - `data-field="0..1"` on a section sets its density: hero 1, contact 0.65, experience 0.55, about and services 0.5, work 0.4; anything else 0.3.
+    - `data-glow="radius,strength,hue"` on an element makes it a light source (the portrait, section headings).
+    - Two slow travelling waves make the dots pulse. On a mouse or trackpad the dots brighten and part around the cursor.
+    - Cost limits: about 30 fps on desktop and 20 on phones; only visible rows are drawn; it pauses when the tab is hidden. With reduced motion it shows one still frame, redrawn on scroll.
+- **Nav:** a glass bar with pill links, a sun/moon segmented switch and an outlined Résumé button. Phones get a left drawer: icon rows, the active row tinted, Résumé and the theme switch at the bottom.
+- **Hero:** role badge, name with the accent surname, the tagline with a blinking caret, three buttons, social links and the portrait with a glow ring. A "Scroll to explore" row with three facts sits underneath. The facts are counted from content (projects, case studies, degree year), so they can't drift from the truth.
