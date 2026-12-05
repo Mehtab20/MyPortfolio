@@ -3,6 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from './Icons';
 import { profile } from '../../data/site';
 import portrait from '../../assets/portrait.webp';
+import { useMotionSetting } from './motion';
+
+export const RESUME_PDF = '/resume.pdf';
+const PDF_NAME = 'Mehtab-Akbar-Resume.pdf';
 
 export const NAV_ITEMS = [
   { id: 'about', label: 'About', icon: 'userCircle' },
@@ -77,16 +81,20 @@ export default function SiteNav({ theme, toggleTheme }) {
   useEffect(() => {
     if (!open) return undefined;
     document.body.style.overflow = 'hidden';
+    // A modal drawer: everything behind it leaves the tab order and the accessibility tree.
+    const behind = [...document.querySelectorAll('.s-skip, .s-nav, .site > main, .site > .s-footer, .s-totop')];
+    behind.forEach((el) => { el.inert = true; });
     const onKey = (e) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        btnRef.current?.focus();
-      }
+      if (e.key === 'Escape') setOpen(false);
     };
     window.addEventListener('keydown', onKey);
     const t = setTimeout(() => menuRef.current?.querySelector('button, a')?.focus(), 60);
     return () => {
       document.body.style.overflow = '';
+      behind.forEach((el) => { el.inert = false; });
+      // Closing returns focus to the menu button (once it is focusable again).
+      const a = document.activeElement;
+      if (!a || a === document.body || menuRef.current?.contains(a)) btnRef.current?.focus();
       window.removeEventListener('keydown', onKey);
       clearTimeout(t);
     };
@@ -99,6 +107,7 @@ export default function SiteNav({ theme, toggleTheme }) {
     document.body.style.overflow = '';
     setTimeout(() => goTo(null, id), 30);
   };
+  const motion = useMotionSetting();
   const current = (id) => (isHome && active === id ? 'true' : undefined);
 
   return (
@@ -117,8 +126,8 @@ export default function SiteNav({ theme, toggleTheme }) {
           </ul>
           <div className="s-nav__actions">
             <ThemeSwitch isDark={isDark} toggleTheme={toggleTheme} />
-            <Link to={profile.resume} className="s-btn s-btn--outline s-btn--sm s-nav__resume">Résumé <Icon name="download" /></Link>
-            <Link to={profile.resume} className="s-icon-btn s-nav__cv" aria-label="Résumé"><Icon name="file" /></Link>
+            <a href={RESUME_PDF} download={PDF_NAME} className="s-btn s-btn--outline s-btn--sm s-nav__resume">Résumé <Icon name="download" /></a>
+            <a href={RESUME_PDF} download={PDF_NAME} className="s-icon-btn s-nav__cv" aria-label="Download résumé (PDF)" title="Download résumé (PDF)"><Icon name="download" /></a>
             <button
               ref={btnRef}
               type="button"
@@ -152,7 +161,10 @@ export default function SiteNav({ theme, toggleTheme }) {
           ))}
         </nav>
         <div className="s-menu__foot">
-          <Link to={profile.resume} className="s-menu__row"><Icon name="download" /> Résumé</Link>
+          <a href={RESUME_PDF} download={PDF_NAME} className="s-menu__row"><Icon name="download" /> Download résumé (PDF)</a>
+          <button type="button" className="s-menu__row" aria-pressed={motion.paused} onClick={motion.toggle}>
+            <Icon name="sparkles" /> {motion.paused ? 'Play background animation' : 'Pause background animation'}
+          </button>
           <button type="button" className="s-menu__row s-menu__row--box" onClick={toggleTheme}>
             <Icon name={isDark ? 'sun' : 'moon'} /> {isDark ? 'Light theme' : 'Dark theme'}
           </button>

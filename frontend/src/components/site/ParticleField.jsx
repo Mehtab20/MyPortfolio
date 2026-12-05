@@ -13,7 +13,7 @@ import { useEffect, useRef } from 'react';
  *
  * Cost control: only visible rows are drawn, ≤30 fps (≤20 on phones), DPR capped, fewer dots on
  * phones, paused when the tab is hidden, and a single still frame (redrawn on
- * scroll) when the visitor prefers reduced motion. No React state per frame.
+ * scroll) when the visitor prefers reduced motion or pauses it on the page. No React state per frame.
  */
 
 const PALETTE = {
@@ -165,9 +165,10 @@ export default function ParticleField() {
       st.last = ts;
       draw();
     };
+    const still = () => reduce.matches || document.documentElement.getAttribute('data-motion') === 'off';
     const start = () => {
       if (st.raf || document.hidden) return;
-      if (reduce.matches) {
+      if (still()) {
         draw();
         return;
       }
@@ -213,9 +214,12 @@ export default function ParticleField() {
     // Content (live Convex updates, fonts, images) can shift sections: re-measure.
     const ro = 'ResizeObserver' in window ? new ResizeObserver(onResize) : null;
     ro?.observe(document.body);
-    // Theme switches repaint immediately even when the loop is idle.
-    const mo = new MutationObserver(() => !st.raf && draw());
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    // Theme switches repaint at once; the visitor's pause/play switch stops or restarts the loop.
+    const mo = new MutationObserver((recs) => {
+      if (recs.some((r) => r.attributeName === 'data-motion')) onMotion();
+      else if (!st.raf) draw();
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
 
     resize();
     start();
