@@ -91,7 +91,7 @@ export default function Contact() {
   const sending = state.status === 'sending';
 
   return (
-    <section id="contact" className="s-section" aria-labelledby="contact-title">
+    <section id="contact" className="s-section" aria-labelledby="contact-title" data-field="0.65">
       <div className="s-container">
         <SectionHead id="contact-title" eyebrow="Contact" title={['Let’s ', { em: 'talk' }]} subtitle="Have a role, a project or a hard problem? Send a message." />
         <div className="s-contact" data-reveal>

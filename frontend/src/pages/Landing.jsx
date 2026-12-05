@@ -6,10 +6,11 @@ import Work from '../components/site/Work';
 import About from '../components/site/About';
 import Path from '../components/site/Path';
 import Contact from '../components/site/Contact';
+import Services from '../components/site/Services';
 import { useReveal, usePageMeta } from '../components/site/hooks';
 
 // Section ids from the previous design, so old links still land somewhere sensible.
-const OLD_HASHES = { projects: 'work', services: 'about', skills: 'about', capabilities: 'about', path: 'experience', education: 'experience' };
+const OLD_HASHES = { projects: 'work', skills: 'about', capabilities: 'about', path: 'experience', education: 'experience' };
 
 export default function Landing() {
   const { hash } = useLocation();
@@ -36,6 +37,7 @@ export default function Landing() {
       <About />
       <Work />
       <Path />
+      <Services />
       <Contact />
     </SiteLayout>
   );
