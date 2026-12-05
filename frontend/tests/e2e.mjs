@@ -106,6 +106,17 @@ await p.close();
 p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await p.goto(B + '/'); await p.waitForTimeout(300);
 ok('reduced motion shows content at once', (await p.evaluate(() => getComputedStyle(document.querySelector('.s-hero__name')).opacity)) === '1');
 await p.close();
+// Installability: manifest linked, valid, icons load.
+p = await b.newPage(); await p.goto(B + '/'); await p.waitForTimeout(300);
+const man = await p.evaluate(async () => {
+  const href = document.querySelector('link[rel=manifest]')?.getAttribute('href');
+  if (!href) return null;
+  const m = await (await fetch(href)).json();
+  const sizes = await Promise.all(m.icons.map(async (i) => { const r = await fetch(i.src); return r.ok && (await r.blob()).type === 'image/png'; }));
+  return { m, iconsOk: sizes.every(Boolean) };
+});
+ok('web app manifest: name, start_url /, standalone, 192 + 512 + maskable icons that load', Boolean(man && man.m.name && man.m.short_name && man.m.start_url === '/' && man.m.display === 'standalone' && ['192x192', '512x512'].every((s) => man.m.icons.some((i) => i.sizes === s)) && man.m.icons.some((i) => i.purpose === 'maskable') && man.iconsOk));
+await p.close();
 // Screen-reader structure (what TalkBack and VoiceOver read out).
 for (const path of ['/', '/work/medref', '/resume']) {
   p = await b.newPage({ viewport: { width: 1280, height: 900 } });

@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Version matches CHANGELOG
+        run: npm run check:version
       - name: Unit tests
         run: npm run test:unit
       - run: node scripts/check-content.mjs

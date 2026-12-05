@@ -1,5 +1,23 @@
 # Changelog
 
+Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
+
+## 1.0.0 — 2026-12-06 — Every audit item applied (PRs #16–#21)
+
+### Added
+- Tests in the repo: public e2e (60 checks, Chromium + Firefox + WebKit in CI), admin e2e (42), unit (node:test), visual regression vs the base branch, speed budget (LCP, CLS, INP, initial JS), screen-reader structure checks.
+- Admin: search on every list, Ctrl/⌘+S, `?` shortcuts dialog, field hints, Help links, **Site errors** screen.
+- Client error reporting via `/api/report`; durable contact rate limit in Convex (`SERVER_SECRET`).
+- Web app manifest and icons (installable on phones); `docs/SCREEN_READER_CHECKLIST.md`, `docs/USABILITY_TEST.md`, `docs/RELEASING.md`.
+
+### Changed
+- Phone header: no admin icon; drawer row reads "Admin · owner only". Role pill wraps instead of truncating.
+- Admin split into one file per screen; stylesheet split into tokens + ordered area files; every colour and phone size is a token; admin targets 44 px.
+- HSTS declared in `vercel.json`; favicon matches the hex identity.
+
+### Removed
+- 60 unused template files, the Express backend, 8 unused packages and the Tailwind build plugin.
+
 ## 2026-11-22 — Rebuilt to the reference design (fawadiqbal.dev)
 
 - Design system re-extracted from the reference screenshots: see `docs/DESIGN_SPEC.md` (colours sampled from pixels, Outfit + Fira Code, 70px grid background, teal→cyan gradient, card/chip/pill/button specs, per-section wireframes).

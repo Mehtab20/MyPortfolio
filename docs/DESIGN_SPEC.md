@@ -104,3 +104,10 @@ Replaces the particle field (removed in PR #15). Phone layouts follow the struct
 - **Drawer (phone):** about 72% wide (max 320 px); header with avatar, accent name and a plain ✕; one row per section (Home, About, Work, Experience, Services, Contact) with icon, label and a faint arrow; the current row tinted. Footer: an "Admin · owner only" row (the only public way into admin, clearly labelled so visitors don't mistake it for something for them) and a boxed Toggle theme row. While open, everything behind it is `inert` and scroll-locked; Esc closes it and focus returns to the menu button.
 - **Hero (phone, centred):** portrait ring, role pill (roles wrap onto a second line in Outfit 13.5 px, separated by dots; identity labels are never truncated), name with accent surname, tagline with caret, full-width 56 px "Let's talk" and "View projects", a plain "Download résumé" text button, social circles. The facts row is hidden on phones and shown on wider screens; its numbers are counted from content, so they can't drift from the truth.
 - **Motion budget:** the ring and the tagline caret are the only moving parts. Both obey reduced motion and the Pause control.
+
+## Scope decisions (6 Dec 2026)
+
+- **Language:** English only. The audience (recruiters, engineering managers, international clients) reads English; `lang="en"` is set. A second language (e.g. Urdu, right-to-left) would be a separate project.
+- **Publishing:** a case study published from admin is live at once; its pre-rendered page follows the next approved deploy (admin says so). No automatic rebuild, so nothing deploys without the owner.
+- **Analytics:** none; satisfaction is measured with `docs/USABILITY_TEST.md` (SUS ≥ 80).
+- **Install:** `manifest.webmanifest` with 192, 512 and maskable icons, theme and background `#030507` (the dark `--s-bg`).
