@@ -24,4 +24,6 @@
   .s-btn--cv__short { display: none; }
   .s-hero__foot { display: none; }
   .s-menu__item { min-height: 50px; font-size: 17px; }
+  /* iPhone Safari zooms into any field under 16 px on focus. */
+  .s-input { font-size: 16px; }
 }
