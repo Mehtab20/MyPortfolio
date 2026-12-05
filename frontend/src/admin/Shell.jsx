@@ -6,6 +6,7 @@ import Overview from './Overview';
 import Collection from './Collection';
 import Editor from './Editor';
 import Messages from './Messages';
+import Errors from './Errors';
 import ShortcutsSheet from './Shortcuts';
 import { SECTIONS, api, isTyping } from './shared';
 
@@ -46,6 +47,7 @@ export default function Shell({ token, onSignOut, onExpired }) {
           <NavLink end to="/admin">Overview</NavLink>
           {SECTIONS.map((s) => <NavLink key={s.id} to={`/admin/${s.id}`}>{s.label}</NavLink>)}
           <NavLink to="/admin/messages">Messages {o?.unread ? <span className="adm-badge">{o.unread}</span> : null}</NavLink>
+          <NavLink to="/admin/errors">Site errors</NavLink>
         </nav>
         <div className="adm-signout">
           <button type="button" className="adm-link" onClick={() => setKeys(true)}>Keyboard shortcuts <kbd>?</kbd></button>
@@ -57,6 +59,7 @@ export default function Shell({ token, onSignOut, onExpired }) {
         <Routes>
           <Route index element={<Overview token={token} />} />
           <Route path="messages" element={<Messages token={token} />} />
+          <Route path="errors" element={<Errors token={token} />} />
           <Route path=":collection" element={<Collection token={token} />} />
           <Route path=":collection/:id" element={<Editor token={token} />} />
         </Routes>

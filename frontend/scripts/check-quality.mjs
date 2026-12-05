@@ -33,6 +33,8 @@ const need = {
   'referrer-policy': /strict-origin/,
   'permissions-policy': /camera=\(\)/,
   'content-security-policy': /default-src 'self'/,
+  'x-frame-options': /^DENY$/,
+  'strict-transport-security': /max-age=(3153[6-9]\d{3}|315[4-9]\d{4}|31[6-9]\d{5}|3[2-9]\d{6}|[4-9]\d{7}|\d{9,})/, // ≥ 1 year
 };
 for (const [k, re] of Object.entries(need)) if (!re.test(H[k] || '')) fail.push(`header ${k} missing or weak`);
 const scriptSrc = (csp.match(/script-src ([^;]+)/) || [])[1] || '';
