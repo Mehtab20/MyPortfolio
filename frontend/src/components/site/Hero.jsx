@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom';
 import portrait from '../../assets/portrait.webp';
 import { useContent } from '../../data/site';
-import { useSectionNav } from './SiteNav';
+import { RESUME_PDF, useSectionNav } from './SiteNav';
 import { Icon } from './Icons';
 
 export default function Hero() {
@@ -37,13 +36,13 @@ export default function Hero() {
             <a href="/#work" className="s-btn s-btn--outline" onClick={(e) => goTo(e, 'work')}>
               <Icon name="grid" /> View projects
             </a>
-            <Link to={profile.resume} className="s-btn s-btn--outline s-btn--cv">
-              <Icon name="download" /> Résumé
-            </Link>
+            <a href={RESUME_PDF} download="Mehtab-Akbar-Resume.pdf" className="s-btn s-btn--outline s-btn--cv">
+              <Icon name="download" /> Résumé <span className="s-sr">(PDF)</span>
+            </a>
           </div>
           <div className="s-socials s-enter" style={{ '--d': '0.45s' }}>
-            <a className="s-round" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Icon name="github" /></a>
-            <a className="s-round" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Icon name="linkedin" /></a>
+            <a className="s-round" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub (opens in a new tab)"><Icon name="github" /></a>
+            <a className="s-round" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn (opens in a new tab)"><Icon name="linkedin" /></a>
             <a className="s-round" href={`mailto:${profile.email}`} aria-label="Email"><Icon name="mail" /></a>
           </div>
         </div>

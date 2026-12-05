@@ -72,7 +72,7 @@ function Explorer({ layers }) {
           {cur.evidence && <p style={{ fontSize: 14 }}><Grade level={cur.evidence} /> <span style={{ marginLeft: 8 }}>{GRADES[cur.evidence].note}</span></p>}
           {cur.source && (
             <a className="s-explorer__src" href={cur.source} target="_blank" rel="noreferrer">
-              <Icon name="github" /> {cur.source.replace('https://github.com/Mehtab20/', '').replace(/\/(blob|tree)\/main\//, ' / ')}
+              <Icon name="github" /> {cur.source.replace('https://github.com/Mehtab20/', '').replace(/\/(blob|tree)\/main\//, ' / ')}<span className="s-sr"> (opens in a new tab)</span>
             </a>
           )}
         </div>
@@ -112,7 +112,7 @@ function DiagramExplorer({ project }) {
         )}
         {n.src && (
           <a className="s-explorer__src" href={n.src} target="_blank" rel="noreferrer">
-            <Icon name="github" /> {n.src.replace('https://github.com/Mehtab20/', '').replace(/\/(blob|tree)\/main\//, ' / ')}
+            <Icon name="github" /> {n.src.replace('https://github.com/Mehtab20/', '').replace(/\/(blob|tree)\/main\//, ' / ')}<span className="s-sr"> (opens in a new tab)</span>
           </a>
         )}
       </div>
@@ -164,7 +164,7 @@ export default function CaseStudy() {
                 <dt>Code</dt>
                 <dd style={{ display: 'grid', gap: 6 }}>
                   {project.links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer"><Icon name="github" /> {l.label}</a>
+                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer"><Icon name="github" /> {l.label}<span className="s-sr"> (opens in a new tab)</span></a>
                   ))}
                 </dd>
               </div>

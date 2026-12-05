@@ -8,4 +8,5 @@
     t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   d.setAttribute('data-theme', t);
+  try { if (localStorage.getItem('portfolio-motion') === 'off') d.setAttribute('data-motion', 'off'); } catch (e) {}
 })();
