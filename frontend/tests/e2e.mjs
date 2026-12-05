@@ -105,6 +105,8 @@ ok('no overflow (tablet 820)', await p.evaluate(() => document.documentElement.s
 await p.close();
 p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await p.goto(B + '/'); await p.waitForTimeout(300);
 ok('reduced motion shows content at once', (await p.evaluate(() => getComputedStyle(document.querySelector('.s-hero__name')).opacity)) === '1');
+await p.click('.s-nav__links >> text=Work'); await p.waitForTimeout(60);
+ok('reduced motion: menu links jump instantly (no smooth scroll)', await near(p, 'work'));
 await p.close();
 // Installability: manifest linked, valid, icons load.
 p = await b.newPage(); await p.goto(B + '/'); await p.waitForTimeout(300);
