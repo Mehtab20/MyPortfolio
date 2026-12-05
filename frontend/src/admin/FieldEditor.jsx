@@ -5,7 +5,7 @@
  * nested case studies and architecture diagrams.
  */
 
-import { blankLike } from './fields';
+import { HINTS, blankLike } from './fields';
 
 const LONG_KEYS = /^(body|summary|detail|d|why|note|tagline|intro|lede|about|caption|problem|approach|text)$/i;
 
@@ -35,18 +35,25 @@ function Scalar({ name, value, onChange, id }) {
   if (value === null) {
     return <p className="adm-null">{label(name)}: not set</p>;
   }
+  const hint = HINTS[name];
+  const hintId = hint ? `${id}-hint` : undefined;
+  const Hint = hint ? <p id={hintId} className="adm-hint">{hint}</p> : null;
   if (typeof value === 'boolean') {
     return (
-      <label className="adm-check">
-        <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} /> {label(name)}
-      </label>
+      <div className="adm-field">
+        <label className="adm-check">
+          <input type="checkbox" checked={value} aria-describedby={hintId} onChange={(e) => onChange(e.target.checked)} /> {label(name)}
+        </label>
+        {Hint}
+      </div>
     );
   }
   if (typeof value === 'number') {
     return (
       <div className="adm-field">
         <label htmlFor={id}>{label(name)}</label>
-        <input id={id} type="number" value={value} onChange={(e) => onChange(Number(e.target.value))} />
+        <input id={id} type="number" value={value} aria-describedby={hintId} onChange={(e) => onChange(Number(e.target.value))} />
+        {Hint}
       </div>
     );
   }
@@ -56,10 +63,11 @@ function Scalar({ name, value, onChange, id }) {
     <div className="adm-field">
       <label htmlFor={id}>{label(name)}</label>
       {long ? (
-        <textarea id={id} rows={Math.min(8, Math.max(3, Math.ceil(String(text).length / 90)))} value={text} onChange={(e) => onChange(e.target.value)} />
+        <textarea id={id} rows={Math.min(8, Math.max(3, Math.ceil(String(text).length / 90)))} value={text} aria-describedby={hintId} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <input id={id} value={text} onChange={(e) => onChange(e.target.value)} />
+        <input id={id} value={text} aria-describedby={hintId} onChange={(e) => onChange(e.target.value)} />
       )}
+      {Hint}
     </div>
   );
 }
@@ -80,6 +88,8 @@ function ListEditor({ name, value, onChange, path }) {
   return (
     <fieldset className="adm-group">
       <legend>{label(name)} <span className="adm-count">{value.length}</span></legend>
+      {HINTS[name] && <p className="adm-hint">{HINTS[name]}</p>}
+      {value.length === 0 && <p className="adm-hint">Empty. Use “+ Add” below to add the first one.</p>}
       {value.map((item, i) =>
         objects ? (
           <details key={i} className="adm-item">
@@ -120,6 +130,7 @@ export default function FieldEditor({ value, onChange, path = 'f' }) {
           return (
             <fieldset key={k} className="adm-group">
               <legend>{label(k)}</legend>
+              {HINTS[k] && <p className="adm-hint">{HINTS[k]}</p>}
               <FieldEditor value={v} onChange={set} path={id} />
             </fieldset>
           );

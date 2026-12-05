@@ -14,8 +14,8 @@
  *   SUPABASE_SERVICE_ROLE_KEY optional: server-only key for the insert above
  */
 
-const MAX = { name: 100, email: 200, subject: 200, message: 5000 };
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+import { isSpam, parseBody, validateMessage } from './_validate.js';
+
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 5;
 const hits = new Map(); // best-effort per-instance rate limit
@@ -35,9 +35,7 @@ async function readBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
   const chunks = [];
   for await (const c of req) chunks.push(c);
-  const raw = Buffer.concat(chunks).toString('utf8');
-  if (raw.length > 20000) throw new Error('too_large');
-  return JSON.parse(raw || '{}');
+  return parseBody(Buffer.concat(chunks).toString('utf8'));
 }
 
 function rateLimited(ip) {
@@ -121,21 +119,12 @@ export default async function handler(req, res) {
     return json(res, 400, { error: 'bad_request' });
   }
 
-  // Spam traps: a hidden field humans never fill, and a minimum time on page.
-  const startedAt = Number(body.startedAt) || 0;
-  if (body.company || (startedAt && Date.now() - startedAt < 2500)) {
-    return json(res, 200, { ok: true }); // pretend success; drop silently
-  }
+  // Spam: pretend success and drop silently.
+  if (isSpam(body)) return json(res, 200, { ok: true });
 
-  const m = {
-    name: String(body.name || '').trim().slice(0, MAX.name),
-    email: String(body.email || '').trim().slice(0, MAX.email),
-    subject: String(body.subject || '').trim().slice(0, MAX.subject) || 'Portfolio enquiry',
-    message: String(body.message || '').trim().slice(0, MAX.message),
-  };
-  if (!m.name || !EMAIL_RE.test(m.email) || m.message.length < 10) {
-    return json(res, 422, { error: 'invalid' });
-  }
+  const v = validateMessage(body);
+  if (!v.ok) return json(res, 422, { error: v.error });
+  const m = v.message;
 
   if (!(await verifyTurnstile(body.turnstileToken, ip))) {
     return json(res, 403, { error: 'challenge_failed' });
