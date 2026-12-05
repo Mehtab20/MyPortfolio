@@ -1,5 +1,6 @@
 import { useId, useMemo } from 'react';
 import { useMediaQuery } from './hooks';
+import { nodeId } from './diagramIds';
 
 /*
  * Architecture schematic for a project, drawn from its `diagram` data.
@@ -76,8 +77,6 @@ function edgePath(a, b, dir) {
   return `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`;
 }
 
-/** Stable id for a node: "column-row". */
-export const nodeId = (ci, ni) => `${ci}-${ni}`;
 
 /**
  * Edges: a column with several nodes funnels into the next column's hub

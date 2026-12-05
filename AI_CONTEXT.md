@@ -8,176 +8,64 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Project Name** | Mehtab Akbar Portfolio |
-| **Purpose** | Premium software engineering portfolio showcasing real-world projects in AI/Healthcare, hospital management, SaaS platforms, and full-stack development. Includes Supabase auth, dashboard, admin panel, AI chat, and analytics. |
-| **Target Audience** | Tech recruiters, engineering managers, startup founders, collaborators |
-| **Completion** | ~98% |
-
-### Main Objectives
-1. Showcase 4 flagship projects with professional case studies (Medical Referral Agent, Gohar Medical Trust, AI SaaS Starter Kit, this portfolio)
-2. Present an authentic, recruiter-focused professional identity
-3. Provide Supabase Authentication (Login, Signup, Forgot Password, Google OAuth)
-4. User Dashboard with AI Chat, Profile, Settings
-5. Admin Dashboard with CMS (manage all portfolio content from UI) + Analytics
-6. Role-based access control (user / admin)
-7. Complete Portfolio CMS with Supabase CRUD, image uploads, and live preview
-
----
+| **Project** | Mehtab Akbar portfolio, www.mehtabakbar.com |
+| **Purpose** | Show real work (MehZu AI, MedRef, Gohar Medical Trust HMS, Imad Block Factory "Coming soon") with honest, evidence-graded case studies, and let visitors get in touch. |
+| **Audience** | Recruiters, engineering managers, founders, collaborators |
+| **Owner rules** | No fabricated employment, clients, users, metrics, certifications or deployment status. Authentic screenshots only. Secrets never in chat or the frontend. No production change without the owner; PRs are merged by the owner. |
 
 ## 2. Technology Stack
 
-### Frontend
-
 | Concern | Technology |
 | :--- | :--- |
-| Framework | React 19 |
-| Language | JavaScript (ES6+ / ESM), JSX |
-| CSS Framework | Tailwind CSS 4 via `@tailwindcss/vite` |
-| Routing | React Router DOM v7 |
-| Icons | Inline SVGs (no icon library) |
-| Animations | Framer Motion + CSS keyframes + custom `IntersectionObserver` |
-| State Management | React hooks + React Context |
-| Charts | Recharts (bar, line, pie) |
-| UI Components | Custom glassmorphic components + reusable library |
-| Build Tool | Vite 8 |
-| Package Manager | npm |
+| UI | React 19, React Router DOM 7, plain CSS with design tokens (`src/styles/site.css`, scoped under `.site`) |
+| Build | Vite 8, server-side pre-render (`scripts/prerender.mjs`) |
+| Content + admin | Convex (realtime content, drafts, publish, version history, admin sessions) at `/admin` |
+| Contact | Vercel function `api/contact.js` (validation, rate limit, Turnstile, Resend email; optional Supabase REST storage when `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` are set) |
+| Hosting | Vercel (project `my-portfolio`), security headers and CSP in `frontend/vercel.json` |
+| Quality | ESLint, `check-content`, `check-build`, `test-contact`, `check-quality` (axe WCAG 2.2 AA, CSP, headers), end-to-end suite |
 
-### Backend / Database
-
-| Concern | Technology |
-| :--- | :--- |
-| Database | Supabase PostgreSQL |
-| Auth | Supabase Auth (email/password + Google OAuth) |
-| Client Library | `@supabase/supabase-js` |
-
-### Environment Variables
-
-| Variable | Purpose |
-| :--- | :--- |
-| `VITE_SUPABASE_URL` | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anonymous/public API key |
-
----
+Environment variable **names** (values live only in Vercel / Convex): `VITE_CONVEX_URL`, `CONVEX_DEPLOY_KEY`, `ADMIN_PASSWORD`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## 3. Folder Structure
 
 ```
-MyPortfolio/
-├── AI_CONTEXT.md              # THIS FILE — persistent AI project memory
-├── CHANGES.md
-├── CHANGELOG.md
-├── .gitignore
-├── vercel.json
-│
-├── database/                  # SQL migration scripts
-│   ├── schema.sql
-│   ├── seed.sql
-│   └── sqlite_*.sql
-│
-├── backend/                   # Express.js API server (optional)
-│   └── ...
-│
-└── frontend/                  # React + Vite SPA
-    ├── index.html
-    ├── package.json
-    ├── vite.config.js
-    ├── public/
-    └── src/
-        ├── api/               # API helpers
-        ├── assets/            # Images (profile photo, project SVGs)
-        ├── components/
-        │   ├── auth/          # AuthGuard, AdminGuard
-        │   ├── layout/        # DashboardLayout, PageTransition
-        │   ├── ui/            # Button, Input, GlassCard
-        │   └── portfolio/     # Hero, About, Skills, Projects, CareerJourney, Certifications, Contact, Footer, Navbar
-        ├── context/           # ThemeContext, AuthContext
-        ├── data/              # projects.js (project data & case studies)
-        ├── lib/               # hooks.js, utils.js, validation.js
-        ├── pages/
-        │   ├── auth/          # Login, Signup, ForgotPassword
-        │   ├── dashboard/     # Dashboard, AiChat, Profile, Settings
-        │   ├── admin/         # AdminDashboard, Analytics
-        │   ├── Landing.jsx    # Portfolio landing (no SaaS sections)
-        │   └── NotFound.jsx
-        ├── App.jsx
-        ├── index.css
-        ├── main.jsx
-        └── supabase.js
+frontend/
+  api/contact.js          contact form endpoint
+  convex/                 schema, content, auth, messages
+  public/                 theme-init.js, resume.pdf, images, robots.txt
+  scripts/                build, prerender and quality checks
+  src/
+    App.jsx, main.jsx, entry-server.jsx
+    admin/                AdminApp, FieldEditor, fields
+    components/site/      one component per section + nav, hooks, motion
+    content/*.json        fallback content (mirrors Convex)
+    context/              ThemeContext + theme hook
+    data/site.js          ContentProvider: the only place content is read
+    pages/                Landing, CaseStudy, Resume, NotFound
+    styles/site.css       tokens + all site styles
+docs/                     ADMIN, DESIGN_SPEC, QUALITY, LEGACY
 ```
 
----
+## 4. Routes
 
-## 4. Route Structure
+`/` landing · `/work/:slug` case study · `/resume` · `/admin/*` (Convex admin) · `*` 404.
 
-| Path | Page | Access |
-|------|------|--------|
-| `/` | Portfolio Landing | Public |
-| `/login` | Sign In | Public |
-| `/signup` | Create Account | Public |
-| `/forgot-password` | Reset Password | Public |
-| `/dashboard` | User Dashboard | Authenticated |
-| `/dashboard/chat` | AI Chat | Authenticated |
-| `/dashboard/profile` | Profile Settings | Authenticated |
-| `/dashboard/settings` | App Settings | Authenticated |
-| `/dashboard/subscription` | Plans & Billing | Authenticated |
-| `/admin` | Admin Dashboard | Admin |
-| `/admin/analytics` | Analytics | Admin |
-| `/admin/cms` | Portfolio CMS (Hero, About, Skills, Projects, Blog, Contact, Resume, SEO, Settings, Experience, Certifications) | Admin |
-| `*` | 404 Not Found | Public |
+## 5. Design System
+
+See `docs/DESIGN_SPEC.md` (hex grid, gradient profile rings, tokens, phone layouts) and `docs/QUALITY.md` (principles → evidence).
+
+## 6. Removed
+
+The SaaS template (Supabase auth, dashboard, AI chat, Stripe, old CMS, Express backend) was removed in December 2026; see `docs/LEGACY.md`.
 
 ---
 
-## 5. Featured Projects
+## 7. Work Log
 
-| Project | Type | Status | Tech Stack |
-|---------|------|--------|------------|
-| **Medical Referral Agent** | AI-Based Diagnostic & Specialist Referral System (FYP) | Final Year Project | Flutter, Python, FastAPI, TensorFlow Lite, PostgreSQL |
-| **Gohar Medical Trust** | Hospital & Trust Management System | Production | Flutter, React, Node.js, Express, PostgreSQL, Redis, Twilio |
-| **AI SaaS Starter Kit** | Production-Ready SaaS Foundation | Open Source | React 19, Vite 8, Supabase, Stripe, Recharts |
-| **Personal Portfolio** | This website — premium dev portfolio | Live | React 19, Vite, Tailwind CSS, Framer Motion, Supabase |
-
-Each project includes a full case study modal with: Problem, Background, Objectives, Features, Architecture, Tech Stack, Development Process, Challenges & Solutions, Results, Future Improvements.
-
----
-
-## 6. Auth & RBAC System
-
-### Auth Flow
-1. User signs up → Profile auto-created via `handle_new_user()` DB trigger
-2. User signs in → AuthContext populates user + profile state
-3. Protected routes check auth via AuthGuard / AdminGuard
-
-### Role-Based Access
-- `user` — standard authenticated user (dashboard, chat, profile, settings)
-- `admin` — elevated access (admin dashboard, analytics, user management)
-
----
-
-## 7. Design System
-
-### Color Palette
-| Token | Dark Mode | Light Mode |
-| :--- | :--- | :--- |
-| Primary | `#14b8a6` (Teal) | `#0d9488` |
-| Background | `#030712` | `#f8fafc` |
-| Surface | `#0a0f1a` | `#ffffff` |
-| Text Primary | `#f3f4f6` | `#111827` |
-
-### Typography
-- **Primary**: Outfit (headings & body)
-- **Monospace**: Fira Code
-
-### Key UX Upgrades
-- Premium 7-layer background system (deep charcoal gradient, technical grid, golden hero glow, 45s ambient gradient, SVG noise texture, canvas particles, cursor light reflection)
-- All animations GPU-accelerated, respects prefers-reduced-motion
-- Custom animation hooks: typewriter, 3D tilt, count-up, parallax, scroll-reveal
-- Premium button micro-interactions (::before overlay, scale on press)
-- Full reduced-motion support for accessibility
-- Responsive from 320px to 2560px
-
----
-
-## 8. Work Log
+### 2026-12-06 — Clean-up (branch `chore/cleanup`)
+- Removed 60 unused template files from `src/`, the Express `backend/`, 8 unused packages and the Tailwind build plugin. Proven unused by an import graph from all 15 entry points and a clean build without them.
+- ESLint now passes with 0 errors and 0 warnings and runs in CI.
+- DESIGN_SPEC describes the hex grid and rings; this file rewritten to match the code.
 
 ### 2026-11-18 — Editorial redesign (branch `redesign/editorial-portfolio`)
 - Public site rebuilt with a scoped design system (`src/styles/site.css`) and components in `src/components/site/`. Content lives in `src/data/site.js`.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icons';
 import '../../styles/site.css';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../context/theme';
 import SiteNav from './SiteNav';
 import SiteFooter from './SiteFooter';
 

@@ -1,35 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Icon } from './Icons';
+import { RESUME_PDF, PDF_NAME, NAV_ITEMS, useSectionNav } from './nav';
 import { profile } from '../../data/site';
 import portrait from '../../assets/portrait.webp';
 
-export const RESUME_PDF = '/resume.pdf';
-const PDF_NAME = 'Mehtab-Akbar-Resume.pdf';
-
-export const NAV_ITEMS = [
-  { id: 'about', label: 'About', icon: 'userCircle' },
-  { id: 'work', label: 'Work', icon: 'folder' },
-  { id: 'experience', label: 'Experience', icon: 'briefcase' },
-  { id: 'services', label: 'Services', icon: 'layers' },
-  { id: 'contact', label: 'Contact', icon: 'mail' },
-];
-
-/** Scroll to a section on the landing page, or navigate there from another page. */
-export function useSectionNav() {
-  const location = useLocation();
-  const navigate = useNavigate();
-  return (e, id) => {
-    e?.preventDefault();
-    if (location.pathname === '/') {
-      if (id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
-      else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.history.replaceState(null, '', id === 'top' ? '/' : `#${id}`);
-    } else {
-      navigate(id === 'top' ? '/' : `/#${id}`);
-    }
-  };
-}
 
 function Mark({ onClick }) {
   return (
@@ -51,9 +26,12 @@ function ThemeSwitch({ isDark, toggleTheme }) {
 }
 
 export default function SiteNav({ theme, toggleTheme }) {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('');
   const location = useLocation();
+  // The menu belongs to the page it was opened on, so navigating closes it.
+  const [openOn, setOpenOn] = useState(null);
+  const open = openOn !== null && openOn === location.pathname;
+  const setOpen = (v) => setOpenOn(v ? location.pathname : null);
+  const [active, setActive] = useState('');
   const goTo = useSectionNav();
   const menuRef = useRef(null);
   const btnRef = useRef(null);
@@ -72,28 +50,26 @@ export default function SiteNav({ theme, toggleTheme }) {
     return () => io.disconnect();
   }, [isHome]);
 
-  useEffect(() => {
-    setOpen(false);
-  }, [location.pathname]);
-
   // Full-screen menu: lock scroll, Escape closes, focus moves inside.
   useEffect(() => {
     if (!open) return undefined;
+    const menu = menuRef.current;
+    const btn = btnRef.current;
     document.body.style.overflow = 'hidden';
     // A modal drawer: everything behind it leaves the tab order and the accessibility tree.
     const behind = [...document.querySelectorAll('.s-skip, .s-nav, .site > main, .site > .s-footer, .s-totop')];
     behind.forEach((el) => { el.inert = true; });
     const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') setOpenOn(null);
     };
     window.addEventListener('keydown', onKey);
-    const t = setTimeout(() => menuRef.current?.querySelector('button, a')?.focus(), 60);
+    const t = setTimeout(() => menu?.querySelector('button, a')?.focus(), 60);
     return () => {
       document.body.style.overflow = '';
       behind.forEach((el) => { el.inert = false; });
       // Closing returns focus to the menu button (once it is focusable again).
       const a = document.activeElement;
-      if (!a || a === document.body || menuRef.current?.contains(a)) btnRef.current?.focus();
+      if (!a || a === document.body || menu?.contains(a)) btn?.focus();
       window.removeEventListener('keydown', onKey);
       clearTimeout(t);
     };

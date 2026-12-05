@@ -9,7 +9,8 @@ import { Component, createContext, useCallback, useContext, useEffect, useMemo, 
 import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { ConvexProvider, ConvexReactClient, useMutation, useQuery } from 'convex/react';
 import { anyApi } from 'convex/server';
-import FieldEditor, { blankLike } from './FieldEditor';
+import FieldEditor from './FieldEditor';
+import { blankLike } from './fields';
 import '../styles/site.css';
 import './admin.css';
 
@@ -234,17 +235,16 @@ function Editor({ token }) {
   const navigate = useNavigate();
   const { run, toast } = useAdmin();
 
-  const [local, setLocal] = useState(null);
-  const [dirty, setDirty] = useState(false);
+  // Unsaved edits only; with none, the editor shows the server copy.
+  const [edits, setEdits] = useState(null);
   const [busy, setBusy] = useState(false);
   const [dismissed, setDismissed] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const backupKey = `mehtab-admin-backup:${id}`;
 
-  // Load the server copy whenever we're not mid-edit.
-  useEffect(() => {
-    if (row && !dirty) setLocal(structuredClone(row.draft ?? row.data));
-  }, [row, dirty]);
+  const serverCopy = useMemo(() => (row ? structuredClone(row.draft ?? row.data) : null), [row]);
+  const dirty = edits !== null;
+  const local = edits ?? serverCopy;
 
   // Unsaved edits are kept in this browser, so a closed tab or lost session loses nothing.
   const updatedAt = row?.updatedAt || 0;
@@ -272,7 +272,7 @@ function Editor({ token }) {
   const act = async (fn, ok) => { setBusy(true); try { return await run(fn, ok); } finally { setBusy(false); } };
   const save = async () => {
     const r = await act(() => saveDraft({ token, id, draft: local }).then(() => true), 'Draft saved. Not on the site yet.');
-    if (r) { setDirty(false); clearBackup(); }
+    if (r) { setEdits(null); clearBackup(); }
   };
   const doPublish = async () => {
     const r = await act(async () => {
@@ -280,7 +280,7 @@ function Editor({ token }) {
       return publish({ token, id });
     });
     if (!r) return;
-    setDirty(false);
+    setEdits(null);
     clearBackup();
     if (r.ok) toast('Published. Visitors see it now.');
     else toast(`Can’t publish yet: ${r.problems.join('; ')}. Your edits are saved as a draft.`, 'err');
@@ -303,20 +303,20 @@ function Editor({ token }) {
       {backup && (
         <div className="adm-card adm-banner" role="status">
           <span>This browser has unsaved edits from {when(backup.at)}.</span>
-          <button type="button" className="adm-btn" onClick={() => { setLocal(backup.draft); setDirty(true); }}>Restore them</button>
+          <button type="button" className="adm-btn" onClick={() => { setEdits(backup.draft); }}>Restore them</button>
           <button type="button" className="adm-btn adm-btn--ghost" onClick={clearBackup}>Discard</button>
         </div>
       )}
       <div className="adm-editor">
         <div className="adm-card adm-editor__form">
-          <FieldEditor value={local} onChange={(v) => { setLocal(v); setDirty(true); }} path={id} />
+          <FieldEditor value={local} onChange={(v) => { setEdits(v); }} path={id} />
         </div>
         <aside className="adm-editor__side" aria-label="Publishing">
           <div className="adm-card adm-actions">
             <button type="button" className="adm-btn" onClick={doPublish} disabled={busy}>{busy ? 'Working…' : 'Publish'}</button>
             <button type="button" className="adm-btn adm-btn--ghost" onClick={save} disabled={!dirty || busy}>Save draft</button>
             {(row.draft !== null || dirty) && row.data && (
-              <button type="button" className="adm-btn adm-btn--ghost" onClick={async () => { if (await act(() => discard({ token, id }).then(() => true), 'Changes discarded.')) { setDirty(false); clearBackup(); } }}>Discard changes</button>
+              <button type="button" className="adm-btn adm-btn--ghost" onClick={async () => { if (await act(() => discard({ token, id }).then(() => true), 'Changes discarded.')) { setEdits(null); clearBackup(); } }}>Discard changes</button>
             )}
             <a className="adm-btn adm-btn--ghost" href={live} target="_blank" rel="noreferrer">View on site ↗</a>
             <p className="adm-muted adm-small">Last published {when(row.publishedAt)}</p>
@@ -338,7 +338,7 @@ function Editor({ token }) {
                 {versions.map((v) => (
                   <li key={v._id}>
                     <span>{when(v.at)}</span>
-                    <button type="button" className="adm-link" onClick={async () => { if (await act(() => restore({ token, historyId: v._id }).then(() => true), 'Version restored as a draft. Review, then publish.')) setDirty(false); }}>Restore</button>
+                    <button type="button" className="adm-link" onClick={async () => { if (await act(() => restore({ token, historyId: v._id }).then(() => true), 'Version restored as a draft. Review, then publish.')) setEdits(null); }}>Restore</button>
                   </li>
                 ))}
               </ul>

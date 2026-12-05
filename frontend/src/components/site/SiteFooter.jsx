@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useContent } from '../../data/site';
-import { NAV_ITEMS, useSectionNav } from './SiteNav';
+import { NAV_ITEMS, useSectionNav } from './nav';
 import { useMotionSetting } from './motion';
 
 export default function SiteFooter() {

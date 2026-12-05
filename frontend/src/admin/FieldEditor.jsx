@@ -5,6 +5,8 @@
  * nested case studies and architecture diagrams.
  */
 
+import { blankLike } from './fields';
+
 const LONG_KEYS = /^(body|summary|detail|d|why|note|tagline|intro|lede|about|caption|problem|approach|text)$/i;
 
 // Convex returns object keys sorted, so put the fields people look for first:
@@ -15,7 +17,7 @@ const rank = (k, v) => {
   const nested = v && typeof v === 'object' ? 1000 : 0;
   return nested + (i === -1 ? 500 : i);
 };
-export const orderedEntries = (obj) => Object.entries(obj).sort(([a, x], [b, y]) => rank(a, x) - rank(b, y) || a.localeCompare(b));
+const orderedEntries = (obj) => Object.entries(obj).sort(([a, x], [b, y]) => rank(a, x) - rank(b, y) || a.localeCompare(b));
 
 const label = (key) =>
   String(key)
@@ -23,15 +25,6 @@ const label = (key) =>
     .replace(/[_-]+/g, ' ')
     .replace(/^./, (c) => c.toUpperCase());
 
-/** A blank copy with the same shape, used for "Add". */
-export function blankLike(v) {
-  if (Array.isArray(v)) return [];
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blankLike(x)]));
-  if (typeof v === 'number') return 0;
-  if (typeof v === 'boolean') return false;
-  if (v === null) return null;
-  return '';
-}
 
 const titleOf = (o, i) => {
   if (!o || typeof o !== 'object') return `Item ${i + 1}`;

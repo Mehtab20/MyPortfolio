@@ -1,5 +1,5 @@
 import { useContent } from '../../data/site';
-import { useSectionNav } from './SiteNav';
+import { useSectionNav } from './nav';
 import SectionHead from './SectionHead';
 import { Icon } from './Icons';
 

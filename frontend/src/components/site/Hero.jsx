@@ -1,6 +1,6 @@
 import portrait from '../../assets/portrait.webp';
 import { useContent } from '../../data/site';
-import { RESUME_PDF, useSectionNav } from './SiteNav';
+import { RESUME_PDF, useSectionNav } from './nav';
 import { Icon } from './Icons';
 
 export default function Hero() {

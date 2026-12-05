@@ -1,8 +1,8 @@
 /*
  * Post-build smoke test (no dependencies). Run after `npm run build`.
  * Checks that every public route was pre-rendered with real text and its own
- * metadata, that crawler files exist, and that no secret-looking value or the
- * Supabase client leaked into public pages.
+ * metadata, that crawler files exist, and that no secret-looking value leaked
+ * into public pages.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,6 @@ for (const [file, must] of Object.entries(routes)) {
   if (!text.includes(must)) errors.push(`${file}: expected "${must}" in pre-rendered text`);
   if (!/<link rel="canonical" href="https:\/\/www\.mehtabakbar\.com/.test(html)) errors.push(`${file}: canonical missing`);
   if (!html.includes('application/ld+json')) errors.push(`${file}: JSON-LD missing`);
-  if (/modulepreload[^>]+supabase/.test(html)) errors.push(`${file}: Supabase is preloaded on a public page`);
 }
 for (const f of ['llms.txt', 'sitemap.xml', 'robots.txt', 'app.html']) if (!fs.existsSync(path.join(dist, f))) errors.push(`missing ${f}`);
 
