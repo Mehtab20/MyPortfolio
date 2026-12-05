@@ -12,13 +12,17 @@
  *   TURNSTILE_SECRET_KEY      optional: Cloudflare Turnstile verification
  *   SUPABASE_URL              optional: also store messages in the `contacts` table
  *   SUPABASE_SERVICE_ROLE_KEY optional: server-only key for the insert above
+ *   SERVER_SECRET             optional: one random value set in both Vercel and Convex
+ *                             (also used by /api/report). With VITE_CONVEX_URL set, the
+ *                             per-IP rate limit is kept in Convex and survives restarts;
+ *                             without it, an in-memory limit is used.
  */
 
-const MAX = { name: 100, email: 200, subject: 200, message: 5000 };
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+import { isSpam, parseBody, validateMessage } from './_validate.js';
+
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 5;
-const hits = new Map(); // best-effort per-instance rate limit
+const hits = new Map(); // fallback when the durable limit isn't configured
 
 const json = (res, status, body) => {
   res.statusCode = status;
@@ -35,9 +39,31 @@ async function readBody(req) {
   if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
   const chunks = [];
   for await (const c of req) chunks.push(c);
-  const raw = Buffer.concat(chunks).toString('utf8');
-  if (raw.length > 20000) throw new Error('too_large');
-  return JSON.parse(raw || '{}');
+  return parseBody(Buffer.concat(chunks).toString('utf8'));
+}
+
+const sha256 = async (text) => {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+};
+
+/** Durable limit in Convex (keyed by a hash of the IP, never the IP itself). Null when not configured or unreachable. */
+async function durableLimited(ip) {
+  const url = process.env.VITE_CONVEX_URL || process.env.CONVEX_URL;
+  const secret = process.env.SERVER_SECRET;
+  if (!url || !secret) return null;
+  try {
+    const r = await fetch(`${url.replace(/\/$/, '')}/api/mutation`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: 'limits:hit', args: { secret, key: await sha256(`contact:${ip}`) }, format: 'json' }),
+    });
+    const data = await r.json();
+    if (data.status !== 'success' || !data.value?.ok) return null;
+    return data.value.limited;
+  } catch {
+    return null;
+  }
 }
 
 function rateLimited(ip) {
@@ -112,7 +138,8 @@ export default async function handler(req, res) {
   }
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (rateLimited(ip)) return json(res, 429, { error: 'rate_limited' });
+  const durable = await durableLimited(ip);
+  if (durable ?? rateLimited(ip)) return json(res, 429, { error: 'rate_limited' });
 
   let body;
   try {
@@ -121,21 +148,12 @@ export default async function handler(req, res) {
     return json(res, 400, { error: 'bad_request' });
   }
 
-  // Spam traps: a hidden field humans never fill, and a minimum time on page.
-  const startedAt = Number(body.startedAt) || 0;
-  if (body.company || (startedAt && Date.now() - startedAt < 2500)) {
-    return json(res, 200, { ok: true }); // pretend success; drop silently
-  }
+  // Spam: pretend success and drop silently.
+  if (isSpam(body)) return json(res, 200, { ok: true });
 
-  const m = {
-    name: String(body.name || '').trim().slice(0, MAX.name),
-    email: String(body.email || '').trim().slice(0, MAX.email),
-    subject: String(body.subject || '').trim().slice(0, MAX.subject) || 'Portfolio enquiry',
-    message: String(body.message || '').trim().slice(0, MAX.message),
-  };
-  if (!m.name || !EMAIL_RE.test(m.email) || m.message.length < 10) {
-    return json(res, 422, { error: 'invalid' });
-  }
+  const v = validateMessage(body);
+  if (!v.ok) return json(res, 422, { error: v.error });
+  const m = v.message;
 
   if (!(await verifyTurnstile(body.turnstileToken, ip))) {
     return json(res, 403, { error: 'challenge_failed' });
