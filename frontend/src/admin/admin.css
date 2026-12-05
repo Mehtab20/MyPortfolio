@@ -47,6 +47,7 @@
 .adm-brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; padding-left: 8px; }
 .adm-brand em { font-style: normal; color: var(--s-accent); }
 .adm-menu-btn { display: none; }
+.adm-mobilebar { display: none; }
 .adm-side nav { display: flex; flex-direction: column; gap: 2px; }
 .adm-side nav a { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; font-weight: 600; color: var(--s-text-2); }
 .adm-side nav a:hover { background: var(--s-hover); color: var(--s-text); }
@@ -57,9 +58,14 @@
 .adm-main { flex: 999 1 560px; min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 64px; }
 @media (max-width: 760px) {
   .adm-side { max-width: none; border-right: 0; border-bottom: 1px solid var(--s-line); }
-  .adm-menu-btn { display: inline-flex; min-height: var(--adm-target); padding: 0 14px; border-radius: 999px; border: 1px solid var(--s-line-strong); background: none; color: var(--s-text); font: 700 14px var(--s-font); }
+  .adm-menu-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 76px; min-height: var(--adm-target); padding: 0 14px; border-radius: 999px; border: 1px solid var(--s-line-strong); background: none; color: var(--s-text); font: 700 14px var(--s-font); }
   .adm-side nav, .adm-signout { display: none; }
   .adm-side.is-open nav, .adm-side.is-open .adm-signout { display: flex; }
+  /* Editor: Publish and Save draft stay at the bottom of the screen instead of after the whole form. */
+  .adm-mobilebar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--s-bg); border-top: 1px solid var(--s-line); }
+  .adm-mobilebar .adm-btn { flex: 1; }
+  .adm-main:has(.adm-mobilebar) { padding-bottom: 104px; }
+  .adm-main:has(.adm-mobilebar) ~ .adm-toast, .adm:has(.adm-mobilebar) .adm-toast { bottom: 88px; }
 }
 
 .adm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 20px; }
