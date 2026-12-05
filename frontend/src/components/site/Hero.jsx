@@ -41,7 +41,7 @@ export default function Hero() {
               <Icon name="grid" /> View projects
             </a>
             <a href={RESUME_PDF} download="Mehtab-Akbar-Resume.pdf" className="s-btn s-btn--outline s-btn--cv">
-              <Icon name="download" /> Résumé <span className="s-sr">(PDF)</span>
+              <Icon name="download" /> <span className="s-btn--cv__long">Download résumé</span><span className="s-btn--cv__short">Résumé</span> <span className="s-sr">(PDF)</span>
             </a>
           </div>
           <div className="s-socials s-enter" style={{ '--d': '0.45s' }}>

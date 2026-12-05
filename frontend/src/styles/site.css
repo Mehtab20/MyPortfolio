@@ -288,11 +288,6 @@ body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
   .s-hero__rule { display: block; }
 }
 @media (max-width: 559px) {
-  /* Phone: each role becomes its own tag, wrapping cleanly; nothing is cut off. */
-  .s-badge-code { padding: 0; border: 0; background: none; white-space: normal; overflow: visible; }
-  .s-badge-code__dot, .s-badge-code__tag, .s-badge-code__sep { display: none; }
-  .s-badge-code__roles { gap: 8px; }
-  .s-badge-code__role { padding: 6px 12px; border-radius: 999px; font: 500 13.5px/1.3 var(--s-font); color: var(--s-accent); background: linear-gradient(var(--s-accent-soft), var(--s-accent-soft)), var(--s-solid); border: 1px solid var(--s-badge-edge); }
   .s-hero__ctas .s-btn { width: 100%; height: 54px; }
   .s-facts div { padding: 0 14px; }
   .s-facts dd { font-size: 22px; }
@@ -585,3 +580,31 @@ textarea.s-input { resize: vertical; min-height: 150px; }
 .s-totop { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--s-btn-bg); color: var(--s-btn-fg); box-shadow: 0 0 28px -6px var(--s-glow), var(--s-shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.3s, transform 0.3s var(--s-ease); }
 .s-totop svg { width: 22px; height: 22px; transform: rotate(180deg); }
 .s-totop.is-on { opacity: 1; transform: none; pointer-events: auto; }
+
+/* ── Phone first screen and drawer, structured like the fawadiqbal.dev reference ── */
+.s-icon-btn--plain { border-color: transparent !important; background: transparent !important; }
+.s-icon-btn--plain:hover { background: var(--s-hover) !important; }
+.s-nav__admin { display: inline-grid; }
+@media (min-width: 1080px) { .s-nav__admin { display: none; } }
+.s-btn--cv__long { display: none; }
+.s-menu { width: min(72vw, 320px); }
+@media (max-width: 559px) {
+  .s-nav__inner { height: 64px; }
+  .s-hero { padding-top: 40px; }
+  .s-hero__grid { gap: 22px; }
+  .s-hero__copy { gap: 18px; }
+  .s-photo { width: 168px; height: 168px; --gap: 6px; --band: 4px; }
+  .s-badge-code { display: flex; width: 100%; box-sizing: border-box; justify-content: center; font-size: 13px; padding: 8px 14px; }
+  .s-badge-code__roles { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-badge-code__role { white-space: nowrap; }
+  .s-badge-code__sep { margin: 0 6px; }
+  .s-hero__name { font-size: 40px; }
+  .s-hero__tag { font-size: 17px; line-height: 1.6; }
+  .s-hero__ctas { gap: 12px; }
+  .s-hero__ctas .s-btn { height: 56px; font-size: 17px; }
+  .s-btn--cv { border-color: transparent !important; background: transparent !important; box-shadow: none !important; }
+  .s-btn--cv__long { display: inline; }
+  .s-btn--cv__short { display: none; }
+  .s-hero__foot { display: none; }
+  .s-menu__item { min-height: 50px; font-size: 17px; }
+}
