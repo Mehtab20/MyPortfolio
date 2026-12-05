@@ -79,12 +79,12 @@ export default function Contact() {
         setState({ status: 'error', msg: 'Too many messages in a short time. Please try again in a few minutes.' });
         return;
       }
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      done();
+      if (r.ok) return done();
     } catch (err) {
-      console.error(err);
-      setState({ status: 'error', msg: `That didn’t go through. You can email me directly at ${email}.` });
+      console.error(err); // network failure: unexpected, worth logging
     }
+    // Not configured, rejected or offline: the visitor still has a way to reach me.
+    setState({ status: 'error', msg: `That didn’t go through. You can email me directly at ${email}.` });
   };
 
 

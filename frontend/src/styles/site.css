@@ -584,8 +584,7 @@ textarea.s-input { resize: vertical; min-height: 150px; }
 /* ── Phone first screen and drawer, structured like the fawadiqbal.dev reference ── */
 .s-icon-btn--plain { border-color: transparent !important; background: transparent !important; }
 .s-icon-btn--plain:hover { background: var(--s-hover) !important; }
-.s-nav__admin { display: inline-grid; }
-@media (min-width: 1080px) { .s-nav__admin { display: none; } }
+.s-menu__note { margin-left: auto; font-size: 12.5px; color: var(--s-text-3); white-space: nowrap; }
 .s-btn--cv__long { display: none; }
 .s-menu { width: min(72vw, 320px); }
 @media (max-width: 559px) {
@@ -594,10 +593,11 @@ textarea.s-input { resize: vertical; min-height: 150px; }
   .s-hero__grid { gap: 22px; }
   .s-hero__copy { gap: 18px; }
   .s-photo { width: 168px; height: 168px; --gap: 6px; --band: 4px; }
-  .s-badge-code { display: flex; width: 100%; box-sizing: border-box; justify-content: center; font-size: 13px; padding: 8px 14px; }
-  .s-badge-code__roles { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .s-badge-code__role { white-space: nowrap; }
-  .s-badge-code__sep { margin: 0 6px; }
+  /* Identity labels never truncate: roles wrap, each marked with a dot. */
+  .s-badge-code { display: flex; width: 100%; box-sizing: border-box; justify-content: center; font-size: 13px; padding: 8px 14px; border-radius: 18px; }
+  .s-badge-code__roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; min-width: 0; font: 500 13.5px/1.35 var(--s-font); }
+  .s-badge-code__sep { display: none; }
+  .s-badge-code__role + .s-badge-code__role::before { content: '·'; margin-right: 8px; color: var(--s-text-3); }
   .s-hero__name { font-size: 40px; }
   .s-hero__tag { font-size: 17px; line-height: 1.6; }
   .s-hero__ctas { gap: 12px; }
