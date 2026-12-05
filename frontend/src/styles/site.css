@@ -185,8 +185,8 @@ body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
 /* ── Navigation: glass bar, pill links, segmented theme switch ── */
 .s-nav { position: sticky; top: 0; z-index: 50; background: var(--s-nav-bg); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); border-bottom: 1px solid var(--s-line); }
 .s-nav__inner { display: flex; align-items: center; gap: 20px; height: 72px; }
-.s-avatar-ring { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; padding: 2px; background: conic-gradient(from 200deg, var(--s-accent), var(--s-data), var(--s-blue), var(--s-accent)); flex: none; }
-.s-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--s-bg); }
+.s-avatar-ring { position: relative; display: block; flex: none; --ring: 1.5px; --gap: 2.5px; --band: 2px; width: 44px; height: 44px; padding: calc(var(--ring) + var(--gap)); box-sizing: border-box; border-radius: 50%; }
+.s-avatar { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: var(--band) solid var(--s-ring-band); box-shadow: var(--s-ring-shadow); box-sizing: border-box; }
 .s-mono-mark { display: inline-flex; align-items: center; gap: 12px; }
 .s-mono-mark__name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 .s-mono-mark__name em { font-style: normal; color: var(--s-accent); }
@@ -243,7 +243,11 @@ body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
 /* Portrait ring, after fawadiqbal.dev: a thin teal → sky → violet line, a gap,
    then a solid band hugging the photo (white in light, near-black in dark). */
 .s-photo { order: -1; position: relative; flex: none; --ring: 1.5px; --gap: 7px; --band: 5px; width: 210px; height: 210px; padding: calc(var(--ring) + var(--gap)); border-radius: 50%; }
-.s-photo::before { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: var(--ring); background: conic-gradient(from 0deg, #2dd4bf 0deg, #38bdf8 80deg, #3b82f6 130deg, #6366f1 170deg, #8b5cf6 205deg, #6d8cf0 240deg, #2dd4bf 290deg, #2dd4bf 360deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: var(--ring-alpha, 0.8); }
+.s-avatar-ring, .s-photo { --ring-gradient: conic-gradient(from 0deg, #2dd4bf 0deg, #38bdf8 80deg, #3b82f6 130deg, #6366f1 170deg, #8b5cf6 205deg, #6d8cf0 240deg, #2dd4bf 290deg, #2dd4bf 360deg); }
+/* The ring line turns slowly and continuously (both sizes). Still for reduced motion or the footer pause switch. */
+@keyframes s-ring-spin { to { transform: rotate(360deg); } }
+.s-avatar-ring::before, .s-photo::before { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: var(--ring); background: var(--ring-gradient); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: var(--ring-alpha, 0.8); animation: s-ring-spin 12s linear infinite; }
+:root[data-motion='off'] .s-avatar-ring::before, :root[data-motion='off'] .s-photo::before { animation-play-state: paused; }
 .s-photo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: var(--band) solid var(--s-ring-band); box-shadow: var(--s-ring-shadow); }
 .s-badge-code { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 8px 16px; border-radius: 999px; font-family: var(--s-code); font-size: 13.5px; background: var(--s-accent-soft); color: var(--s-text); border: 1px solid var(--s-badge-edge); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .s-badge-code__roles { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: 0; row-gap: 2px; }
@@ -574,7 +578,9 @@ textarea.s-input { resize: vertical; min-height: 150px; }
 .s-filter button { height: 44px; }
 .s-mono-mark { min-height: 44px; }
 .s-timeline h3 a { display: inline-flex; align-items: center; min-height: 44px; }
-.s-footer__links a { display: inline-flex; align-items: center; min-height: 44px; }
+.s-footer__motion { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.s-footer__motion:hover { color: var(--s-accent); }
+.s-footer__links a, .s-footer__motion { display: inline-flex; align-items: center; min-height: 44px; }
 .s-footer__links { gap: 0 20px; }
 .s-totop { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--s-btn-bg); color: var(--s-btn-fg); box-shadow: 0 0 28px -6px var(--s-glow), var(--s-shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.3s, transform 0.3s var(--s-ease); }
 .s-totop svg { width: 22px; height: 22px; transform: rotate(180deg); }
