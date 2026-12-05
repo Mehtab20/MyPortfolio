@@ -1,0 +1,22 @@
+/* ── Motion ───────────────────────────────────────────── */
+.js .site [data-reveal] { opacity: 0; transform: translateY(20px); transition: opacity 0.8s var(--s-ease), transform 0.8s var(--s-ease); transition-delay: var(--d, 0s); }
+.js .site [data-reveal].is-in { opacity: 1; transform: none; }
+.s-enter { opacity: 0; transform: translateY(18px); animation: s-enter 0.9s var(--s-ease) forwards; animation-delay: var(--d, 0s); }
+@keyframes s-enter { to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .site *, .site *::before, .site *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .site [data-reveal], .s-enter, .s-menu__item { opacity: 1 !important; transform: none !important; }
+  .s-caret { display: none; }
+}
+
+/* ── Print (résumé) ───────────────────────────────────── */
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  :root, :root[data-theme] { --s-bg: #fff; --s-surface: #fff; --s-text: #111; --s-text-2: #333; --s-text-3: #555; --s-line: #ddd; --s-line-2: #ccc; --s-accent: #7a5c18; }
+  .site { background: #fff !important; }
+  .s-nav, .s-footer, .s-progress, .s-skip, .s-menu, .s-menu-scrim, .s-particles, .s-totop, .s-no-print { display: none !important; }
+  .s-cv { padding: 0; max-width: none; }
+  .s-cv__item { break-inside: avoid; }
+  a { color: inherit !important; text-decoration: none; }
+}

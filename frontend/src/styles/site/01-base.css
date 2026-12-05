@@ -1,0 +1,34 @@
+/* Resets use :where() so they never outrank a component class. */
+.site *, .site *::before, .site *::after { box-sizing: border-box; }
+.site :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; }
+.site :where(ul, ol) { padding: 0; list-style: none; }
+.site :where(a) { color: inherit; text-decoration: none; }
+.site :where(img) { display: block; max-width: 100%; height: auto; }
+.site :where(button) { font: inherit; color: inherit; cursor: pointer; }
+.site ::selection { background: var(--s-accent); color: var(--s-on-accent); }
+.site :focus-visible { outline: 2px solid var(--s-accent); outline-offset: 3px; border-radius: 2px; }
+
+.s-container { width: 100%; max-width: var(--s-max); margin-inline: auto; padding-inline: var(--s-pad); }
+.s-skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; background: var(--s-btn-bg); color: var(--s-btn-fg) !important; font-weight: 500; }
+.s-skip:focus { top: 12px; }
+.s-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 60; background: linear-gradient(90deg, var(--s-blue), var(--s-data), var(--s-accent)); transform: scaleX(0); transform-origin: 0 50%; }
+/* Page content stacks above the hex background layers. */
+.s-particles { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
+.site > main, .site > .s-footer { position: relative; z-index: 1; }
+.s-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Page chrome outside .site (overscroll, scrollbar) follows the same palette. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; }
+body:has(.site) { background: var(--s-bg); color: var(--s-text); }
+body:has(.site)::-webkit-scrollbar-thumb { background: var(--s-line-2); }
+body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
+
+/* ── Type ─────────────────────────────────────────────── */
+.s-label { font-family: var(--s-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--s-text-3); }
+.s-label b { color: var(--s-accent); font-weight: 500; }
+.s-display { font-family: var(--s-display); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+.s-display em { font-style: normal; color: var(--s-data); }
+.s-lede { font-size: clamp(17px, 1.5vw, 19px); line-height: 1.65; color: var(--s-text-2); max-width: 54ch; }
+.s-body { color: var(--s-text-2); line-height: 1.7; }
+.s-body + .s-body { margin-top: 14px; }

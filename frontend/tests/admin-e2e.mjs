@@ -69,6 +69,37 @@ ok('reorder is live on site', await waitFor(async () => (await site.locator('.s-
 await admin.locator('.adm-rowitem >> nth=2 >> [aria-label="Move down"]').click();
 ok('reorder back', await waitFor(async () => (await site.locator('.s-project h3 >> nth=3').innerText()).includes('Imad')));
 
+// Search, shortcuts, help (Phase D)
+await admin.fill('#adm-search', 'Gohar');
+ok('search filters the list', await waitFor(async () => (await admin.locator('.adm-rowitem').count()) === 1));
+await admin.fill('#adm-search', 'zzz-no-match');
+ok('no-match state offers to clear', (await admin.locator('.adm-empty >> text=Clear search').count()) === 1);
+await admin.click('.adm-empty >> text=Clear search');
+ok('clearing shows every item', await waitFor(async () => (await admin.locator('.adm-rowitem').count()) === 4));
+await admin.click('h1'); await admin.keyboard.press('/');
+ok('/ jumps to search', await admin.evaluate(() => document.activeElement?.id === 'adm-search'));
+await admin.keyboard.type('?');
+ok('? typed in a field stays text (no shortcut)', (await admin.locator('.adm-sheet').count()) === 0 && (await admin.inputValue('#adm-search')) === '?');
+await admin.fill('#adm-search', ''); await admin.click('h1'); await admin.keyboard.press('Shift+?');
+ok('? opens the shortcuts sheet as a dialog', (await admin.locator('.adm-sheet[role=dialog][aria-modal=true]').count()) === 1);
+await admin.keyboard.press('Escape');
+ok('Esc closes the sheet', (await admin.locator('.adm-sheet').count()) === 0);
+ok('help link points at the admin guide', ((await admin.locator('.adm-help').first().getAttribute('href')) || '').includes('docs/ADMIN.md#'));
+await admin.locator('.adm-rowitem__title >> nth=0').click(); await admin.waitForSelector('.adm-editor');
+const slugFor = await admin.locator('label:has-text("Slug")').getAttribute('for');
+ok('non-obvious fields carry a hint linked to the input', (await admin.locator(`[id="${slugFor}"]`).getAttribute('aria-describedby')) === `${slugFor}-hint` && (await admin.locator(`[id="${slugFor}-hint"]`).innerText()).includes('/work/'));
+await admin.keyboard.press('ControlOrMeta+s');
+ok('Ctrl/Cmd+S with nothing changed says so', await waitFor(async () => (await admin.locator('.adm-toast').innerText()).includes('Nothing to save')));
+const kindFor = await admin.locator('label:has-text("Kind")').getAttribute('for');
+const kindBox = admin.locator(`[id="${kindFor}"]`);
+const kind0 = await kindBox.inputValue();
+await kindBox.fill(kind0 + ' (draft check)'); await admin.keyboard.press('ControlOrMeta+s');
+ok('Ctrl/Cmd+S saves a draft while typing', await waitFor(async () => (await admin.locator('.adm-toast').innerText()).includes('Draft saved')));
+await admin.click('text=Discard changes'); await admin.waitForTimeout(600);
+ok('discard restores the published text', (await kindBox.inputValue()) === kind0);
+const small = await admin.evaluate(() => [...document.querySelectorAll('.adm button, .adm a.adm-btn, .adm-help, .adm input:not([type=checkbox]), .adm-side nav a')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.outerHTML.slice(0, 60)));
+ok('admin targets are at least 44 px' + (small.length ? `: ${small.join(' | ')}` : ''), small.length === 0);
+
 await admin.click('.adm-side nav >> text=Experience'); await admin.waitForSelector('.adm-rowitem');
 await admin.click('text=+ New');
 ok('new item opens as not on site', await waitFor(async () => (await admin.locator('.adm-head .adm-pill').innerText()).includes('Not on site') || (await admin.locator('.adm-head .adm-pill').innerText()).includes('changes')));
