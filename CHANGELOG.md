@@ -7,6 +7,10 @@ Versions follow [Semantic Versioning](https://semver.org): **major** for a redes
 ### Fixed
 - Admin header on phones: the "Menu" label sat at the top of its button; it is now centred and reads "Close" while the menu is open (`aria-controls` added).
 - Admin editor on phones: Publish and Save draft were only reachable after scrolling past the whole form; they now stay in a bar at the bottom of the screen.
+- iPhone: tapping a form field (contact form and admin) no longer zooms the page; fields are 16 px on phones.
+
+### Removed
+- Leftover styles for the old particle background.
 
 ## 1.0.0 — 2026-12-06 — Every audit item applied (PRs #16–#21)
 

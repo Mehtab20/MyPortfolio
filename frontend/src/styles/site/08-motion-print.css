@@ -15,7 +15,7 @@
   @page { size: A4; margin: 14mm 14mm 16mm; }
   :root, :root[data-theme] { --s-bg: #fff; --s-surface: #fff; --s-text: #111; --s-text-2: #333; --s-text-3: #555; --s-line: #ddd; --s-line-2: #ccc; --s-accent: #7a5c18; }
   .site { background: #fff !important; }
-  .s-nav, .s-footer, .s-progress, .s-skip, .s-menu, .s-menu-scrim, .s-particles, .s-totop, .s-no-print { display: none !important; }
+  .s-nav, .s-footer, .s-progress, .s-skip, .s-menu, .s-menu-scrim, .s-totop, .s-no-print { display: none !important; }
   .s-cv { padding: 0; max-width: none; }
   .s-cv__item { break-inside: avoid; }
   a { color: inherit !important; text-decoration: none; }
