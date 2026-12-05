@@ -1,0 +1,135 @@
+/*
+ * Public site tokens: "Hex identity". Near-black ground with a faint hexagon
+ * grid and turquoise accent; the light theme keeps the identity on off-white.
+ * Every colour, size and motion value used by the other files lives here.
+ *
+ * Breakpoints (CSS can't read variables inside @media, so these are the only
+ * values allowed in media queries; keep them in step with this list):
+ *   phone    max-width: 559px      tablet  min-width: 560px / 640px / 760px
+ *   desktop  min-width: 880px / 900px / 960px / 1000px     nav  min-width: 1080px
+ */
+
+:root, :root[data-theme='dark'] {
+  --s-bg: #030507;
+  --s-surface: rgba(10, 16, 22, 0.78);
+  --s-solid: #0a1016;
+  --s-raised: #0e171f;
+  --s-field: #081016;
+  --s-hover: rgba(45, 226, 196, 0.07);
+  --s-text: #eef6f8;
+  --s-text-2: #aab9c2;
+  --s-text-3: #8d9ca6;
+  --s-line: rgba(130, 210, 230, 0.13);
+  --s-line-2: rgba(130, 210, 230, 0.22);
+  --s-line-strong: #3a8f92;
+  --s-accent: #2de2c4;
+  --s-accent-2: #6ff3dc;
+  --s-accent-soft: rgba(45, 226, 196, 0.1);
+  --s-on-accent: #02110d;
+  --s-data: #67e8f9;
+  --s-blue: #4f8cff;
+  --s-danger: #ff8a7a;
+  --s-danger-text: #ff9b8f;
+  --s-danger-line: #e0705f;
+  --s-scrim: rgba(2, 6, 10, 0.55);
+  --s-ai: #f5b544;
+  --s-ai-tint: #2a2416;
+  --s-ai-edge: #5c4a22;
+  --s-btn-bg: #2de2c4;
+  --s-btn-fg: #02110d;
+  --s-nav-bg: rgba(5, 9, 13, 0.62);
+  --s-glow: rgba(45, 226, 196, 0.38);
+  --s-glow-blue: rgba(47, 107, 255, 0.18);
+  --s-badge-edge: rgba(45, 226, 196, 0.35);
+  --s-dot-ring: rgba(45, 226, 196, 0.16);
+  --s-ring-band: #070b10;
+  --s-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(130,210,230,0.085)' stroke-width='1'/%3E%3C/svg%3E");
+  --s-hex-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(45,226,196,0.55)' stroke-width='1'/%3E%3C/svg%3E");
+  --s-ring-shadow: 0 0 0 1px rgba(130, 210, 230, 0.06), 0 18px 40px -18px rgba(0, 0, 0, 0.9);
+  --s-card-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.85);
+  --s-shadow: 0 24px 56px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --ring-alpha: 1;
+  --s-bg: #f6f9fb;
+  --s-surface: rgba(255, 255, 255, 0.84);
+  --s-solid: #fbfcfc;
+  --s-raised: #eef4f6;
+  --s-field: #ffffff;
+  --s-hover: rgba(11, 127, 119, 0.06);
+  --s-text: #0b1720;
+  --s-text-2: #44546a;
+  --s-text-3: #56667a;
+  --s-line: rgba(15, 40, 60, 0.1);
+  --s-line-2: rgba(15, 40, 60, 0.16);
+  --s-line-strong: #6f8798;
+  --s-accent: #0a6c65;
+  --s-accent-2: #08574f;
+  --s-accent-soft: rgba(11, 127, 119, 0.09);
+  --s-on-accent: #ffffff;
+  --s-data: #0b6f86;
+  --s-blue: #2563eb;
+  --s-danger: #a3321f;
+  --s-danger-text: #a3321f;
+  --s-danger-line: #e0705f;
+  --s-ai: #8a5a00;
+  --s-ai-tint: #fbf1dc;
+  --s-ai-edge: #e2c48a;
+  --s-btn-bg: #0a6c65;
+  --s-btn-fg: #ffffff;
+  --s-nav-bg: rgba(255, 255, 255, 0.7);
+  --s-glow: rgba(14, 165, 170, 0.24);
+  --s-glow-blue: rgba(59, 130, 246, 0.1);
+  --s-badge-edge: rgba(11, 127, 119, 0.3);
+  --s-dot-ring: rgba(11, 127, 119, 0.14);
+  --s-ring-band: #ffffff;
+  --s-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(15,40,60,0.05)' stroke-width='1'/%3E%3C/svg%3E");
+  --s-hex-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(10,108,101,0.4)' stroke-width='1'/%3E%3C/svg%3E");
+  --s-ring-shadow: 0 14px 32px -14px rgba(15, 40, 60, 0.32);
+  --s-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 18px 40px -26px rgba(10, 40, 50, 0.22);
+  --s-shadow: 0 20px 48px -28px rgba(10, 40, 50, 0.3);
+  color-scheme: light;
+}
+
+:root {
+  --s-font: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --s-display: 'Outfit', system-ui, sans-serif;
+  --s-reading: 'Outfit', system-ui, sans-serif;
+  --s-mono: 'Outfit', system-ui, sans-serif;
+  --s-code: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --s-r-card: 20px;
+  --s-r-tile: 14px;
+  --s-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --s-max: 1280px;
+  --s-pad: clamp(20px, 4.5vw, 56px);
+  --s-pulse: rgba(52, 211, 153, 0.5);
+  --s-pulse-0: rgba(52, 211, 153, 0);
+  --s-ai-hi: #ffe2a3;
+  --s-ai-lo: #b97d14;
+  --s-ring-gradient: conic-gradient(from 0deg, #2dd4bf 0deg, #38bdf8 80deg, #3b82f6 130deg, #6366f1 170deg, #8b5cf6 205deg, #6d8cf0 240deg, #2dd4bf 290deg, #2dd4bf 360deg);
+  /* Phone-screenshot thumbnails (same in both themes) */
+  --s-shot-top: #062520;
+  --s-shot-bottom: #050c14;
+  --s-shot-line: rgba(255, 255, 255, 0.14);
+  --s-shot-shadow: rgba(0, 0, 0, 0.8);
+  /* Phone first screen */
+  --s-photo-phone: 168px;
+  --s-btn-h-phone: 56px;
+  --s-name-phone: 40px;
+  --s-nav-h-phone: 64px;
+}
+
+.site {
+  min-height: 100vh;
+  position: relative;
+  background: var(--s-hex) 0 0 / 27.713px 48px repeat, var(--s-bg);
+  color: var(--s-text);
+  font-family: var(--s-font);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}

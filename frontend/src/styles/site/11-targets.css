@@ -1,0 +1,12 @@
+/* ── Comfortable targets (≥44 px) and small controls ─── */
+.s-project__go, .s-service__go { display: inline-flex; align-items: center; min-height: 44px; }
+.s-filter button { height: 44px; }
+.s-mono-mark { min-height: 44px; }
+.s-timeline h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+.s-footer__motion { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.s-footer__motion:hover { color: var(--s-accent); }
+.s-footer__links a, .s-footer__motion { display: inline-flex; align-items: center; min-height: 44px; }
+.s-footer__links { gap: 0 20px; }
+.s-totop { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--s-btn-bg); color: var(--s-btn-fg); box-shadow: 0 0 28px -6px var(--s-glow), var(--s-shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.3s, transform 0.3s var(--s-ease); }
+.s-totop svg { width: 22px; height: 22px; transform: rotate(180deg); }
+.s-totop.is-on { opacity: 1; transform: none; pointer-events: auto; }

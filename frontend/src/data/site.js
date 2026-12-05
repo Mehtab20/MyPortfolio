@@ -18,22 +18,10 @@ import skills from '../content/skills.json';
 import experience from '../content/experience.json';
 import education from '../content/education.json';
 import projects from '../content/projects.json';
+import { looksValid, mergeLive, shapeContent } from './shape';
 
-/** Shape raw collections ({ profile, about, projects, … }) into what components read. */
-export function shapeContent(raw) {
-  const work = raw.projects;
-  return {
-    profile: raw.profile,
-    about: { paragraphs: raw.about.paragraphs, principles: raw.about.principles },
-    glance: raw.about.glance,
-    services: raw.services,
-    experience: raw.experience,
-    education: raw.education,
-    toolkit: raw.skills,
-    work,
-    getProject: (slug) => work.find((p) => p.slug === slug),
-  };
-}
+export { shapeContent };
+
 
 export const STATIC_RAW = { profile, about: aboutFile, services, skills, experience, education, projects };
 const STATIC = shapeContent(STATIC_RAW);
@@ -49,8 +37,6 @@ export const getProject = STATIC.getProject;
 const ContentContext = createContext(STATIC);
 export const useContent = () => useContext(ContentContext);
 
-const looksValid = (raw) =>
-  raw && raw.profile?.name && raw.about?.paragraphs && Array.isArray(raw.projects) && Array.isArray(raw.experience);
 
 /** Provides content; upgrades to live Convex data after the first render, when configured. */
 export function ContentProvider({ children }) {
@@ -64,7 +50,7 @@ export function ContentProvider({ children }) {
     import('./live').then(({ subscribe }) => {
       if (cancelled) return;
       stop = subscribe(url, (raw) => {
-        if (looksValid(raw)) setValue(shapeContent({ ...STATIC_RAW, ...Object.fromEntries(Object.entries(raw).filter(([, v]) => v)) }));
+        if (looksValid(raw)) setValue(shapeContent(mergeLive(STATIC_RAW, raw)));
       });
     }).catch(() => {});
     return () => {

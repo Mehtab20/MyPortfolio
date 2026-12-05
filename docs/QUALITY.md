@@ -66,3 +66,28 @@ backend, so they run locally before each admin change rather than in CI.
   - Admin e2e is local only; moving it to CI needs a throwaway Convex deployment.
   - Field-level validation inside the generic admin editor (it validates on publish only).
   - Real-user Core Web Vitals aren't collected; the numbers above are lab measurements.
+
+## Speed (budget enforced by `tests/speed.mjs` in CI)
+
+Measured 6 Dec 2026 on the pre-rendered build, Chromium at 412 px with Slow-4G-like throttling (150 ms RTT, 1.6 Mbps, 4× CPU), gzip as on Vercel.
+
+| Page | LCP | CLS | INP (menu, filter, pause) | Initial JS (gzip) |
+|---|---|---|---|---|
+| `/` | 884 ms | 0 | 120 ms | 100 KB |
+| `/work/mehzu-ai` | 1,256 ms | 0 | 72 ms | 100 KB |
+| **Budget** | ≤ 2,500 ms | ≤ 0.1 | ≤ 200 ms | ≤ 110 KB |
+
+INP ≤ 200 ms keeps every interaction under the 400 ms Doherty threshold. A Lighthouse score is not computed in CI (the Lighthouse package is not installed); run it from Chrome DevTools → Lighthouse → Mobile to confirm ≥ 90.
+
+## Screen readers
+
+Structure is checked on every PR (`tests/e2e.mjs`, "SR" checks: landmarks, one `main`, heading order, accessible names, menu dialog state). The spoken experience is checked by hand with `docs/SCREEN_READER_CHECKLIST.md` (TalkBack and VoiceOver).
+
+## Operations
+
+| Concern | What is in place | Check |
+|---|---|---|
+| HTTPS only | `Strict-Transport-Security: max-age=63072000` declared in `vercel.json` (the live site already sent it by Vercel default on 6 Dec 2026; now it can't silently disappear). `includeSubDomains` is left off until every subdomain is confirmed HTTPS. | `check-quality.mjs` fails if HSTS is missing or under 1 year |
+| Contact rate limit | `/api/contact` keeps its per-IP limit (5 per 10 min) in Convex (`rateHits`, keyed by a SHA-256 of the IP) when `SERVER_SECRET` is set in Vercel and Convex, so restarts don't reset it; in-memory fallback otherwise. The Convex form path also caps the inbox at 30 messages per hour. | `tests/contact-durable.mjs` (local Convex): 5 allowed, 6th limited, still limited after a cold start |
+| Error tracking | Error boundary, `window.onerror` and unhandled rejections → `/api/report` (same origin, CSP unchanged) → Convex `clientErrors` (newest 500) → admin **Site errors**. | `tests/admin-e2e.mjs`: a thrown error on the site appears in admin |
+| Uptime | Recommended: a free external monitor (e.g. UptimeRobot or Better Stack) pinging `https://www.mehtabakbar.com` every 5 minutes with email alerts. Needs no site change. | Owner sets it up |

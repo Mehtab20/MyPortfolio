@@ -24,7 +24,51 @@ stay intact), then subscribes to Convex and swaps in published changes live.
 | ↑ ↓ in a list | Reorders on the site immediately |
 | **Messages** | Contact-form inbox: read, archive, reply by email |
 
-Search engines see published changes after the next production build.
+Search engines see published changes after the next production build. A new
+case study is live at once as a normal page; its pre-rendered copy (better for
+search engines) is added on the next approved deploy, and the editor says so.
+
+## Lists and order
+
+- The order of a list in admin is the order on the site; ↑ ↓ change it immediately.
+- **+ New** copies the shape of the last item, blank, as a draft titled "Untitled".
+- Type in **Search** (or press `/`) to filter a long list; clear it to see every item again.
+
+## Messages
+
+- Contact-form messages arrive here within a second. Unread ones have a dot.
+- **Reply by email** opens your mail app; **Archive** moves a message out of the inbox; **Delete** removes it for good (asks first).
+- Search covers name, email, subject and message text.
+
+## Site errors
+
+Script errors that visitors' browsers hit on the public site (render crashes caught by the error boundary, uncaught errors, unhandled promise rejections) are sent to `/api/report` on the same origin and stored in Convex (newest 500). Open **Site errors** to read them; **Clear all** empties the list. Needs `SERVER_SECRET` set to the same value in Vercel and Convex; without it reports are dropped.
+
+## Keyboard shortcuts
+
+| Keys | Does |
+|---|---|
+| Ctrl + S (⌘ + S on Mac) | Save draft in the editor, even while typing |
+| `/` | Jump to the search box |
+| `?` | Show the shortcuts list |
+| Esc | Close the shortcuts list, or clear the search |
+
+Single-key shortcuts never fire while you are typing in a field, so they don't clash with screen-reader keys in forms.
+
+## Field guide
+
+Fields whose meaning isn't obvious show one line of help under them in the editor (the text lives in `frontend/src/admin/fields.js`, `HINTS`). The most important:
+
+| Field | Meaning |
+|---|---|
+| slug | Part of the page address `/work/<slug>`. Changing it breaks old links. |
+| caseStudy | Gives the project its own page. |
+| featured | Shown under the "Featured" filter. |
+| tone | Badge colour: live, done or soon. |
+| ev / evidence | Evidence grade: verified, implemented, partial or planned. Publishing is blocked without one. |
+| src / source | Link to the exact file that proves the claim. |
+| hot | Highlights a diagram node and animates its links. |
+| alt | Image description for people who can't see it. Required. |
 
 ## Security
 
@@ -35,6 +79,6 @@ Search engines see published changes after the next production build.
 ## Files
 
 - `frontend/convex/` functions: `content.js`, `messages.js`, `auth.js`, `schema.js`, `lib.js`
-- `frontend/src/admin/` UI: `AdminApp.jsx`, `FieldEditor.jsx` (one form for any content shape), `admin.css`
+- `frontend/src/admin/` UI, one file per screen: `AdminApp.jsx` (sign-in gate), `Login`, `Shell` (menu + shortcuts), `Overview`, `Collection`, `Editor` (+ `Versions`, `useLocalBackup`), `Messages`; shared parts `FieldEditor` (one form for any content shape), `fields.js` (hints), `Search`, `Help`, `Shortcuts`, `Feedback`, `shared.js`; styles `admin.css`
 - `frontend/src/data/site.js` + `live.js` content provider and realtime subscription
 - `frontend/scripts/vercel-build.mjs`, `pull-content.mjs` build steps
