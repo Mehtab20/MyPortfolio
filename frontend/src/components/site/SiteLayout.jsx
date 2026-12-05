@@ -4,6 +4,7 @@ import '../../styles/site.css';
 import { useTheme } from '../../context/theme';
 import SiteNav from './SiteNav';
 import SiteFooter from './SiteFooter';
+import { scrollBehavior } from './nav';
 
 export default function SiteLayout({ children }) {
   const { theme, toggleTheme } = useTheme();
@@ -55,8 +56,7 @@ export default function SiteLayout({ children }) {
         tabIndex={showTop ? 0 : -1}
         aria-hidden={!showTop}
         onClick={() => {
-          const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+          window.scrollTo({ top: 0, behavior: scrollBehavior() });
           document.getElementById('main')?.focus({ preventScroll: true });
         }}
       >

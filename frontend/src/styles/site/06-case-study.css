@@ -1,6 +1,6 @@
 /* ── Case study ───────────────────────────────────────── */
 .s-cs { padding-block: 36px clamp(72px, 9vw, 120px); }
-.s-cs__back { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--s-text-2); }
+.s-cs__back { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-size: 14px; color: var(--s-text-2); }
 .s-cs__back:hover { color: var(--s-accent); }
 .s-cs__back svg { width: 16px; height: 16px; }
 .s-cs__hero { display: grid; gap: 32px; padding-block: clamp(36px, 6vw, 72px) clamp(32px, 4vw, 48px); }
@@ -9,9 +9,9 @@
 .s-cs__kind { margin-top: 14px; }
 .s-cs__facts { display: grid; border-top: 1px solid var(--s-line-2); }
 .s-cs__facts div { display: grid; grid-template-columns: 100px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--s-line); font-size: 14.5px; }
-.s-cs__facts dt { font-family: var(--s-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--s-text-3); padding-top: 3px; }
+.s-cs__facts dt { font-family: var(--s-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--s-text-3); padding-top: 3px; }
 .s-cs__facts dd { margin: 0; }
-.s-cs__facts a { color: var(--s-accent); display: inline-flex; gap: 6px; align-items: center; }
+.s-cs__facts a { color: var(--s-accent); display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
 .s-cs__facts a svg { width: 14px; height: 14px; }
 .s-figure { border: 1px solid var(--s-line); border-radius: var(--s-r-card); overflow: hidden; background: var(--s-surface); }
 .s-figure svg { display: block; width: 100%; height: auto; }
@@ -40,7 +40,7 @@
 @media (min-width: 900px) { .s-explorer__panel { border-top: 0; border-left: 1px solid var(--s-line-2); } }
 .s-explorer__panel h3 { font-family: var(--s-display); font-weight: 800; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; }
 .s-explorer__panel p { color: var(--s-text-2); line-height: 1.7; }
-.s-explorer__src { display: inline-flex; gap: 8px; align-items: center; font-family: var(--s-code); font-size: 12.5px; color: var(--s-data); word-break: break-all; }
+.s-explorer__src { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-family: var(--s-code); font-size: 12.5px; color: var(--s-data); word-break: break-all; }
 .s-explorer__src svg { width: 14px; height: 14px; flex: none; }
 .s-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 16px; font-size: 13px; color: var(--s-text-2); align-items: center; }
 

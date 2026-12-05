@@ -5,6 +5,7 @@
 .s-cv__name { font-family: var(--s-display); font-weight: 800; font-size: clamp(2.2rem, 5vw, 2.8rem); letter-spacing: -0.03em; line-height: 1.05; }
 .s-cv__role { margin-top: 6px; color: var(--s-accent); font-weight: 500; }
 .s-cv__contact { margin-top: 10px; font-size: 14.5px; color: var(--s-text-2); }
+.s-cv__contact a { display: inline-block; padding-block: 4px; }
 .s-cv__contact a:hover { color: var(--s-accent); }
 .s-cv__summary { margin-top: 12px; color: var(--s-text); }
 .s-cv__section { padding-top: 24px; }
