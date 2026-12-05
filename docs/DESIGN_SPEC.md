@@ -88,16 +88,19 @@ FOOTER:    name · tagline · quick links · contact · © year · back to top
 
 ---
 
-## Particle identity (December 2026)
+## Hex identity (December 2026)
 
-Replaces the emerald look. References: the "Type 3" full-screen particle hero, plus the fawadiqbal.dev mobile hero and drawer for phone layouts.
+Replaces the particle field (removed in PR #15). Phone layouts follow the structure of the fawadiqbal.dev hero and drawer; colours and content are our own.
 
-- **Ground:** dark `#030507`, light `#f6f9fb`. Accent turquoise `#2de2c4` (dark) / `#0a6c65` (light), with cyan `#67e8f9` and blue `#4f8cff` for highlights.
+- **Ground:** dark `#030507`, light `#f6f9fb`. Accent turquoise `#2de2c4` (dark) / `#0a6c65` (light, darkened for AA contrast).
 - **Type:** Outfit for everything; system monospace for the role badge and small labels.
-- **Particle field** (`src/components/site/ParticleField.jsx`): one fixed, viewport-sized canvas. Its grid is laid out in page coordinates, so it scrolls with the page.
-    - `data-field="0..1"` on a section sets its density: hero 1, contact 0.65, experience 0.55, about and services 0.5, work 0.4; anything else 0.3.
-    - `data-glow="radius,strength,hue"` on an element makes it a light source (the portrait, section headings).
-    - Two slow travelling waves make the dots pulse. On a mouse or trackpad the dots brighten and part around the cursor.
-    - Cost limits: about 30 fps on desktop and 20 on phones; only visible rows are drawn; it pauses when the tab is hidden. With reduced motion it shows one still frame, redrawn on scroll.
-- **Nav:** a glass bar with pill links, a sun/moon segmented switch and an outlined Résumé button. Phones get a left drawer: icon rows, the active row tinted, Résumé and the theme switch at the bottom.
-- **Hero:** role badge, name with the accent surname, the tagline with a blinking caret, three buttons, social links and the portrait with a glow ring. A "Scroll to explore" row with three facts sits underneath. The facts are counted from content (projects, case studies, degree year), so they can't drift from the truth.
+- **Hexagon grid** (`site.css`, tokens `--s-hex` and `--s-hex-lit`): a pure-CSS SVG data-URI tile (27.713 × 48 px) behind every page, faint in both themes (light-theme line alpha 0.05). No canvas, no script, no animation.
+    - `.s-hero::after` repeats a brighter tile masked by a radial gradient at `--hx` / `--hy` (phone 50% 24%, desktop 77% 46%), so the grid glows behind the portrait.
+- **Profile rings** (`.s-avatar-ring` in the header, `.s-photo` in the hero) share one recipe and one `--ring-gradient` (teal → sky → blue → indigo → violet → teal):
+    - a thin conic-gradient line (`--ring`), a gap (`--gap`), then a solid band (`--band`, colour `--s-ring-band`) around the photo;
+    - header 44 px: 1 / 2 / 1.5 px; hero phone 168 px: 1.5 / 6 / 4 px; hero desktop `clamp(280px, 26vw, 360px)`: 2 / 11 / 8 px;
+    - the line rotates once every 12 s (`s-ring-spin`). It stops under `prefers-reduced-motion` and when the footer's **Pause animation** control is on (`data-motion="off"`, saved in `localStorage` key `portfolio-motion`).
+- **Nav:** glass bar, pill links and a sun/moon switch on desktop. On phones: avatar ring + name, then a plain menu button.
+- **Drawer (phone):** about 72% wide (max 320 px); header with avatar, accent name and a plain ✕; one row per section (Home, About, Work, Experience, Services, Contact) with icon, label and a faint arrow; the current row tinted. Footer: Admin panel row and a boxed Toggle theme row. While open, everything behind it is `inert` and scroll-locked; Esc closes it and focus returns to the menu button.
+- **Hero (phone, centred):** portrait ring, role pill, name with accent surname, tagline with caret, full-width 56 px "Let's talk" and "View projects", a plain "Download résumé" text button, social circles. The facts row is hidden on phones and shown on wider screens; its numbers are counted from content, so they can't drift from the truth.
+- **Motion budget:** the ring and the tagline caret are the only moving parts. Both obey reduced motion and the Pause control.

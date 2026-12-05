@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import SiteLayout from '../components/site/SiteLayout';
-import ProjectDiagram, { nodeId } from '../components/site/ProjectDiagram';
+import ProjectDiagram from '../components/site/ProjectDiagram';
+import { nodeId } from '../components/site/diagramIds';
 import { StatusBadge } from '../components/site/Work';
 import { Icon } from '../components/site/Icons';
 import { useReveal, usePageMeta } from '../components/site/hooks';
 import { useContent } from '../data/site';
 
-export const GRADES = {
+const GRADES = {
   verified: { label: 'Verified · ran it', note: 'I ran this code against sample inputs while reviewing it.' },
   implemented: { label: 'Implemented · not run here', note: 'The code is in the repository and was reviewed, but not run for this write-up.' },
   partial: { label: 'Partial', note: 'Present in the code but incomplete or dependent on files that aren’t in the repository.' },

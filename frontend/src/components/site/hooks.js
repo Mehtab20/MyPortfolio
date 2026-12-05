@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /** Reveal elements marked with [data-reveal] as they enter the viewport. */
 export function useReveal(deps = []) {
@@ -39,24 +39,23 @@ export function useMediaQuery(query) {
   return matches;
 }
 
+/** Re-render every 30 s: an external "clock" store for useSyncExternalStore. */
+const subscribeClock = (onTick) => {
+  const id = setInterval(onTick, 30000);
+  return () => clearInterval(id);
+};
+
 /** Current time in a given IANA zone, refreshed every 30s. */
 export function useLocalTime(timeZone) {
-  const fmt = () => {
+  const read = () => {
     try {
       return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date());
     } catch {
       return '';
     }
   };
-  // Empty on the server and first client render, so prerendered HTML hydrates cleanly.
-  const [time, setTime] = useState('');
-  useEffect(() => {
-    setTime(fmt());
-    const id = setInterval(() => setTime(fmt()), 30000);
-    return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeZone]);
-  return time;
+  // Empty on the server and during hydration, so prerendered HTML hydrates cleanly.
+  return useSyncExternalStore(subscribeClock, read, () => '');
 }
 
 /** Sets document title and meta description for the current page. */
