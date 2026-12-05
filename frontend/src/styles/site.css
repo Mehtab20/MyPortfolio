@@ -75,7 +75,7 @@
   --s-badge-edge: rgba(11, 127, 119, 0.3);
   --s-dot-ring: rgba(11, 127, 119, 0.14);
   --s-ring-band: #ffffff;
-  --s-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(15,40,60,0.075)' stroke-width='1'/%3E%3C/svg%3E");
+  --s-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(15,40,60,0.05)' stroke-width='1'/%3E%3C/svg%3E");
   --s-hex-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(10,108,101,0.4)' stroke-width='1'/%3E%3C/svg%3E");
   --s-ring-shadow: 0 14px 32px -14px rgba(15, 40, 60, 0.32);
   --s-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 18px 40px -26px rgba(10, 40, 50, 0.22);
@@ -207,7 +207,7 @@ body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
   .s-theme { display: flex; }
   .s-nav__actions { margin-left: 0; }
   .s-nav__resume { display: inline-flex; }
-  .s-nav__menu-btn, .s-nav__cv { display: none !important; }
+  .s-nav__menu-btn { display: none !important; }
 }
 
 /* Drawer: slides in from the left, like the reference. */
@@ -246,6 +246,9 @@ body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
 .s-photo::before { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: var(--ring); background: conic-gradient(from 0deg, #2dd4bf 0deg, #38bdf8 80deg, #3b82f6 130deg, #6366f1 170deg, #8b5cf6 205deg, #6d8cf0 240deg, #2dd4bf 290deg, #2dd4bf 360deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: var(--ring-alpha, 0.8); }
 .s-photo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: var(--band) solid var(--s-ring-band); box-shadow: var(--s-ring-shadow); }
 .s-badge-code { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 8px 16px; border-radius: 999px; font-family: var(--s-code); font-size: 13.5px; background: var(--s-accent-soft); color: var(--s-text); border: 1px solid var(--s-badge-edge); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.s-badge-code__roles { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: 0; row-gap: 2px; }
+.s-badge-code__role { white-space: nowrap; }
+.s-badge-code__sep { margin: 0 8px; color: var(--s-text-3); }
 .s-badge-code__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--s-accent); box-shadow: 0 0 10px var(--s-accent); }
 .s-badge-code__tag { color: var(--s-accent); }
 .s-hero__name { font-size: clamp(46px, 7.4vw, 104px); font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
@@ -281,8 +284,12 @@ body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
   .s-hero__rule { display: block; }
 }
 @media (max-width: 559px) {
+  /* Phone: each role becomes its own tag, wrapping cleanly; nothing is cut off. */
+  .s-badge-code { padding: 0; border: 0; background: none; white-space: normal; overflow: visible; }
+  .s-badge-code__dot, .s-badge-code__tag, .s-badge-code__sep { display: none; }
+  .s-badge-code__roles { gap: 8px; }
+  .s-badge-code__role { padding: 6px 12px; border-radius: 999px; font: 500 13.5px/1.3 var(--s-font); color: var(--s-accent); background: linear-gradient(var(--s-accent-soft), var(--s-accent-soft)), var(--s-solid); border: 1px solid var(--s-badge-edge); }
   .s-hero__ctas .s-btn { width: 100%; height: 54px; }
-  .s-btn--cv { background: var(--s-accent-soft) !important; border-color: transparent !important; color: var(--s-accent) !important; }
   .s-facts div { padding: 0 14px; }
   .s-facts dd { font-size: 22px; }
 }

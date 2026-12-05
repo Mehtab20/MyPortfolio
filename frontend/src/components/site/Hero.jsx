@@ -20,7 +20,11 @@ export default function Hero() {
           <p className="s-badge-code s-enter" style={{ '--d': '0.05s' }}>
             <span className="s-badge-code__dot" aria-hidden="true" />
             <span className="s-badge-code__tag" aria-hidden="true">&lt;/&gt;</span>
-            {profile.positioning.join(' | ')}
+            <span className="s-badge-code__roles">
+              {profile.positioning.map((r, i) => (
+                <span key={r} className="s-badge-code__role">{i > 0 && <span aria-hidden="true" className="s-badge-code__sep">|</span>}{r}</span>
+              ))}
+            </span>
           </p>
           <h1 id="hero-title" className="s-display s-hero__name s-enter" style={{ '--d': '0.15s' }}>
             {first} <em>{rest.join(' ')}</em>
