@@ -40,6 +40,10 @@ search engines) is added on the next approved deploy, and the editor says so.
 - **Reply by email** opens your mail app; **Archive** moves a message out of the inbox; **Delete** removes it for good (asks first).
 - Search covers name, email, subject and message text.
 
+## Site errors
+
+Script errors that visitors' browsers hit on the public site (render crashes caught by the error boundary, uncaught errors, unhandled promise rejections) are sent to `/api/report` on the same origin and stored in Convex (newest 500). Open **Site errors** to read them; **Clear all** empties the list. Needs `SERVER_SECRET` set to the same value in Vercel and Convex; without it reports are dropped.
+
 ## Keyboard shortcuts
 
 | Keys | Does |

@@ -24,7 +24,7 @@
 | Hosting | Vercel (project `my-portfolio`), security headers and CSP in `frontend/vercel.json` |
 | Quality | ESLint, `check-content`, `check-build`, `test-contact`, `check-quality` (axe WCAG 2.2 AA, CSP, headers), end-to-end suite |
 
-Environment variable **names** (values live only in Vercel / Convex): `VITE_CONVEX_URL`, `CONVEX_DEPLOY_KEY`, `ADMIN_PASSWORD`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+Environment variable **names** (values live only in Vercel / Convex): `VITE_CONVEX_URL`, `CONVEX_DEPLOY_KEY`, `ADMIN_PASSWORD`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SERVER_SECRET` (same value in Vercel and Convex: durable contact rate limit and error reports).
 
 ## 3. Folder Structure
 

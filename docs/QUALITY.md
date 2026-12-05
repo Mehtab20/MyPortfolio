@@ -82,3 +82,12 @@ INP ≤ 200 ms keeps every interaction under the 400 ms Doherty threshold. A Lig
 ## Screen readers
 
 Structure is checked on every PR (`tests/e2e.mjs`, "SR" checks: landmarks, one `main`, heading order, accessible names, menu dialog state). The spoken experience is checked by hand with `docs/SCREEN_READER_CHECKLIST.md` (TalkBack and VoiceOver).
+
+## Operations
+
+| Concern | What is in place | Check |
+|---|---|---|
+| HTTPS only | `Strict-Transport-Security: max-age=63072000` declared in `vercel.json` (the live site already sent it by Vercel default on 6 Dec 2026; now it can't silently disappear). `includeSubDomains` is left off until every subdomain is confirmed HTTPS. | `check-quality.mjs` fails if HSTS is missing or under 1 year |
+| Contact rate limit | `/api/contact` keeps its per-IP limit (5 per 10 min) in Convex (`rateHits`, keyed by a SHA-256 of the IP) when `SERVER_SECRET` is set in Vercel and Convex, so restarts don't reset it; in-memory fallback otherwise. The Convex form path also caps the inbox at 30 messages per hour. | `tests/contact-durable.mjs` (local Convex): 5 allowed, 6th limited, still limited after a cold start |
+| Error tracking | Error boundary, `window.onerror` and unhandled rejections → `/api/report` (same origin, CSP unchanged) → Convex `clientErrors` (newest 500) → admin **Site errors**. | `tests/admin-e2e.mjs`: a thrown error on the site appears in admin |
+| Uptime | Recommended: a free external monitor (e.g. UptimeRobot or Better Stack) pinging `https://www.mehtabakbar.com` every 5 minutes with email alerts. Needs no site change. | Owner sets it up |

@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.xml': 'application/xml', '.pdf': 'application/pdf' };
 
-export async function serve(root = path.join(here, '../../dist')) {
+/** serve(root, { api: true }) also runs the Vercel functions in api/ (for local end-to-end runs). */
+export async function serve(root = path.join(here, '../../dist'), { api = false } = {}) {
   const vc = JSON.parse(fs.readFileSync(path.join(here, '../../vercel.json'), 'utf8'));
   const headers = Object.fromEntries(vc.headers.find((h) => h.source === '/(.*)').headers.map((h) => [h.key, h.value]));
   // Local http: drop the https-only upgrade and let a local Convex (if any) connect.
@@ -21,7 +22,11 @@ export async function serve(root = path.join(here, '../../dist')) {
   delete headers['Strict-Transport-Security'];
   const server = http.createServer((q, s) => {
     const u = decodeURIComponent(q.url.split('?')[0]);
-    if (u.startsWith('/api/')) { s.writeHead(404); return s.end(); }
+    if (u.startsWith('/api/')) {
+      const name = u.slice(5).replace(/[^a-z-]/g, '');
+      if (!api || !fs.existsSync(path.join(here, '../../api', `${name}.js`))) { s.writeHead(404); return s.end(); }
+      return import(`../../api/${name}.js`).then(({ default: fn }) => fn(q, s)).catch(() => { s.statusCode = 500; s.end(); });
+    }
     let f = path.join(root, u);
     if (!f.startsWith(root)) { s.writeHead(403); return s.end(); }
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');

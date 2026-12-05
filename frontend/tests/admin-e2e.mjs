@@ -15,7 +15,7 @@ import { launch } from './lib/browser.mjs';
 
 const PASSWORD = process.env.ADMIN_TEST_PASSWORD;
 if (!PASSWORD) { console.error('Set ADMIN_TEST_PASSWORD (local deployment only).'); process.exit(2); }
-const site_ = await serve();
+const site_ = await serve(undefined, { api: true });
 const B = site_.url;
 const b = await launch();
 const res = []; const ok = (n, c) => res.push(`${c ? 'PASS' : 'FAIL'}  ${n}`);
@@ -99,6 +99,17 @@ await admin.click('text=Discard changes'); await admin.waitForTimeout(600);
 ok('discard restores the published text', (await kindBox.inputValue()) === kind0);
 const small = await admin.evaluate(() => [...document.querySelectorAll('.adm button, .adm a.adm-btn, .adm-help, .adm input:not([type=checkbox]), .adm-side nav a')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.outerHTML.slice(0, 60)));
 ok('admin targets are at least 44 px' + (small.length ? `: ${small.join(' | ')}` : ''), small.length === 0);
+
+// Client error reporting (Phase E): a script error on the public site shows up in admin.
+if (process.env.SERVER_SECRET) {
+  const marker = `E2E error ${Date.now()}`;
+  await site.goto(B + '/'); await site.waitForTimeout(800);
+  await site.evaluate((m) => setTimeout(() => { throw new Error(m); }), marker);
+  await site.waitForTimeout(1200);
+  await admin.click('.adm-side nav >> text=Site errors');
+  ok('a visitor script error reaches admin › Site errors', await waitFor(async () => (await admin.locator('.adm-errrow strong', { hasText: marker }).count()) === 1, 8000));
+  errs.splice(0, errs.length, ...errs.filter((e) => !e.includes(marker)));
+}
 
 await admin.click('.adm-side nav >> text=Experience'); await admin.waitForSelector('.adm-rowitem');
 await admin.click('text=+ New');

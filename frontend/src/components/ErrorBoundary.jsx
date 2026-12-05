@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { reportError } from '../lib/report';
 
 /**
  * ErrorBoundary — Catches React render errors and displays a fallback UI.
@@ -17,6 +18,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('[ErrorBoundary] Caught error:', error, info);
+    reportError(error, `render${info?.componentStack ? `: ${info.componentStack.trim().split('\n')[0]}` : ''}`);
   }
 
   render() {
