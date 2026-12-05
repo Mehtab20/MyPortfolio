@@ -66,3 +66,19 @@ backend, so they run locally before each admin change rather than in CI.
   - Admin e2e is local only; moving it to CI needs a throwaway Convex deployment.
   - Field-level validation inside the generic admin editor (it validates on publish only).
   - Real-user Core Web Vitals aren't collected; the numbers above are lab measurements.
+
+## Speed (budget enforced by `tests/speed.mjs` in CI)
+
+Measured 6 Dec 2026 on the pre-rendered build, Chromium at 412 px with Slow-4G-like throttling (150 ms RTT, 1.6 Mbps, 4× CPU), gzip as on Vercel.
+
+| Page | LCP | CLS | INP (menu, filter, pause) | Initial JS (gzip) |
+|---|---|---|---|---|
+| `/` | 884 ms | 0 | 120 ms | 100 KB |
+| `/work/mehzu-ai` | 1,256 ms | 0 | 72 ms | 100 KB |
+| **Budget** | ≤ 2,500 ms | ≤ 0.1 | ≤ 200 ms | ≤ 110 KB |
+
+INP ≤ 200 ms keeps every interaction under the 400 ms Doherty threshold. A Lighthouse score is not computed in CI (the Lighthouse package is not installed); run it from Chrome DevTools → Lighthouse → Mobile to confirm ≥ 90.
+
+## Screen readers
+
+Structure is checked on every PR (`tests/e2e.mjs`, "SR" checks: landmarks, one `main`, heading order, accessible names, menu dialog state). The spoken experience is checked by hand with `docs/SCREEN_READER_CHECKLIST.md` (TalkBack and VoiceOver).
