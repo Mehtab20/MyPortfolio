@@ -7,6 +7,8 @@
  * LCP and CLS come from PerformanceObserver; INP is the slowest of a few real
  * interactions (open menu, toggle theme, filter projects) from the Event
  * Timing API; initial JS is the transferred size of scripts on first load.
+ * Each page is measured 3 times and the median is compared with the budget,
+ * so one noisy run on a busy CI machine doesn't fail the build.
  */
 import { serve } from './lib/serve.mjs';
 import { launch } from './lib/browser.mjs';
@@ -19,7 +21,10 @@ const browser = await launch();
 const rows = [];
 let failed = false;
 
-for (const route of PAGES) {
+const RUNS = 3;
+const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+
+async function measure(route) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
@@ -45,15 +50,23 @@ for (const route of PAGES) {
   if (route === '/') { await page.locator('.s-filter button').nth(1).tap(); await page.waitForTimeout(300); }
   await page.locator('.s-footer button').first().tap().catch(() => {}); await page.waitForTimeout(400);
   const m = await page.evaluate(() => window.__m);
-  const r = { route, lcp: Math.round(m.lcp), cls: Number(m.cls.toFixed(3)), inp: Math.round(m.inp), initialJsKb };
+  await ctx.close();
+  return { lcp: Math.round(m.lcp), cls: Number(m.cls.toFixed(3)), inp: Math.round(m.inp), initialJsKb };
+}
+
+for (const route of PAGES) {
+  const runs = [];
+  for (let i = 0; i < RUNS; i++) runs.push(await measure(route));
+  const r = { route };
+  for (const k of Object.keys(BUDGET)) r[k] = median(runs.map((x) => x[k]));
   const over = Object.entries(BUDGET).filter(([k, v]) => r[k] > v).map(([k]) => k);
   if (over.length) failed = true;
   rows.push({ ...r, over });
-  await ctx.close();
 }
 
 await browser.close();
 site.close();
+console.log(`median of ${RUNS} runs`);
 console.log('page              LCP ms  CLS    INP ms  initial JS KB');
 for (const r of rows) console.log(`${r.route.padEnd(18)}${String(r.lcp).padEnd(8)}${String(r.cls).padEnd(7)}${String(r.inp).padEnd(8)}${r.initialJsKb}${r.over.length ? `   OVER: ${r.over.join(', ')}` : ''}`);
 console.log(`budget            ≤${BUDGET.lcp}   ≤${BUDGET.cls}   ≤${BUDGET.inp}    ≤${BUDGET.initialJsKb}`);
