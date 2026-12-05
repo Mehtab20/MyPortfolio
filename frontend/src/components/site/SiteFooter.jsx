@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useContent } from '../../data/site';
 import { NAV_ITEMS, useSectionNav } from './SiteNav';
-import { useMotionSetting } from './motion';
 
 export default function SiteFooter() {
   const { profile } = useContent();
   const goTo = useSectionNav();
-  const motion = useMotionSetting();
   return (
     <footer className="s-footer">
       <div className="s-container s-footer__grid">
@@ -17,11 +15,6 @@ export default function SiteFooter() {
           ))}
           <li><Link to={profile.resume}>Résumé</Link></li>
           <li><a href={profile.github} target="_blank" rel="noreferrer">GitHub<span className="s-sr"> (opens in a new tab)</span></a></li>
-          <li>
-            <button type="button" className="s-footer__motion" aria-pressed={motion.paused} onClick={motion.toggle}>
-              {motion.paused ? 'Play animation' : 'Pause animation'}
-            </button>
-          </li>
         </ul>
       </div>
     </footer>

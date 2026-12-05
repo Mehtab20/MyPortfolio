@@ -36,6 +36,8 @@
   --s-badge-edge: rgba(45, 226, 196, 0.35);
   --s-dot-ring: rgba(45, 226, 196, 0.16);
   --s-ring-band: #070b10;
+  --s-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(130,210,230,0.085)' stroke-width='1'/%3E%3C/svg%3E");
+  --s-hex-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(45,226,196,0.55)' stroke-width='1'/%3E%3C/svg%3E");
   --s-ring-shadow: 0 0 0 1px rgba(130, 210, 230, 0.06), 0 18px 40px -18px rgba(0, 0, 0, 0.9);
   --s-card-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.85);
   --s-shadow: 0 24px 56px -24px rgba(0, 0, 0, 0.8);
@@ -73,6 +75,8 @@
   --s-badge-edge: rgba(11, 127, 119, 0.3);
   --s-dot-ring: rgba(11, 127, 119, 0.14);
   --s-ring-band: #ffffff;
+  --s-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(15,40,60,0.075)' stroke-width='1'/%3E%3C/svg%3E");
+  --s-hex-lit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.713' height='48' viewBox='0 0 27.713 48'%3E%3Cpath d='M0 8L13.856 0L27.713 8V24L13.856 32L0 24ZM13.856 32V48' fill='none' stroke='rgba(10,108,101,0.4)' stroke-width='1'/%3E%3C/svg%3E");
   --s-ring-shadow: 0 14px 32px -14px rgba(15, 40, 60, 0.32);
   --s-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 18px 40px -26px rgba(10, 40, 50, 0.22);
   --s-shadow: 0 20px 48px -28px rgba(10, 40, 50, 0.3);
@@ -95,7 +99,7 @@
 .site {
   min-height: 100vh;
   position: relative;
-  background: var(--s-bg);
+  background: var(--s-hex) 0 0 / 27.713px 48px repeat, var(--s-bg);
   color: var(--s-text);
   font-family: var(--s-font);
   font-size: 16px;
@@ -228,7 +232,11 @@ body:has(.site)::-webkit-scrollbar-thumb:hover { background: var(--s-accent); }
 
 /* ── Hero: split layout over the densest part of the field ── */
 .s-hero { position: relative; padding-block: clamp(40px, 6vw, 72px) clamp(32px, 4vw, 48px); }
-.s-hero::before { content: ''; position: absolute; inset: -80px 0 0; pointer-events: none; background: radial-gradient(760px 520px at 70% 38%, var(--s-glow-blue), transparent 70%), radial-gradient(560px 420px at 82% 70%, var(--s-accent-soft), transparent 70%); }
+.s-hero::before { content: ''; position: absolute; inset: -80px 0 0; pointer-events: none; background: radial-gradient(760px 520px at var(--hx, 50%) var(--hy, 24%), var(--s-glow-blue), transparent 70%), radial-gradient(420px 360px at var(--hx, 50%) var(--hy, 24%), var(--s-accent-soft), transparent 70%); }
+/* Hexagon grid: the honeycomb brightens around the portrait and fades out. Still, no animation. */
+.s-hero::after { content: ''; position: absolute; inset: -72px 0 0; pointer-events: none; background: var(--s-hex-lit) 0 0 / 27.713px 48px repeat; background-attachment: local; -webkit-mask-image: radial-gradient(300px 300px at var(--hx, 50%) var(--hy, 24%), #000 0%, rgba(0, 0, 0, 0.45) 40%, transparent 72%); mask-image: radial-gradient(300px 300px at var(--hx, 50%) var(--hy, 24%), #000 0%, rgba(0, 0, 0, 0.45) 40%, transparent 72%); }
+.s-hero > * { position: relative; z-index: 1; }
+@media (min-width: 960px) { .s-hero { --hx: 77%; --hy: 46%; } .s-hero::after { -webkit-mask-image: radial-gradient(420px 420px at var(--hx) var(--hy), #000 0%, rgba(0, 0, 0, 0.45) 40%, transparent 72%); mask-image: radial-gradient(420px 420px at var(--hx) var(--hy), #000 0%, rgba(0, 0, 0, 0.45) 40%, transparent 72%); } }
 .s-hero__grid { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px; }
 .s-hero__copy { display: flex; flex-direction: column; align-items: center; gap: 22px; align-self: stretch; min-width: 0; }
 .s-hero__glow { position: absolute; right: 8%; bottom: 10%; width: 2px; height: 2px; }
@@ -559,10 +567,8 @@ textarea.s-input { resize: vertical; min-height: 150px; }
 .s-filter button { height: 44px; }
 .s-mono-mark { min-height: 44px; }
 .s-timeline h3 a { display: inline-flex; align-items: center; min-height: 44px; }
-.s-footer__links a, .s-footer__motion { display: inline-flex; align-items: center; min-height: 44px; }
+.s-footer__links a { display: inline-flex; align-items: center; min-height: 44px; }
 .s-footer__links { gap: 0 20px; }
-.s-footer__motion { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.s-footer__motion:hover { color: var(--s-accent); }
 .s-totop { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--s-btn-bg); color: var(--s-btn-fg); box-shadow: 0 0 28px -6px var(--s-glow), var(--s-shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.3s, transform 0.3s var(--s-ease); }
 .s-totop svg { width: 22px; height: 22px; transform: rotate(180deg); }
 .s-totop.is-on { opacity: 1; transform: none; pointer-events: auto; }

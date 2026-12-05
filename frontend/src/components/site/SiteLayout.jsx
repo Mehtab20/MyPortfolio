@@ -4,7 +4,6 @@ import '../../styles/site.css';
 import { useTheme } from '../../context/ThemeContext';
 import SiteNav from './SiteNav';
 import SiteFooter from './SiteFooter';
-import ParticleField from './ParticleField';
 
 export default function SiteLayout({ children }) {
   const { theme, toggleTheme } = useTheme();
@@ -42,7 +41,6 @@ export default function SiteLayout({ children }) {
 
   return (
     <div className="site" id="top">
-      <ParticleField />
       <div ref={barRef} className="s-progress" aria-hidden="true" />
       <a href="#main" className="s-skip">Skip to content</a>
       <SiteNav theme={theme} toggleTheme={toggleTheme} />

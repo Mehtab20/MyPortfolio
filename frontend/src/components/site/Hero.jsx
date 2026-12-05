@@ -46,7 +46,7 @@ export default function Hero() {
             <a className="s-round" href={`mailto:${profile.email}`} aria-label="Email"><Icon name="mail" /></a>
           </div>
         </div>
-        <div className="s-photo s-enter" style={{ '--d': '0.1s' }} data-glow="300,1,0.15">
+        <div className="s-photo s-enter" style={{ '--d': '0.1s' }}>
           <img src={portrait} alt={`Portrait of ${profile.name}`} width="320" height="320" fetchPriority="high" />
         </div>
       </div>
@@ -61,7 +61,6 @@ export default function Hero() {
           ))}
         </dl>
       </div>
-      <span className="s-hero__glow" aria-hidden="true" data-glow="260,0.85,0.95" />
     </section>
   );
 }

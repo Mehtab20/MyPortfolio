@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from './Icons';
 import { profile } from '../../data/site';
 import portrait from '../../assets/portrait.webp';
-import { useMotionSetting } from './motion';
 
 export const RESUME_PDF = '/resume.pdf';
 const PDF_NAME = 'Mehtab-Akbar-Resume.pdf';
@@ -107,7 +106,6 @@ export default function SiteNav({ theme, toggleTheme }) {
     document.body.style.overflow = '';
     setTimeout(() => goTo(null, id), 30);
   };
-  const motion = useMotionSetting();
   const current = (id) => (isHome && active === id ? 'true' : undefined);
 
   return (
@@ -162,9 +160,6 @@ export default function SiteNav({ theme, toggleTheme }) {
         </nav>
         <div className="s-menu__foot">
           <a href={RESUME_PDF} download={PDF_NAME} className="s-menu__row"><Icon name="download" /> Download résumé (PDF)</a>
-          <button type="button" className="s-menu__row" aria-pressed={motion.paused} onClick={motion.toggle}>
-            <Icon name="sparkles" /> {motion.paused ? 'Play background animation' : 'Pause background animation'}
-          </button>
           <button type="button" className="s-menu__row s-menu__row--box" onClick={toggleTheme}>
             <Icon name={isDark ? 'sun' : 'moon'} /> {isDark ? 'Light theme' : 'Dark theme'}
           </button>
