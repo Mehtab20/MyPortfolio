@@ -6,11 +6,11 @@ Versions follow [Semantic Versioning](https://semver.org): **major** for a redes
 
 ### Changed
 - The site lives at **https://mehtabakbar.vercel.app** while mehtabakbar.com is expired. www.mehtabakbar.com stays attached in Vercel, so it keeps working until it lapses or is renewed.
-- The address is now one setting, `VITE_SITE_URL` in `frontend/.env`. Canonical links, Open Graph and Twitter tags, structured data, the sitemap, `robots.txt` (now generated at build time), the résumé links, the admin sign-in label and the share image all follow it.
+- The address is now one setting, `SITE_URL` in `frontend/site.config.js`. Canonical links, Open Graph and Twitter tags, structured data, the sitemap, `robots.txt` (now generated at build time), the résumé links, the admin sign-in label and the share image all follow it.
 - Contact-form email heading no longer names the domain.
 
 ### To move back to mehtabakbar.com after renewing
-Set `VITE_SITE_URL=https://www.mehtabakbar.com` in `frontend/.env`, update the share-image text, and merge.
+Set `SITE_URL = 'https://www.mehtabakbar.com'` in `frontend/site.config.js`, update the share-image text, and merge.
 
 ## 1.0.2 — 2026-12-06 — Audit against the Portfolio Engineering Standard
 

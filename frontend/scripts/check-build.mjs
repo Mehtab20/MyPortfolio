@@ -8,8 +8,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Expected public address: VITE_SITE_URL from the environment, else frontend/.env.
-const SITE_URL = (process.env.VITE_SITE_URL || fs.readFileSync(new URL('../.env', import.meta.url), 'utf8').match(/^VITE_SITE_URL=(.+)$/m)?.[1] || '').trim().replace(/\/$/, '');
+import { SITE_URL as CONFIGURED } from '../site.config.js';
+
+// Expected public address: VITE_SITE_URL if set (as in the build), else site.config.js.
+const SITE_URL = (process.env.VITE_SITE_URL || CONFIGURED).replace(/\/$/, '');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
