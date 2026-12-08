@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.2.1 — 2026-12-09 — New projects reach the live site
+
+### Fixed
+- The production build now pushes the Convex functions before it pulls the content. `convex deploy --cmd` runs its command first and pushes afterwards, so in 1.2.0 the one-time projects update wasn't there yet when the build called it, and the live site kept showing the old projects. Nothing was changed or lost; the update runs on the next deploy.
+
 ## 1.2.0 — 2026-12-09 — Real projects, real screenshots
 
 ### Changed
