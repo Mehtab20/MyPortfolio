@@ -116,8 +116,8 @@
   --s-shot-shadow: rgba(0, 0, 0, 0.8);
   /* Phone first screen */
   --s-photo-phone: 168px;
-  --s-btn-h-phone: 56px;
-  --s-name-phone: 40px;
+  --s-btn-h-phone: 50px;
+  --s-name-phone: 36px;
   --s-nav-h-phone: 64px;
 }
 
