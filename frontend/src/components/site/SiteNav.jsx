@@ -101,6 +101,7 @@ export default function SiteNav({ theme, toggleTheme }) {
           <div className="s-nav__actions">
             <ThemeSwitch isDark={isDark} toggleTheme={toggleTheme} />
             <a href={RESUME_PDF} download={PDF_NAME} className="s-btn s-btn--outline s-btn--sm s-nav__resume">Résumé <Icon name="download" /></a>
+            <Link to="/admin" className="s-icon-btn s-icon-btn--plain s-nav__admin" aria-label="Admin sign-in" title="Admin sign-in"><Icon name="user" /></Link>
             <button
               ref={btnRef}
               type="button"

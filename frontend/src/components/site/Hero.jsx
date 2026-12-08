@@ -17,7 +17,8 @@ export default function Hero() {
     <section id="hero" className="s-hero" aria-labelledby="hero-title" data-field="1">
       <div className="s-container s-hero__grid">
         <div className="s-hero__copy">
-          <p className="s-badge-code s-enter" style={{ '--d': '0.05s' }}>
+          <p className="s-badge-code s-enter" style={{ '--d': '0.05s' }} title={profile.positioning.join(' | ')}>
+            <span className="s-badge-code__spark" aria-hidden="true"><Icon name="sparkles" /></span>
             <span className="s-badge-code__dot" aria-hidden="true" />
             <span className="s-badge-code__tag" aria-hidden="true">&lt;/&gt;</span>
             <span className="s-badge-code__roles">
@@ -38,10 +39,10 @@ export default function Hero() {
               <Icon name="chat" /> Let’s talk <span className="s-btn__arrow" aria-hidden="true">→</span>
             </a>
             <a href="/#work" className="s-btn s-btn--outline" onClick={(e) => goTo(e, 'work')}>
-              <Icon name="grid" /> View projects
+              <span className="s-only-wide"><Icon name="grid" /></span><span className="s-only-phone"><Icon name="external" /></span> View projects
             </a>
             <a href={RESUME_PDF} download="Mehtab-Akbar-Resume.pdf" className="s-btn s-btn--outline s-btn--cv">
-              <Icon name="download" /> <span className="s-btn--cv__long">Download résumé</span><span className="s-btn--cv__short">Résumé</span> <span className="s-sr">(PDF)</span>
+              <Icon name="download" /> <span className="s-btn--cv__long">Download CV</span><span className="s-btn--cv__short">Résumé</span> <span className="s-sr">(PDF)</span>
             </a>
           </div>
           <div className="s-socials s-enter" style={{ '--d': '0.45s' }}>

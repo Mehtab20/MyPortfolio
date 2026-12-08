@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.1.1 — 2026-12-09 — Phone first screen matches the reference
+
+### Changed (phones only; desktop unchanged)
+- Role badge: one line in the code font with a sparkle icon, `<Software Engineer | Flutter Developer | Full-Stack Developer>`, ending in "…" when it doesn't fit. Screen readers and the long-press title still get the full text.
+- Header: person icon (admin sign-in) back beside the menu button; the name in the header is all accent colour.
+- Hero: name 36 px, tagline 15.5 px without the blinking caret, buttons 50 px with a "›" on Let's talk, "View projects" with an open-link icon, "Download CV", filled 44 px social circles.
+
 ## 1.1.0 — 2026-12-08 — New address: mehtabakbar.vercel.app
 
 ### Changed
