@@ -33,7 +33,7 @@ function Block({ n, label, title, children }) {
   );
 }
 
-function Explorer({ layers }) {
+function Explorer({ layers, hideCode }) {
   const [picked, setPicked] = useState(0);
   const cur = layers[picked];
   const used = [...new Set(layers.map((l) => l.evidence).filter(Boolean))];
@@ -71,7 +71,7 @@ function Explorer({ layers }) {
           <h3>{cur.layer}</h3>
           <p>{cur.detail}</p>
           {cur.evidence && <p style={{ fontSize: 14 }}><Grade level={cur.evidence} /> <span style={{ marginLeft: 8 }}>{GRADES[cur.evidence].note}</span></p>}
-          {cur.source && (
+          {cur.source && !hideCode && (
             <a className="s-explorer__src" href={cur.source} target="_blank" rel="noreferrer">
               <Icon name="github" /> {cur.source.replace('https://github.com/Mehtab20/', '').replace(/\/(blob|tree)\/main\//, ' / ')}<span className="s-sr"> (opens in a new tab)</span>
             </a>
@@ -89,6 +89,7 @@ function Explorer({ layers }) {
 
 /** The architecture diagram as an explorer: pick a part, read what it does and where the code is. */
 function DiagramExplorer({ project }) {
+  const hideCode = Boolean(project.repoPrivate);
   const cols = project.diagram.columns;
   const all = cols.flatMap((c, ci) => c.nodes.map((n, ni) => ({ ...n, id: nodeId(ci, ni), col: c.label })));
   const first = all.find((n) => n.hot) || all[0];
@@ -111,7 +112,7 @@ function DiagramExplorer({ project }) {
             <Grade level={n.ev} /> <span style={{ marginLeft: 8 }}>{GRADES[n.ev].note}</span>
           </p>
         )}
-        {n.src && (
+        {n.src && !hideCode && (
           <a className="s-explorer__src" href={n.src} target="_blank" rel="noreferrer">
             <Icon name="github" /> {n.src.replace('https://github.com/Mehtab20/', '').replace(/\/(blob|tree)\/main\//, ' / ')}<span className="s-sr"> (opens in a new tab)</span>
           </a>
@@ -160,7 +161,10 @@ export default function CaseStudy() {
             <div><dt>Role</dt><dd>{project.role}</dd></div>
             <div><dt>When</dt><dd>{project.year}</dd></div>
             <div><dt>Status</dt><dd><StatusBadge status={project.status} /></dd></div>
-            {project.links.length > 0 && (
+            {project.repoPrivate && (
+              <div><dt>Code</dt><dd>Private repository</dd></div>
+            )}
+            {!project.repoPrivate && project.links.length > 0 && (
               <div>
                 <dt>Code</dt>
                 <dd style={{ display: 'grid', gap: 6 }}>
@@ -192,14 +196,17 @@ export default function CaseStudy() {
         </Block>
 
         <Block n={num()} label="Architecture" title="Layer by layer">
-          <Explorer layers={cs.architecture} />
+          <Explorer layers={cs.architecture} hideCode={Boolean(project.repoPrivate)} />
         </Block>
 
         {cs.gallery && (
-          <Block n={num()} label="Screens" title="Prototype screens">
-            <div className="s-gallery" tabIndex={0} role="region" aria-label="Prototype screens, scrollable">
+          <Block n={num()} label="Screens" title={cs.gallery.title || 'Screens'}>
+            <div className="s-gallery" tabIndex={0} role="region" aria-label={`${cs.gallery.title || 'Screens'}, scrollable`}>
               {cs.gallery.images.map((im) => (
-                <figure key={im.src}><img src={im.src} alt={im.alt} width="390" height="844" loading="lazy" /></figure>
+                <figure key={im.src} className={im.frame === 'desktop' ? 'is-desktop' : undefined}>
+                  <img src={im.src} alt={im.alt} width={im.w || (im.frame === 'desktop' ? 1200 : 390)} height={im.h || (im.frame === 'desktop' ? 816 : 844)} loading="lazy" />
+                  {im.label && <figcaption>{im.label}</figcaption>}
+                </figure>
               ))}
             </div>
             <p className="s-note">{cs.gallery.caption}</p>

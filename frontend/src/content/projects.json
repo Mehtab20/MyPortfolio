@@ -4,14 +4,14 @@
     "featured": true,
     "index": "01",
     "title": "MehZu AI",
-    "kind": "An AI-native personal life-management system",
+    "kind": "An AI-native personal life-management app (web and Android)",
     "year": "2025 — Now",
     "status": {
       "label": "In active development",
       "tone": "live"
     },
     "role": "Creator: product, design & engineering",
-    "summary": "Journaling, mood, habits, prayer, workouts and goals in one place, with an AI companion that reads that context before it answers, so its advice is specific to you rather than generic.",
+    "summary": "Today, journal, habits, prayer and Quran, workouts, goals, routines, money and water, and big life “situations” in one place, with an AI companion that reads that context before it answers.",
     "stack": [
       "React 19",
       "TypeScript",
@@ -22,12 +22,7 @@
       "Framer Motion",
       "LLM providers"
     ],
-    "links": [
-      {
-        "label": "Repository",
-        "href": "https://github.com/Mehtab20/mehzu_ai"
-      }
-    ],
+    "links": [],
     "diagram": {
       "caption": "Context-grounded AI",
       "columns": [
@@ -194,53 +189,81 @@
         "AI layer: provider resolution, context assembly, memory extraction and daily briefing"
       ],
       "built": [
-        "Authentication and onboarding",
-        "Journal with history and detail views",
-        "Habits, prayer & Quran, workouts (sessions and sets) and goals",
-        "AI chat with saved conversations and a memory layer",
-        "Daily briefing and data-based insights"
+        "Guest and email one-time-code sign-in, then onboarding",
+        "Today screen that pulls habits, prayers, water and the next step together",
+        "Journal with mood and tags, habits, prayer and Quran, workouts with sets, goals",
+        "Routines from templates, money and water tracking, and “situations”: big life events broken into steps",
+        "Progress: XP counted from what you actually did (never granted by hand), levels, streaks and a weekly view",
+        "AI chat with saved conversations, a memory layer and a daily briefing",
+        "Urdu version of the Today screen, and an Android app built with Capacitor on every push"
       ],
       "next": [
-        "Adding automated tests: there are none yet",
-        "Working through the production launch checklist",
+        "Running the existing test suites in CI (6 test files, 44 test cases; I didn’t run them for this write-up)",
+        "Working through the production launch checklist in the repository",
         "Deeper long-term memory and more proactive suggestions"
       ],
       "gallery": {
-        "caption": "Design prototype with sample data, from the project repository. Not screens from a live deployment.",
+        "title": "Screens",
+        "caption": "Real screens from the app, run locally from the repository with a guest demo account and sample entries I added. The AI chat and briefing need an API key, so they aren’t shown.",
         "images": [
           {
-            "src": "/work/mehzu/today-m.webp",
-            "alt": "MehZu Today screen on mobile, prototype with sample data"
+            "src": "/work/mehzu/today.webp",
+            "alt": "Today screen: habits 2 of 3, prayers 3 of 5, water, and the next step",
+            "label": "Today"
           },
           {
-            "src": "/work/mehzu/habits-m.webp",
-            "alt": "MehZu habits screen on mobile, prototype with sample data"
+            "src": "/work/mehzu/habits.webp",
+            "alt": "Habits screen with three daily habits, two done today",
+            "label": "Habits"
           },
           {
-            "src": "/work/mehzu/briefing-m.webp",
-            "alt": "MehZu daily briefing on mobile, prototype with sample data"
+            "src": "/work/mehzu/prayer.webp",
+            "alt": "Prayer and Quran screen: three of five prayers logged, four pages read",
+            "label": "Prayer & Quran"
           },
           {
-            "src": "/work/mehzu/memory-m.webp",
-            "alt": "MehZu memory screen on mobile, prototype with sample data"
+            "src": "/work/mehzu/journal.webp",
+            "alt": "Journal entry with mood picker and tags",
+            "label": "Journal"
+          },
+          {
+            "src": "/work/mehzu/routines.webp",
+            "alt": "Routines screen with the morning routine added from a template",
+            "label": "Routines"
+          },
+          {
+            "src": "/work/mehzu/situations.webp",
+            "alt": "Situations screen showing a final-year project defence with its next step",
+            "label": "Situations"
+          },
+          {
+            "src": "/work/mehzu/progress.webp",
+            "alt": "Progress screen: level, XP counted from activity, and life balance",
+            "label": "Progress"
           }
         ]
       }
+    },
+    "repoPrivate": true,
+    "cover": {
+      "src": "/work/mehzu/today.webp",
+      "alt": "MehZu Today screen with habits, prayers and water summary, demo account",
+      "frame": "phone"
     }
   },
   {
     "slug": "medref",
     "featured": true,
     "index": "02",
-    "title": "MedRef",
-    "kind": "AI-assisted diagnosis and specialist referral",
+    "title": "MedRef AI",
+    "kind": "AI-assisted medical referral app (Flutter + FastAPI)",
     "year": "2025 — 2026",
     "status": {
       "label": "Final year project",
       "tone": "done"
     },
-    "role": "Final year project: backend, ML pipeline & mobile app",
-    "summary": "Patients describe symptoms in text or upload a skin or chest image, and the app suggests which kind of specialist to see, with a saved history. Text routing is rule-based NLP; image analysis can use trained CNNs when the model files are installed.",
+    "role": "Final year project, Iqra University, Islamabad Campus: backend, ML pipeline & mobile app",
+    "summary": "Describe symptoms, or upload a skin photo or chest X-ray, and the app suggests which kind of specialist to see, with the reasoning behind it. My final year project at Iqra University, Islamabad Campus.",
     "stack": [
       "Flutter",
       "Dart",
@@ -256,10 +279,6 @@
       {
         "label": "Repository",
         "href": "https://github.com/Mehtab20/final_year_project"
-      },
-      {
-        "label": "MedRef AI repository",
-        "href": "https://github.com/Mehtab20/medref-ai"
       }
     ],
     "diagram": {
@@ -349,8 +368,9 @@
         "MedRef targets that first step: describe what’s wrong, or photograph it, and get a clear suggestion of which kind of specialist to see."
       ],
       "approach": [
-        "There are two input paths. Text symptoms go through a rule-based NLP service that maps symptom keywords to a specialist. Images go through a pipeline that uses locally trained skin and chest CNNs when their model files are installed, and can call the Hugging Face Inference API instead. Both paths return a structured report naming a specialist, for example a dermatologist or a pulmonologist.",
-        "A second iteration, MedRef AI, replaced free text with a weighted symptom questionnaire and added patient, doctor and admin roles, so doctors can review and claim high-risk cases."
+        "There are two input paths. Text symptoms go through a rule-based NLP service that maps symptom keywords to a specialist. Images go through a pipeline that uses locally trained CNNs when their model files are installed, and can call the Hugging Face Inference API instead. Both return a structured report naming a specialist, for example a dermatologist or a cardiologist.",
+        "The models are trained in a Google Colab notebook on public Kaggle datasets: an EfficientNetB4 network on HAM10000 skin lesions, a DenseNet121 network on chest X-rays for pneumonia, and a RandomForest on a disease–symptom dataset. The trained files aren’t in the repository, so the app is built to keep working without them.",
+        "A second iteration replaced free text with a weighted symptom questionnaire and added patient, doctor and admin roles, so doctors can review and claim high-risk cases."
       ],
       "architecture": [
         {
@@ -373,7 +393,7 @@
         },
         {
           "layer": "Models",
-          "detail": "Loaders for skin and chest CNNs (Keras .h5) and a referral classifier (.joblib). The trained files are not in the repository; a script downloads them.",
+          "detail": "Loaders for a skin CNN (EfficientNetB4, HAM10000), a chest X-ray CNN (DenseNet121) and a symptom RandomForest, trained in the Colab notebook in scripts/. The trained files are not in the repository; a script downloads them.",
           "evidence": "partial",
           "source": "https://github.com/Mehtab20/final_year_project/blob/main/backend/app/ai/model_loader.py"
         },
@@ -416,15 +436,58 @@
       ],
       "built": [
         "Text and image analysis with structured, specialist-tagged reports",
+        "Model training notebook (EfficientNetB4, DenseNet121, RandomForest) on public Kaggle datasets",
         "JWT authentication and per-user history",
         "Specialist suggestions by department (contact details are placeholder data)",
-        "Patient, doctor and admin roles in MedRef AI"
+        "Patient, doctor and admin roles in the questionnaire-based second iteration"
       ],
       "next": [
         "Clinical validation. Nothing has been evaluated in a clinical setting, so the output is guidance, not a diagnosis",
-        "Replacing placeholder specialist data with a real directory"
+        "Recording model evaluation results alongside the notebook",
+        "Replacing placeholder specialist data with a real directory",
+        "Fixing the web API address in the app config, which repeats the port (127.0.0.1:8000:8000)"
       ],
-      "note": "MedRef is an academic project. Its suggestions are not medical advice."
+      "note": "MedRef is an academic project. Its suggestions are not medical advice.",
+      "gallery": {
+        "title": "Screens",
+        "caption": "Real screens from the Flutter app, built for the web and run locally against the FastAPI backend with a demo account. The trained model files weren’t installed, so this result comes from the rule-based path: its confidence value is a rule score, not a model probability. I corrected a typo in the app’s local API address to run it.",
+        "images": [
+          {
+            "src": "/work/medref/symptoms.webp",
+            "alt": "Symptom analysis screen with a typed description of cough, chest pain and breathlessness",
+            "label": "Describe symptoms"
+          },
+          {
+            "src": "/work/medref/result-specialist.webp",
+            "alt": "Referral recommendation: Cardiologist",
+            "label": "Recommended specialist",
+            "w": 540,
+            "h": 367
+          },
+          {
+            "src": "/work/medref/result-reasoning.webp",
+            "alt": "Extracted features chest pain, shortness of breath, cough, and the routing explanation",
+            "label": "Why this specialist",
+            "w": 540,
+            "h": 446
+          },
+          {
+            "src": "/work/medref/image-scan.webp",
+            "alt": "Image diagnostics screen for uploading a skin photo or chest X-ray",
+            "label": "Image diagnostics"
+          },
+          {
+            "src": "/work/medref/menu.webp",
+            "alt": "Navigation drawer with diagnostics hub, referral history and emergency numbers",
+            "label": "Menu"
+          }
+        ]
+      }
+    },
+    "cover": {
+      "src": "/work/medref/symptoms.webp",
+      "alt": "MedRef AI symptom analysis screen with a typed description of symptoms",
+      "frame": "phone"
     }
   },
   {
@@ -544,10 +607,10 @@
           "label": "Convex",
           "nodes": [
             {
-              "t": "20 tables",
+              "t": "21 tables",
               "s": "indexed, validated",
               "hot": true,
-              "d": "The Convex schema: 20 tables with indexes and validators, including some (billing, pharmacy, radiology) for modules not built yet.",
+              "d": "The Convex schema: 21 tables with indexes and validators, including some (billing, pharmacy, radiology) for modules not built yet.",
               "src": "https://github.com/Mehtab20/Gohar-Medical-Trust/blob/main/convex/schema.ts",
               "ev": "implemented"
             }
@@ -573,13 +636,13 @@
         },
         {
           "layer": "Backend",
-          "detail": "Convex serverless functions over a 20-table schema with indexes and validation.",
+          "detail": "Convex serverless functions over a 21-table schema with indexes and validation.",
           "evidence": "implemented",
           "source": "https://github.com/Mehtab20/Gohar-Medical-Trust/blob/main/convex/schema.ts"
         },
         {
           "layer": "Access",
-          "detail": "Convex Auth plus a roles × modules permission matrix. Every write function checks it; some read queries don’t yet.",
+          "detail": "A roles × modules permission matrix that every write function checks; some read queries don’t yet. Server functions read the signed-in identity, but the sign-in screen itself is still a placeholder: no sign-in provider is connected in the app yet.",
           "evidence": "partial",
           "source": "https://github.com/Mehtab20/Gohar-Medical-Trust/blob/main/convex/helpers/permissions.ts"
         },
@@ -621,27 +684,313 @@
         "Lab information system"
       ],
       "next": [
+        "Connecting real staff sign-in (the sign-in screen is a placeholder today)",
         "Enforcing the permission matrix on every read query, not just writes",
-        "Radiology and imaging (phase 3.2)",
-        "Pharmacy, billing and finance, HR and reporting",
+        "Replacing the dashboard’s placeholder figures with live counts, and fixing the desktop sidebar overlapping the page",
+        "Radiology and imaging (phase 3.2), then pharmacy, billing and finance, HR and reporting",
         "AI-assisted features once the core workflows are in daily use"
-      ]
+      ],
+      "gallery": {
+        "title": "Screens",
+        "caption": "Real screens, run locally from the repository with its seed data plus sample patients I added (“Sample Patient A”…). Because sign-in isn’t connected yet, I used a local test login to open the app. Taken at tablet width, where the layout is correct. The dashboard is left out: its figures are placeholders.",
+        "images": [
+          {
+            "src": "/work/gohar/patients.webp",
+            "alt": "Patients list with MRNs, contact, registration date and status",
+            "label": "Patients",
+            "frame": "desktop"
+          },
+          {
+            "src": "/work/gohar/patient.webp",
+            "alt": "Patient detail with MRN, blood group, address and emergency contact",
+            "label": "Patient record",
+            "frame": "desktop"
+          },
+          {
+            "src": "/work/gohar/adt.webp",
+            "alt": "Ward overview: occupancy, available beds and currently admitted patients",
+            "label": "Admission, discharge, transfer",
+            "frame": "desktop"
+          },
+          {
+            "src": "/work/gohar/lab.webp",
+            "alt": "Lab information system with orders by status",
+            "label": "Lab system",
+            "frame": "desktop"
+          },
+          {
+            "src": "/work/gohar/records.webp",
+            "alt": "Medical records list filtered by record type",
+            "label": "Medical records",
+            "frame": "desktop"
+          },
+          {
+            "src": "/work/gohar/rooms.webp",
+            "alt": "Rooms and beds with availability per ward",
+            "label": "Rooms & beds",
+            "frame": "desktop"
+          }
+        ]
+      }
+    },
+    "cover": {
+      "src": "/work/gohar/patients.webp",
+      "alt": "Gohar Medical Trust patients list with sample patients",
+      "frame": "desktop"
     }
   },
   {
-    "slug": "imad-block-factory",
+    "slug": "portfolio",
+    "featured": true,
     "index": "04",
-    "title": "Imad Block Factory",
-    "kind": "Business & inventory management",
-    "year": null,
+    "title": "This portfolio",
+    "kind": "Personal site with a real-time CMS and quality gates",
+    "year": "2026",
     "status": {
-      "label": "Case study coming soon",
-      "tone": "idle"
+      "label": "Live",
+      "tone": "live"
     },
-    "role": "Developer",
-    "summary": "Business and inventory management software for Imad Block Factory, a block manufacturing business. A full write-up is on the way.",
-    "stack": [],
-    "links": [],
+    "role": "Design & engineering",
+    "summary": "The site you’re on: pre-rendered React pages, a Convex-powered admin for drafts, publishing and messages, and automated checks for accessibility, speed, security headers and layout on every change.",
+    "stack": [
+      "React 19",
+      "Vite",
+      "Convex",
+      "Vercel",
+      "Playwright",
+      "axe-core"
+    ],
+    "links": [
+      {
+        "label": "Repository",
+        "href": "https://github.com/Mehtab20/MyPortfolio"
+      }
+    ],
+    "cover": {
+      "src": "/work/portfolio/home-dark.webp",
+      "alt": "Portfolio home page in the dark theme",
+      "frame": "desktop"
+    },
+    "diagram": {
+      "caption": "Content to visitor",
+      "columns": [
+        {
+          "label": "Admin",
+          "nodes": [
+            {
+              "t": "Draft → Publish",
+              "d": "Every content change is a draft first; Publish makes it live, and the last 20 published versions can be restored.",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/convex/content.js",
+              "ev": "verified"
+            },
+            {
+              "t": "Accuracy rules",
+              "s": "blocks unverified claims",
+              "d": "Publishing is refused when content contains claims that were removed for lack of evidence.",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/convex/lib.js",
+              "ev": "verified"
+            }
+          ]
+        },
+        {
+          "label": "Convex",
+          "nodes": [
+            {
+              "t": "Content & messages",
+              "hot": true,
+              "d": "Realtime content, contact messages, admin sessions with hashed tokens and a login lockout, and client error reports.",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/convex/schema.js",
+              "ev": "verified"
+            }
+          ]
+        },
+        {
+          "label": "Build",
+          "nodes": [
+            {
+              "t": "Pre-render",
+              "s": "SEO-ready HTML",
+              "d": "Each page is rendered to HTML at build time with its own title, description, canonical link and structured data.",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/scripts/prerender.mjs",
+              "ev": "verified"
+            },
+            {
+              "t": "Quality gates",
+              "hot": true,
+              "d": "CI runs lint, unit tests, end-to-end tests in Chromium, Firefox and WebKit, an axe WCAG 2.2 AA scan, a speed budget, a responsive sweep and visual regression on every pull request.",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/.github/workflows/ci.yml",
+              "ev": "verified"
+            }
+          ]
+        },
+        {
+          "label": "Visitor",
+          "nodes": [
+            {
+              "t": "Vercel",
+              "d": "Static pages and two small serverless functions (contact form and error reports) behind a strict Content Security Policy.",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/vercel.json",
+              "ev": "verified"
+            }
+          ]
+        }
+      ]
+    },
+    "caseStudy": {
+      "problem": [
+        "A portfolio is judged in seconds, but it also has to stay true: projects change, and claims that can’t be backed up hurt more than they help.",
+        "I also wanted to edit content from my phone without redeploying, and to know when something breaks."
+      ],
+      "approach": [
+        "Content lives in Convex and is edited in a small admin with drafts, publishing and version history. Pages are still pre-rendered at build time, so they load fast and search engines read them.",
+        "Every claim is graded by evidence (verified, implemented, partial, planned) and linked to the code that proves it. Automated checks guard accessibility, speed, security headers and layout, so changes can’t quietly make the site worse."
+      ],
+      "architecture": [
+        {
+          "layer": "Client",
+          "detail": "React 19 with React Router, plain CSS built on design tokens, a hexagon background and a rotating profile ring that pauses for reduced motion.",
+          "evidence": "verified",
+          "source": "https://github.com/Mehtab20/MyPortfolio/tree/main/frontend/src"
+        },
+        {
+          "layer": "Content",
+          "detail": "Convex tables for content (with drafts and history), messages, sessions, rate limits and client errors.",
+          "evidence": "verified",
+          "source": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/convex/schema.js"
+        },
+        {
+          "layer": "Admin",
+          "detail": "One file per screen: sign-in, overview, lists, editor, messages and site errors, with search, keyboard shortcuts and field hints.",
+          "evidence": "verified",
+          "source": "https://github.com/Mehtab20/MyPortfolio/tree/main/frontend/src/admin"
+        },
+        {
+          "layer": "Build",
+          "detail": "Server rendering of every page at build time, with sitemap, robots.txt and llms.txt generated from the same content.",
+          "evidence": "verified",
+          "source": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/scripts/prerender.mjs"
+        },
+        {
+          "layer": "Quality",
+          "detail": "GitHub Actions: lint, unit tests, e2e in three browser engines, axe WCAG 2.2 AA, speed budget, responsive sweep and visual regression.",
+          "evidence": "verified",
+          "source": "https://github.com/Mehtab20/MyPortfolio/blob/main/.github/workflows/ci.yml"
+        }
+      ],
+      "decisions": [
+        {
+          "title": "Evidence over adjectives",
+          "body": "Each architecture claim carries an evidence grade and a link to the file that proves it, and the build fails if a removed claim comes back."
+        },
+        {
+          "title": "Fast and indexable without giving up live editing",
+          "body": "Pages are pre-rendered from the published content at deploy time, and the live site updates from Convex after it loads."
+        },
+        {
+          "title": "Checks instead of promises",
+          "body": "Accessibility, speed, layout at 10 screen sizes, security headers and visual changes are tested on every pull request."
+        },
+        {
+          "title": "Calm motion",
+          "body": "One rotating ring and a short caret are the only moving parts, both stop for reduced-motion users and with the Pause animation control."
+        }
+      ],
+      "contribution": [
+        "Design system, every page and the admin",
+        "Convex schema and functions",
+        "Build, pre-rendering and SEO",
+        "Test suites and CI quality gates"
+      ],
+      "built": [
+        "Home, case studies, résumé (with a downloadable PDF) and a 404 page",
+        "Admin with drafts, publishing, version history, messages and site errors",
+        "Contact form with spam protection and rate limiting",
+        "Light and dark themes, installable on phones"
+      ],
+      "next": [
+        "Connecting the custom domain again",
+        "Field speed data from real visitors, if analytics are added"
+      ],
+      "gallery": {
+        "title": "Screens",
+        "caption": "Captured from the site itself. The admin screenshot was taken on a local copy with test content.",
+        "images": [
+          {
+            "src": "/work/portfolio/home-dark.webp",
+            "alt": "Home page, dark theme",
+            "label": "Home (dark)",
+            "frame": "desktop",
+            "w": 1440,
+            "h": 900
+          },
+          {
+            "src": "/work/portfolio/home-light.webp",
+            "alt": "Home page, light theme",
+            "label": "Home (light)",
+            "frame": "desktop",
+            "w": 1440,
+            "h": 900
+          },
+          {
+            "src": "/work/portfolio/home-phone.webp",
+            "alt": "Home page on a phone",
+            "label": "Phone"
+          },
+          {
+            "src": "/work/portfolio/case-study.webp",
+            "alt": "MedRef AI case study page with the architecture diagram",
+            "label": "Case study",
+            "frame": "desktop",
+            "w": 1440,
+            "h": 900
+          },
+          {
+            "src": "/work/portfolio/admin-editor.webp",
+            "alt": "Admin editor with field hints and the publishing panel",
+            "label": "Admin editor",
+            "frame": "desktop",
+            "w": 1280,
+            "h": 860
+          }
+        ]
+      }
+    }
+  },
+  {
+    "slug": "progree-internship",
+    "featured": false,
+    "index": "05",
+    "title": "PROGREE internship tasks",
+    "kind": "Full-stack internship tasks",
+    "year": "2026",
+    "status": {
+      "label": "Internship",
+      "tone": "done"
+    },
+    "role": "Intern, full-stack development (PROGREE)",
+    "summary": "Tasks from my PROGREE internship. TaskPulse (task 3) is a task dashboard in React and TypeScript on an Express REST API with SQLite: create, edit, filter and complete tasks, with live stats. Task 2 is a responsive portfolio page in plain HTML, CSS and JavaScript.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Express",
+      "SQLite (sql.js)",
+      "HTML/CSS/JS"
+    ],
+    "links": [
+      {
+        "label": "TaskPulse code",
+        "href": "https://github.com/Mehtab20/Task-03-Task-Dashboard"
+      },
+      {
+        "label": "Task 2 code",
+        "href": "https://github.com/Mehtab20/Task-02-Responsive-Portfolio"
+      }
+    ],
+    "cover": {
+      "src": "/work/taskpulse/dashboard.webp",
+      "alt": "TaskPulse dashboard with task counts by status and recent activity",
+      "frame": "desktop"
+    },
     "diagram": null,
     "caseStudy": null
   }

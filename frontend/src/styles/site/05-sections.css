@@ -42,6 +42,8 @@
 .s-thumb { position: relative; height: 210px; border-radius: 14px; overflow: hidden; border: 1px solid var(--s-line); }
 .s-thumb--shot { display: flex; justify-content: center; padding-top: 18px; background: radial-gradient(420px 220px at 50% 100%, var(--s-glow), transparent 70%), linear-gradient(160deg, var(--s-shot-top), var(--s-shot-bottom)); }
 .s-thumb--shot img { width: 150px; height: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 16px; border: 1px solid var(--s-shot-line); box-shadow: 0 20px 40px -18px var(--s-shot-shadow); }
+.s-thumb--desk { align-items: flex-end; padding: 22px 22px 0; }
+.s-thumb--desk img { width: 100%; max-width: 420px; aspect-ratio: 16 / 10; border-radius: 10px 10px 0 0; border-bottom: 0; }
 .s-thumb--flow { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 18px; background: radial-gradient(360px 200px at 70% 30%, var(--s-glow-blue), transparent 70%), var(--s-raised); }
 .s-thumb__cap { font-family: var(--s-code); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--s-text-3); }
 .s-thumb--flow ol { display: flex; align-items: center; gap: 22px; }

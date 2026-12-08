@@ -1,7 +1,8 @@
 /*
  * Refresh src/content/*.json from the published content in Convex, so the
  * pre-rendered HTML matches what the admin has published. On first deploy it
- * seeds Convex from these same files. Never fails the build: if Convex can't
+ * seeds Convex from these same files, then applies any one-time content
+ * updates in convex/migrations.js. Never fails the build: if Convex can't
  * be reached, the repository content is used.
  */
 import fs from 'node:fs';
@@ -22,6 +23,8 @@ try {
   const client = new ConvexHttpClient(url);
   const seed = await client.mutation(anyApi.content.seedIfEmpty, {});
   if (seed.seeded) console.log('[content] Seeded Convex from repository content.');
+  const mig = await client.mutation(anyApi.migrations.apply, {});
+  if (mig.ran.length) console.log(`[content] Applied content updates: ${mig.ran.join(', ')}.`);
   const raw = await client.query(anyApi.content.published, {});
   const ok = raw?.profile?.name && raw?.about?.paragraphs && Array.isArray(raw?.projects) && raw.projects.length > 0;
   if (!ok) throw new Error('published content looks incomplete');

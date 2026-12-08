@@ -42,4 +42,6 @@ export default defineSchema({
   rateHits: defineTable({ key: v.string(), at: v.number() }).index('by_key', ['key', 'at']),
   // Client errors reported by /api/report (error boundary and window.onerror).
   clientErrors: defineTable({ message: v.string(), where: v.string(), stack: v.string(), at: v.number() }).index('by_at', ['at']),
+  // One-time content updates that ship with the code (see convex/migrations.js).
+  migrations: defineTable({ name: v.string(), at: v.number() }).index('by_name', ['name']),
 });
