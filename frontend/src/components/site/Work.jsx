@@ -7,16 +7,14 @@ export function StatusBadge({ status }) {
   return <span className={`s-status s-status--${status.tone}`}>{status.label}</span>;
 }
 
-// Real prototype captures only (public/work/<project>/). Projects without one show their architecture flow.
-const SHOTS = { 'mehzu-ai': '/work/mehzu/today-m.webp' };
-
-/** A real screenshot when the project has one, else its architecture flow from the case study. */
+/** The project's cover screenshot (a real capture in public/work/<project>/), else its architecture flow. */
 function Thumb({ p }) {
-  const shot = SHOTS[p.slug];
-  if (shot) {
+  const c = p.cover;
+  if (c?.src) {
+    const desk = c.frame === 'desktop';
     return (
-      <div className="s-thumb s-thumb--shot">
-        <img src={shot} alt={`${p.title} prototype screen`} width="390" height="844" loading="lazy" decoding="async" />
+      <div className={`s-thumb s-thumb--shot${desk ? ' s-thumb--desk' : ''}`}>
+        <img src={c.src} alt={c.alt || `${p.title} screen`} width={desk ? 1280 : 390} height={desk ? 800 : 844} loading="lazy" decoding="async" />
       </div>
     );
   }
@@ -62,6 +60,10 @@ export default function Work() {
               )}
               {p.caseStudy ? (
                 <Link to={`/work/${p.slug}`} className="s-project__go">Read case study →</Link>
+              ) : p.links?.length ? (
+                <a href={p.links[0].href} className="s-project__go" target="_blank" rel="noreferrer">
+                  {p.links[0].label} →<span className="s-sr"> (opens in a new tab)</span>
+                </a>
               ) : (
                 <span className="s-project__go" style={{ color: 'var(--s-text-3)' }}>Details coming soon</span>
               )}

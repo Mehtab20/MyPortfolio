@@ -2,6 +2,19 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.2.0 — 2026-12-09 — Real projects, real screenshots
+
+### Changed
+- Projects are now the five real ones: **MehZu AI**, **MedRef AI** (final year project, Iqra University, Islamabad Campus), **Gohar Medical Trust HMS**, **this portfolio** (new case study) and the **PROGREE internship tasks** (TaskPulse and the responsive portfolio). Imad Block Factory is no longer shown.
+- Every screenshot was taken by running the app from its own repository with demo accounts and sample data. Each gallery caption says how it was captured and what was left out (placeholder figures, missing model files).
+- Text checked against the code: Gohar has 21 tables (was 20) and its sign-in screen is still a placeholder; MedRef names the models trained in its notebook and says the model files aren't in the repository.
+- MehZu's repository is private, so its case study shows no code links ("Code: Private repository").
+
+### Added
+- Projects can set a `cover` image (phone or desktop frame) and gallery images can be desktop-sized with a caption.
+- Project cards without a case study link to their code instead of "Details coming soon".
+- `convex/migrations.js`: one-time content updates applied by the build after deploying. This release replaces the published projects once; the previous versions stay in each item's Versions panel and Imad Block Factory is unpublished (not deleted), so it can be restored from the admin.
+
 ## 1.1.1 — 2026-12-09 — Phone first screen matches the reference
 
 ### Changed (phones only; desktop unchanged)
