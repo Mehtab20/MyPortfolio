@@ -8,6 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Expected public address: VITE_SITE_URL from the environment, else frontend/.env.
+const SITE_URL = (process.env.VITE_SITE_URL || fs.readFileSync(new URL('../.env', import.meta.url), 'utf8').match(/^VITE_SITE_URL=(.+)$/m)?.[1] || '').trim().replace(/\/$/, '');
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const errors = [];
@@ -21,7 +24,8 @@ for (const [file, must] of Object.entries(routes)) {
   const text = textOf(html);
   if (text.length < 1500) errors.push(`${file}: only ${text.length} chars of pre-rendered text`);
   if (!text.includes(must)) errors.push(`${file}: expected "${must}" in pre-rendered text`);
-  if (!/<link rel="canonical" href="https:\/\/www\.mehtabakbar\.com/.test(html)) errors.push(`${file}: canonical missing`);
+  if (!html.includes(`<link rel="canonical" href="${SITE_URL}`)) errors.push(`${file}: canonical missing or not ${SITE_URL}`);
+  if (html.includes('%VITE_SITE_URL%')) errors.push(`${file}: site address placeholder not replaced`);
   if (!html.includes('application/ld+json')) errors.push(`${file}: JSON-LD missing`);
 }
 for (const f of ['llms.txt', 'sitemap.xml', 'robots.txt', 'app.html']) if (!fs.existsSync(path.join(dist, f))) errors.push(`missing ${f}`);

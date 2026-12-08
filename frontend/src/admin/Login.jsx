@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation } from 'convex/react';
 import { api } from './shared';
+import { SITE_HOST } from '../site';
 
 export default function Login({ onToken, notice }) {
   const login = useMutation(api.auth.login);
@@ -28,7 +29,7 @@ export default function Login({ onToken, notice }) {
   return (
     <main className="adm-login">
       <form onSubmit={submit} className="adm-card adm-login__card">
-        <p className="adm-eyebrow">mehtabakbar.com</p>
+        <p className="adm-eyebrow">{SITE_HOST}</p>
         <h1>Admin</h1>
         <div className="adm-field">
           <label htmlFor="adm-pw">Password</label>

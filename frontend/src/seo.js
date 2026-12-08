@@ -1,7 +1,8 @@
 /* Page metadata and structured data, shared by the client and the pre-renderer. */
 import { profile, work, toolkit, education } from './data/site';
+import { SITE_URL } from './site';
 
-export const SITE_URL = 'https://www.mehtabakbar.com';
+export { SITE_URL };
 
 const HOME_TITLE = `${profile.name} — ${profile.positioning.join(', ')}`;
 const HOME_DESC =

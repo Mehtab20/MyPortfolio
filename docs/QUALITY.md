@@ -9,7 +9,7 @@ runs again on every change.
 | Gate | Command | Fails when |
 |---|---|---|
 | Content accuracy | `node scripts/check-content.mjs` | a banned claim (fabricated metric, "production-ready", testimonials, certifications) or a missing evidence grade |
-| Build integrity | `node scripts/check-build.mjs` | a route isn't pre-rendered, the canonical isn't `https://www.mehtabakbar.com`, or SEO tags are missing |
+| Build integrity | `node scripts/check-build.mjs` | a route isn't pre-rendered, the canonical isn't the site address (`VITE_SITE_URL`), or SEO tags are missing |
 | Contact API | `node scripts/test-contact.mjs` | spam, rate-limit or validation scenarios regress |
 | Dependencies | `npm audit --omit=dev --audit-level=high` | a high or critical vulnerability ships to visitors |
 | Quality gate | `node scripts/check-quality.mjs` | any axe WCAG 2.2 A/AA or best-practice violation on 6 routes × 2 themes × 2 widths; a weak or missing security header; any CSP violation or JS error; contact errors not tied to their field |
@@ -90,7 +90,7 @@ Structure is checked on every PR (`tests/e2e.mjs`, "SR" checks: landmarks, one `
 | HTTPS only | `Strict-Transport-Security: max-age=63072000` declared in `vercel.json` (the live site already sent it by Vercel default on 6 Dec 2026; now it can't silently disappear). `includeSubDomains` is left off until every subdomain is confirmed HTTPS. | `check-quality.mjs` fails if HSTS is missing or under 1 year |
 | Contact rate limit | `/api/contact` keeps its per-IP limit (5 per 10 min) in Convex (`rateHits`, keyed by a SHA-256 of the IP) when `SERVER_SECRET` is set in Vercel and Convex, so restarts don't reset it; in-memory fallback otherwise. The Convex form path also caps the inbox at 30 messages per hour. | `tests/contact-durable.mjs` (local Convex): 5 allowed, 6th limited, still limited after a cold start |
 | Error tracking | Error boundary, `window.onerror` and unhandled rejections → `/api/report` (same origin, CSP unchanged) → Convex `clientErrors` (newest 500) → admin **Site errors**. | `tests/admin-e2e.mjs`: a thrown error on the site appears in admin |
-| Uptime | Recommended: a free external monitor (e.g. UptimeRobot or Better Stack) pinging `https://www.mehtabakbar.com` every 5 minutes with email alerts. Needs no site change. | Owner sets it up |
+| Uptime | Recommended: a free external monitor (e.g. UptimeRobot or Better Stack) pinging the live address (`VITE_SITE_URL`, now `https://mehtabakbar.vercel.app`) every 5 minutes with email alerts. Needs no site change. | Owner sets it up |
 
 
 ## Re-audit: 104 items (6 Dec 2026, after PRs #16–#21)

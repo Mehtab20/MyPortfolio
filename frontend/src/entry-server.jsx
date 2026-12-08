@@ -7,7 +7,7 @@ import Landing from './pages/Landing';
 import CaseStudy from './pages/CaseStudy';
 import Resume from './pages/Resume';
 
-export { pageMeta, prerenderRoutes, llmsTxt, sitemapXml } from './seo';
+export { pageMeta, prerenderRoutes, llmsTxt, sitemapXml, SITE_URL } from './seo';
 
 export function render(url) {
   return renderToString(
