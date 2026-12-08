@@ -1,4 +1,6 @@
-# mehtabakbar.com
+# Mehtab Akbar portfolio
+
+Live at https://mehtabakbar.vercel.app. The address is one setting, `SITE_URL` in `site.config.js`; change it there (and attach the domain in Vercel) to move domains.
 
 Mehtab Akbar's portfolio: React 19 + Vite, content and admin on Convex, hosted on Vercel.
 

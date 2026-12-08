@@ -18,6 +18,8 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  // Server render entry: never hot-reloaded, so fast-refresh rules don't apply.
+  { files: ['src/entry-server.jsx'], rules: { 'react-refresh/only-export-components': 'off' } },
   // Server code: Vercel functions, Convex functions, build and test scripts.
   {
     files: ['api/**', 'convex/**', 'scripts/**', 'tests/**', '*.config.js'],

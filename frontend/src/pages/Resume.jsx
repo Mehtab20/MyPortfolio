@@ -2,6 +2,7 @@ import SiteLayout from '../components/site/SiteLayout';
 import { Icon } from '../components/site/Icons';
 import { usePageMeta, useReveal } from '../components/site/hooks';
 import { useContent } from '../data/site';
+import { SITE_HOST, SITE_URL } from '../site';
 
 /*
  * Résumé generated from src/content — the same verified facts as the site.
@@ -43,7 +44,7 @@ export default function Resume() {
             <span aria-hidden="true"> · </span>
             <a href={profile.github}>github.com/Mehtab20</a>
             <span aria-hidden="true"> · </span>
-            <a href="https://www.mehtabakbar.com">mehtabakbar.com</a>
+            <a href={SITE_URL}>{SITE_HOST}</a>
           </p>
           <p className="s-cv__summary">{profile.tagline}</p>
         </header>
@@ -69,7 +70,7 @@ export default function Resume() {
             {work.map((p) => (
               <li key={p.slug}>
                 <strong>{p.title}</strong> — {p.status.label}
-                {p.caseStudy ? <> · <a href={`https://www.mehtabakbar.com/work/${p.slug}`}>case study</a></> : null}
+                {p.caseStudy ? <> · <a href={`${SITE_URL}/work/${p.slug}`}>case study</a></> : null}
               </li>
             ))}
           </ul>

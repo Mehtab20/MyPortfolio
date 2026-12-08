@@ -8,7 +8,7 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Project** | Mehtab Akbar portfolio, www.mehtabakbar.com |
+| **Project** | Mehtab Akbar portfolio. Live at https://mehtabakbar.vercel.app (set by `SITE_URL` in `frontend/site.config.js`); www.mehtabakbar.com still attached in Vercel until the domain is renewed or lapses |
 | **Purpose** | Show real work (MehZu AI, MedRef, Gohar Medical Trust HMS, Imad Block Factory "Coming soon") with honest, evidence-graded case studies, and let visitors get in touch. |
 | **Audience** | Recruiters, engineering managers, founders, collaborators |
 | **Owner rules** | No fabricated employment, clients, users, metrics, certifications or deployment status. Authentic screenshots only. Secrets never in chat or the frontend. No production change without the owner; PRs are merged by the owner. |

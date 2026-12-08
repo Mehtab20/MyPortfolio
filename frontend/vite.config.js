@@ -1,5 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { SITE_URL } from './site.config.js'
+
+// One public address for index.html (%VITE_SITE_URL%) and the app (import.meta.env).
+process.env.VITE_SITE_URL ||= SITE_URL
 
 // https://vite.dev/config/
 export default defineConfig({

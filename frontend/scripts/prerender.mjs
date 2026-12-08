@@ -19,14 +19,14 @@ const ssrDir = path.join(root, 'dist-ssr');
 
 const entry = fs.readdirSync(ssrDir).find((f) => /^entry-server\.(m?js)$/.test(f));
 if (!entry) throw new Error('dist-ssr/entry-server.js not found; run the SSR build first.');
-const { render, pageMeta, prerenderRoutes, llmsTxt, sitemapXml } = await import(pathToFileURL(path.join(ssrDir, entry)).href);
+const { render, pageMeta, prerenderRoutes, llmsTxt, sitemapXml, SITE_URL } = await import(pathToFileURL(path.join(ssrDir, entry)).href);
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 // Untouched SPA shell for every other route (/admin, /dashboard, /resume…), so they
 // never flash the pre-rendered home page while the app loads.
 fs.writeFileSync(path.join(dist, 'app.html'), template);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const SITE = 'https://www.mehtabakbar.com';
+const SITE = SITE_URL;
 
 function setMeta(html, re, replacement) {
   if (!re.test(html)) throw new Error(`Template is missing ${re}`);
@@ -64,6 +64,7 @@ for (const route of prerenderRoutes()) {
 }
 
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemapXml());
+fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, 'llms.txt'), llmsTxt());
 fs.rmSync(ssrDir, { recursive: true, force: true });
 console.log(`done: ${count} pages, sitemap.xml, llms.txt`);

@@ -94,7 +94,7 @@ async function sendEmail(m) {
   const from = process.env.CONTACT_FROM || 'Portfolio <onboarding@resend.dev>';
   const html = `
     <div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#131720">
-      <p style="margin:0 0 4px;color:#23a997;font-weight:600">New message from mehtabakbar.com</p>
+      <p style="margin:0 0 4px;color:#23a997;font-weight:600">New message from your portfolio</p>
       <h2 style="margin:0 0 16px">${esc(m.subject)}</h2>
       <p style="margin:0"><b>${esc(m.name)}</b> &lt;${esc(m.email)}&gt;</p>
       <hr style="border:0;border-top:1px solid #e5ebe9;margin:16px 0" />

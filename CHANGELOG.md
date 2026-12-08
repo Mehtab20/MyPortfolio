@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.1.0 — 2026-12-08 — New address: mehtabakbar.vercel.app
+
+### Changed
+- The site lives at **https://mehtabakbar.vercel.app** while mehtabakbar.com is expired. www.mehtabakbar.com stays attached in Vercel, so it keeps working until it lapses or is renewed.
+- The address is now one setting, `SITE_URL` in `frontend/site.config.js`. Canonical links, Open Graph and Twitter tags, structured data, the sitemap, `robots.txt` (now generated at build time), the résumé links, the admin sign-in label and the share image all follow it.
+- Contact-form email heading no longer names the domain.
+
+### To move back to mehtabakbar.com after renewing
+Set `SITE_URL = 'https://www.mehtabakbar.com'` in `frontend/site.config.js`, update the share-image text, and merge.
+
 ## 1.0.2 — 2026-12-06 — Audit against the Portfolio Engineering Standard
 
 ### Fixed
