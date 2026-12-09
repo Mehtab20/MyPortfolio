@@ -39,7 +39,18 @@
   .s-btn--cv__long { display: inline; }
   .s-btn--cv__short { display: none; }
   .s-hero__foot { display: none; }
-  .s-menu__item { min-height: 50px; font-size: 17px; }
+  /* Narrow drawer: ends at about half the screen, like the reference. */
+  .s-menu { width: clamp(200px, 54vw, 240px); padding: 0 12px 16px 14px; }
+  .s-menu__head { height: 68px; }
+  .s-menu .s-mono-mark { gap: 8px; }
+  .s-menu .s-avatar-ring { width: 40px; height: 40px; }
+  .s-menu .s-mono-mark__name { font-size: 16px; line-height: 1.15; white-space: normal; }
+  .s-menu .s-mono-mark__name em { display: block; }
+  .s-menu__list { margin-top: 12px; gap: 2px; }
+  .s-menu__item { min-height: 46px; gap: 12px; padding: 0 10px; font-size: 15.5px; }
+  .s-menu__item svg { width: 20px; height: 20px; }
+  .s-menu__arrow, .s-menu__note { display: none; }
+  .s-menu__row { min-height: 46px; gap: 12px; padding: 0 10px; font-size: 15px; }
   /* iPhone Safari zooms into any field under 16 px on focus. */
   .s-input { font-size: 16px; }
 }

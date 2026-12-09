@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.2.2 — 2026-12-09 — Narrower phone menu
+
+### Changed (phones only)
+- The side menu ends at about half the screen (200–240 px, was 72%). The name in its header wraps onto two lines, rows are a little tighter, and the "→" arrows and the "owner only" note are hidden so everything fits. Every row is still at least 46 px tall.
+
 ## 1.2.1 — 2026-12-09 — New projects reach the live site
 
 ### Fixed
