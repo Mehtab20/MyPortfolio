@@ -2,6 +2,21 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.5.0 — 2026-12-10 — Admin: project editor (step 2 of 4)
+
+### Changed
+- Projects open in tabs: Card, Case study, Pictures, Diagram, Links & stack (arrow keys move between them). Fields no tab claims still show under Links & stack, so nothing is hidden.
+- Case study sections follow the page order (Problem, Approach, Architecture, Decisions, Contribution, What I built, Next); before, “Problem” sat near the bottom.
+- Live preview of the home page card as you type. It is the site’s own card component (`ProjectCard`, now exported from `Work.jsx`), so the preview can’t drift from the site.
+- Pictures tab shows thumbnails of the cover and gallery with their alt text, and flags pictures without it.
+- Dropdowns for badge colour, evidence level and picture frame; clearer labels (Category, Code is private, Alt text…); picture paths get their own hint instead of the code-link one; running character counts on summaries and alt text.
+- Checks before publishing: title, slug format, alt text on every picture, full link addresses. Listed above Publish; the tab to fix shows a count. The server’s accuracy rules still run.
+- Leaving with unsaved edits now opens a dialog (keep editing, discard, or save a draft and leave) for every link, the sidebar included; before, only the back link asked, with the browser’s pop-up. Closing the tab warns too.
+
+### Tests
+- `tests/unit/admin-checks.test.mjs`: 5 tests for the pre-publish checks, including that every published project passes them.
+- `tests/admin-e2e.mjs`: 8 new checks (tabs and preview, preview follows typing, blocked publish, leave dialog, Esc, discard, case study order). 50/50 locally.
+
 ## 1.4.0 — 2026-12-10 — Admin: Glass Studio look and layout (step 1 of 4)
 
 ### Changed

@@ -5,13 +5,14 @@
  * nested case studies and architecture diagrams.
  */
 
-import { HINTS, blankLike } from './fields';
+import { COUNTED, ENUMS, HINTS, LABELS, PICTURE_HINT, blankLike, isPicturePath } from './fields';
 
 const LONG_KEYS = /^(body|summary|detail|d|why|note|tagline|intro|lede|about|caption|problem|approach|text)$/i;
 
 // Convex returns object keys sorted, so put the fields people look for first:
 // identity, then short facts, then text, then nested groups and lists.
-const FIRST = ['title', 'name', 'degree', 'layer', 't', 'label', 'skill', 'k', 'slug', 'index', 'kind', 'role', 'org', 'school', 'where', 'when', 'year', 'status', 'tone', 'featured', 'positioning', 'tagline', 'intro', 'summary', 'body', 'detail', 'd', 'why', 'note', 'proof', 'v', 'ev', 'evidence', 'src', 'source', 'href'];
+// Case study sections follow the order they appear on the page.
+const FIRST = ['title', 'name', 'degree', 'layer', 't', 'label', 'skill', 'k', 'slug', 'index', 'kind', 'role', 'org', 'school', 'where', 'when', 'year', 'status', 'tone', 'featured', 'repoPrivate', 'positioning', 'tagline', 'intro', 'summary', 'body', 'detail', 'd', 'why', 'note', 'proof', 'v', 'ev', 'evidence', 'src', 'alt', 'frame', 'source', 'href', 'problem', 'approach', 'architecture', 'decisions', 'contribution', 'built', 'next', 'gallery', 'images'];
 const rank = (k, v) => {
   const i = FIRST.indexOf(k);
   const nested = v && typeof v === 'object' ? 1000 : 0;
@@ -20,7 +21,7 @@ const rank = (k, v) => {
 const orderedEntries = (obj) => Object.entries(obj).sort(([a, x], [b, y]) => rank(a, x) - rank(b, y) || a.localeCompare(b));
 
 const label = (key) =>
-  String(key)
+  LABELS[key] || String(key)
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/[_-]+/g, ' ')
     .replace(/^./, (c) => c.toUpperCase());
@@ -35,7 +36,9 @@ function Scalar({ name, value, onChange, id }) {
   if (value === null) {
     return <p className="adm-null">{label(name)}: not set</p>;
   }
-  const hint = HINTS[name];
+  const picture = name === 'src' && isPicturePath(id);
+  const count = COUNTED.has(name) && typeof value === 'string' ? `${value.length} characters` : '';
+  const hint = [picture ? PICTURE_HINT : HINTS[name], count].filter(Boolean).join(' · ');
   const hintId = hint ? `${id}-hint` : undefined;
   const Hint = hint ? <p id={hintId} className="adm-hint">{hint}</p> : null;
   if (typeof value === 'boolean') {
@@ -57,11 +60,25 @@ function Scalar({ name, value, onChange, id }) {
       </div>
     );
   }
+  const options = ENUMS[name];
+  if (options && typeof value === 'string') {
+    const list = options.some(([v]) => v === value) || !value ? options : [[value, value], ...options];
+    return (
+      <div className="adm-field">
+        <label htmlFor={id}>{label(name)}</label>
+        <select id={id} value={value} aria-describedby={hintId} onChange={(e) => onChange(e.target.value)}>
+          {!value && <option value="">Choose…</option>}
+          {list.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+        {Hint}
+      </div>
+    );
+  }
   const text = value ?? '';
   const long = LONG_KEYS.test(String(name)) || String(text).length > 90 || String(text).includes('\n');
   return (
     <div className="adm-field">
-      <label htmlFor={id}>{label(name)}</label>
+      <label htmlFor={id}>{picture ? 'Picture file' : label(name)}</label>
       {long ? (
         <textarea id={id} rows={Math.min(8, Math.max(3, Math.ceil(String(text).length / 90)))} value={text} aria-describedby={hintId} onChange={(e) => onChange(e.target.value)} />
       ) : (

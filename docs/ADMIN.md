@@ -36,6 +36,15 @@ search engines) is added on the next approved deploy, and the editor says so.
 - **Light and dark** follow the same setting as the public site.
 - The panels are see-through glass. If your device asks for reduced transparency or more contrast, they turn solid automatically.
 
+## Editing a project
+
+Projects open in tabs: **Card** (what the home page shows), **Case study** (sections in page order: Problem, Approach, Architecture, Decisions, Contribution, What I built, Next), **Pictures** (thumbnails of the cover and gallery, each with its alt text), **Diagram**, and **Links & stack** (plus any other field). Arrow keys move between tabs.
+
+- The **Preview** on the right is the real home page card, updated as you type.
+- Fixed choices are dropdowns: badge colour, evidence level, picture frame.
+- Before publishing, the editor checks for a title, a valid slug, alt text on every picture and full link addresses. Problems are listed above the Publish button, and the tab that needs fixing shows a count. The server still runs its accuracy rules.
+- Leaving with unsaved edits (any link, the sidebar included) asks whether to keep editing, discard, or save a draft first. Closing the tab warns too, and a copy stays in the browser.
+
 ## Lists and order
 
 - The order of a list in admin is the order on the site; ↑ ↓ change it immediately.
