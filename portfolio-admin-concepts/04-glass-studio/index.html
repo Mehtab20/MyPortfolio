@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Studio Admin</title>
+<meta name="claude:search" content="An interactive prototype of a portfolio admin dashboard in a frosted-glass style, with light and dark themes. You sign in, browse an overview, edit projects with a live preview, manage pictures, messages, experience, skills, SEO and security settings. It looks like a translucent CMS control panel over soft teal and blue light.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE work: a calm control room for one person's portfolio
+   IDEA frosted glass panes laid over the portfolio's own hex grid and teal light, as if the admin were the site seen from behind the glass
+   PICTURE the working admin itself: each screen opens mid-use with real projects and a live preview of the public card
+   COLOUR ground mist/near-black, ink slate, accent teal #0A6C65 / #2DE2C4, amber for drafts, red for danger
+   TYPE Outfit for everything (the site's face), JetBrains Mono only for versions and keys
+   LAYOUT desktop: glass sidebar + top bar + content up to 1320px; tablet: icon rail that expands; phone: top bar, drawer, bottom tab bar, single column */
+:root{color-scheme:light dark;--g:46;--blur:18px;--ph:44px;
+--bg:light-dark(#e9f1f5,#03070b);--ink:light-dark(#0b1720,#eef6f8);--ink2:light-dark(#38495c,#b6c4cd);--ink3:light-dark(#4d5e72,#97a7b1);
+--surf:light-dark(#ffffff,#0c151e);--field:light-dark(rgba(255,255,255,.62),rgba(2,7,11,.45));--edge:light-dark(rgba(16,42,62,.13),rgba(150,220,235,.15));--edge2:light-dark(#aebccb,#30424f);--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.07));
+--acc:light-dark(#0a6c65,#2de2c4);--on-acc:light-dark(#ffffff,#03140f);--acc-s:light-dark(rgba(10,108,101,.11),rgba(45,226,196,.13));
+--warn:light-dark(#7a4b00,#f5b544);--warn-s:light-dark(#fdf0d6,rgba(245,181,68,.15));--bad:light-dark(#b42318,#ff9d90);--bad-s:light-dark(#fdeceb,rgba(255,120,100,.13));
+--f1:light-dark(rgba(20,190,165,.45),rgba(45,226,196,.24));--f2:light-dark(rgba(70,130,255,.34),rgba(60,120,255,.22));--f3:light-dark(rgba(100,210,255,.4),rgba(20,110,140,.34));
+--shadow:light-dark(0 10px 30px rgba(20,50,70,.10),0 12px 34px rgba(0,0,0,.45));--glass:color-mix(in srgb,var(--surf) calc(var(--g)*1%),transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.solid{--g:100;--blur:0px}
+@media (prefers-reduced-transparency:reduce){:root{--g:100;--blur:0px}}
+@media (prefers-contrast:more){:root{--edge:var(--edge2);--ink3:var(--ink2)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<style>
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(40vmax 34vmax at 8% 12%,var(--f1),transparent 70%),radial-gradient(38vmax 30vmax at 92% 6%,var(--f2),transparent 70%),radial-gradient(46vmax 36vmax at 70% 100%,var(--f3),transparent 70%),var(--bg)}
+.bg::after{content:"";position:absolute;inset:0;opacity:.85;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64l28 16v33M28 64L0 80v33' fill='none' stroke='%2378909c' stroke-opacity='.34'/%3E%3C/svg%3E");mask-image:linear-gradient(#000 30%,rgba(0,0,0,.45))}
+.proto{position:sticky;top:0;z-index:60;min-height:var(--ph);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:6px max(16px,2vw);background:light-dark(#0b1720,#e9f6f3);color:light-dark(#eef6f8,#06221d);font-size:13px}
+.proto strong{font-weight:700}
+.proto label{display:flex;align-items:center;gap:6px;margin-left:auto}
+.proto select{min-height:32px;border-radius:8px;border:1px solid currentColor;background:transparent;padding:0 6px;font-size:13px}
+.proto select option{color:#0b1720}
+</style>
+<div class="bg" aria-hidden="true"></div>
+<div class="proto" role="note"><strong>Prototype · Glass Studio</strong><span>Sample data. Nothing is saved or sent.</span>
+<label for="demo">Show state<select id="demo"><option value="normal">Normal</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option></select></label></div>
+
+<style>
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.5);backdrop-filter:blur(var(--blur)) saturate(1.5);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),var(--shadow);border-radius:20px}
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:calc(100% - var(--ph))}
+.side{position:sticky;top:calc(var(--ph) + 12px);margin:12px 0 12px 12px;height:calc(100dvh - var(--ph) - 24px);display:flex;flex-direction:column;gap:4px;padding:18px 12px;overflow:auto;border-radius:22px;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 10px 14px;text-decoration:none;color:var(--ink);font-weight:800;font-size:18px}
+.brand i{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:15px;color:var(--on-acc);background:var(--acc);box-shadow:0 0 0 3px var(--acc-s)}
+.brand em{font-style:normal;color:var(--acc)}
+.grp{margin:12px 10px 4px;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.nl{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--ink2);text-decoration:none;font-weight:600}
+.nl svg{flex:none}
+.nl:hover{background:var(--acc-s);color:var(--ink)}
+.nl[aria-current=page]{background:var(--acc-s);color:var(--acc);font-weight:700;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent)}
+.nl .cnt{margin-left:auto;min-width:22px;padding:0 7px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:800;text-align:center}
+.side .foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--edge)}
+.mainc{display:flex;flex-direction:column;min-height:0}
+.top{position:sticky;top:calc(var(--ph) + 8px);z-index:30;display:flex;align-items:center;gap:8px;margin:12px 12px 0;padding:8px 10px 8px 16px;border-radius:18px}
+.top h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb{font-size:13px;color:var(--ink3)}
+.find{margin-left:auto;display:flex;align-items:center;gap:10px;min-height:44px;min-width:250px;padding:0 12px;border-radius:12px;border:1px solid var(--edge);background:var(--field);color:var(--ink3);cursor:pointer}
+.find kbd{margin-left:auto;font:500 12px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:6px;border:1px solid var(--edge)}
+.ib{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;color:var(--ink)}
+.ib:hover{background:var(--acc-s)}
+.ib .dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--surf)}
+.me{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);font-weight:800;font-size:14px}
+#view{width:100%;max-width:1320px;margin:0 auto;padding:22px 24px 96px;outline:none}
+.tabbar{display:none}
+.menu-btn{display:none}
+.scrim{display:none}
+@media (max-width:1023px){
+.shell{grid-template-columns:88px minmax(0,1fr)}
+.side{padding:14px 8px}.side .lbl,.grp,.brand b{display:none}.nl{justify-content:center;padding:0}.nl .cnt{position:absolute;margin:0;transform:translate(14px,-12px)}
+.side.open{position:fixed;left:0;width:280px;z-index:55}.side.open .lbl,.side.open .grp,.side.open .brand b{display:revert}.side.open .nl{justify-content:flex-start;padding:0 12px}.side.open .nl .cnt{position:static;transform:none;margin-left:auto}
+.menu-btn{display:grid}.find{min-width:0}.find span{display:none}.scrim.on{display:block;position:fixed;inset:0;z-index:50;background:rgba(3,8,12,.45)}
+}
+@media (max-width:767px){
+.proto{position:static;font-size:12.5px;gap:4px 10px}.proto label{margin-left:0}.top{top:8px}
+.shell{display:block}
+.side{position:fixed;top:0;left:0;bottom:0;margin:0;height:100dvh;width:min(86vw,300px);border-radius:0 22px 22px 0;transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.side.open{transform:none;visibility:visible;transition:transform .25s ease}.side .lbl,.grp,.brand b{display:revert}.nl{justify-content:flex-start;padding:0 12px}.nl .cnt{position:static;transform:none;margin-left:auto}
+.top{margin:8px 8px 0;padding:6px 6px 6px 8px;border-radius:16px}.crumb{display:none}.find{border:0;background:none;width:44px;padding:0;justify-content:center;margin-left:auto}.find kbd{display:none}
+#view{padding:16px 14px 110px}
+.tabbar{position:fixed;left:8px;right:8px;bottom:8px;z-index:35;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;border-radius:20px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:14px;color:var(--ink2);text-decoration:none;font-size:12px;font-weight:600}
+.tabbar a[aria-current=page]{color:var(--acc);background:var(--acc-s);font-weight:700}
+}
+</style>
+
+<style>
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin-bottom:18px}
+.ph h2{margin:0;font-size:clamp(28px,3.2vw,36px);line-height:1.05;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+.ph p{margin:6px 0 0;color:var(--ink2)}
+.ph .acts{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--edge2);background:var(--field);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:var(--field)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.live{background:var(--acc-s);color:var(--acc)}.draft{background:var(--warn-s);color:var(--warn)}.hidden{background:light-dark(#e7edf2,#18232c);color:var(--ink2)}.hidden::before{background:transparent;border:1.5px solid currentColor;width:5px;height:5px}
+.np{display:inline-flex;padding:2px 9px;border-radius:999px;border:1px dashed var(--edge2);font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.card{padding:20px}
+.card h3{margin:0 0 4px;font-size:18px}
+.card .sub{margin:0 0 14px;color:var(--ink2);font-size:14.5px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.g2w{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:16px}
+.kpi{display:flex;flex-direction:column;gap:4px;padding:16px 18px;text-decoration:none;color:var(--ink)}
+.kpi span{font-size:14px;color:var(--ink2)}.kpi b{font-size:clamp(28px,3vw,34px);line-height:1.1}.kpi small{font-size:13px;color:var(--ink3)}
+a.kpi:hover{border-color:var(--acc)}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--edge)}
+.row:last-child{border-bottom:0}
+.row .t{display:flex;flex-direction:column;min-width:0}.row .t b{font-weight:700}.row .t span{font-size:13.5px;color:var(--ink3)}
+.row .end{margin-left:auto;display:flex;gap:6px;align-items:center}
+.thumb{width:44px;height:44px;flex:none;border-radius:10px;background:linear-gradient(140deg,var(--acc-s),color-mix(in srgb,var(--acc) 30%,transparent));display:grid;place-items:center;color:var(--acc);font-weight:800;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.bar{height:10px;border-radius:999px;background:var(--acc-s);overflow:hidden}.bar i{display:block;height:100%;border-radius:inherit;background:var(--acc)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--warn-s);color:var(--warn);font-size:14px}
+.note.info{background:var(--acc-s);color:var(--ink)}
+.fig{position:relative;height:240px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 12px Outfit,sans-serif;fill:var(--ink3)}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){.g2,.g2w,.g3{grid-template-columns:minmax(0,1fr)}.ph .acts{margin-left:0;width:100%}.ph .acts .btn{flex:1}.card{padding:16px}}
+</style>
+
+<style>
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>label,.lab{font-size:14.5px;font-weight:700}
+.fld .hint{font-size:13.5px;color:var(--ink3)}
+.fld .er{font-size:13.5px;color:var(--bad);font-weight:600;display:flex;gap:6px;align-items:center}
+.in,select.in,textarea.in{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge2);background:var(--field);font-size:16px;line-height:1.45}
+textarea.in{resize:vertical}
+.in:focus{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);border-color:var(--acc)}
+.in[aria-invalid=true]{border-color:var(--bad);border-width:2px}
+.in:disabled{opacity:.6}
+.inrow{display:flex;gap:8px}.inrow .in{flex:1}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.sw{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:600}
+.sw input{position:absolute;opacity:0;width:44px;height:26px;margin:0}
+.sw .tr{width:44px;height:26px;flex:none;border-radius:999px;background:var(--edge2);position:relative;transition:background .2s}
+.sw .tr::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+.tr{background:var(--acc)}.sw input:checked+.tr::after{transform:translateX(18px)}
+.sw input:focus-visible+.tr{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--edge);background:var(--field)}
+.seg button{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:transparent;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);font-weight:700}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--edge);margin-bottom:16px;scrollbar-width:thin}
+.tabs button{flex:none;min-height:46px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--ink2);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 4px 0 12px;border-radius:999px;background:var(--acc-s);font-size:14px;font-weight:600}
+.chip button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;cursor:pointer;color:var(--ink2)}
+.chip button:hover{background:var(--bad-s);color:var(--bad)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;font-weight:700;color:var(--ink3);padding:10px 12px;border-bottom:1px solid var(--edge)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--edge);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .opt{}
+@media (min-width:768px) and (max-width:1180px){.tbl .opt{display:none}}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:767px){.stack thead{display:none}.stack tr{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--edge)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:2px 4px}.stack td[data-l]::before{content:attr(data-l);font-size:13px;color:var(--ink3);font-weight:600}.stack td.main{display:block}.stack td.main::before{content:none}}
+.skel{border-radius:12px;background:linear-gradient(90deg,var(--acc-s),color-mix(in srgb,var(--acc) 22%,transparent),var(--acc-s));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:48px 20px}
+.empty svg{color:var(--acc)}.empty h3{margin:0;font-size:22px}.empty p{margin:0;max-width:46ch;color:var(--ink2)}
+.errbox{border:2px solid color-mix(in srgb,var(--bad) 50%,transparent)}
+</style>
+
+<style>
+.layer{position:fixed;inset:0;z-index:80;display:grid;place-items:start center;padding:10vh 16px 16px;background:rgba(3,8,12,.5)}
+.dlg{width:min(560px,100%);max-height:80vh;overflow:auto;padding:22px;border-radius:22px;background:var(--glass)}
+.dlg h2{margin:0 0 8px;font-size:22px}.dlg p{margin:0 0 12px;color:var(--ink2)}
+.dlg .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px}
+.pop{position:fixed;z-index:70;width:min(380px,calc(100vw - 16px));padding:8px;border-radius:18px}
+.pop .hd{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 8px;font-weight:800}
+.pi{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;text-decoration:none;color:var(--ink);width:100%;border:0;background:none;text-align:left;cursor:pointer;min-height:44px}
+.pi:hover,.pi.on{background:var(--acc-s)}
+.pi small{display:block;color:var(--ink3);font-size:13px}
+.pal{width:min(640px,100%);padding:0;overflow:hidden}
+.pal .q{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--edge)}
+.pal .q input{flex:1;min-height:58px;border:0;background:transparent;font-size:18px;outline:none}
+.pal .res{max-height:50vh;overflow:auto;padding:8px}
+.pal .gh{margin:8px 10px 4px;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.pal .ft{padding:10px 16px;border-top:1px solid var(--edge);font-size:13px;color:var(--ink3)}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 32px))}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;font-weight:600}
+.toast.bad{border-color:var(--bad)}
+.toast button{margin-left:auto}
+@media (max-width:767px){.toasts{bottom:96px;left:16px;right:16px;width:auto}.layer{place-items:end center;padding:0}.dlg{width:100%;border-radius:22px 22px 0 0;max-height:88vh}}
+</style>
+
+<style>
+.auth{min-height:calc(100dvh - var(--ph));display:grid;place-items:center;padding:24px 16px}
+.authc{width:min(440px,100%);padding:28px;display:flex;flex-direction:column;gap:16px}
+.authc h2{margin:0;font-size:30px;letter-spacing:-.02em}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.pv{position:sticky;top:110px}
+.pvcard{border-radius:18px;overflow:hidden;background:light-dark(#f6f9fb,#071016);border:1px solid var(--edge)}
+.pvimg{height:220px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(160deg,var(--acc-s),color-mix(in srgb,var(--acc) 25%,transparent))}
+.pvimg .ph2{width:120px;height:200px;border-radius:16px 16px 0 0;background:var(--surf);border:1px solid var(--edge);border-bottom:0;display:grid;place-items:center;color:var(--ink3);font-size:13px;overflow:hidden}
+.pvimg img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pvb{padding:16px;display:flex;flex-direction:column;gap:6px}
+.pvb .k{font-size:13px;color:var(--acc);font-weight:700}
+.pvb strong{font-size:22px;line-height:1.15}
+.pvb p{margin:0;font-size:14.5px;color:var(--ink2)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gi{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;border:1px solid var(--edge);background:var(--field)}
+.gi .im{height:150px;border-radius:10px;background:var(--acc-s);display:grid;place-items:center;color:var(--ink3);font-size:13px;overflow:hidden}
+.gi .im img{width:100%;height:100%;object-fit:cover}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:200px;padding:14px;border-radius:16px;border:2px dashed var(--edge2);text-align:center;color:var(--ink2);cursor:pointer;font-size:14px}
+.drop:focus-within{outline:3px solid var(--acc)}
+.inbox{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:start}
+.mi{display:flex;flex-direction:column;gap:2px;width:100%;padding:12px 14px;border:0;border-radius:14px;background:none;text-align:left;cursor:pointer;color:var(--ink);min-height:44px}
+.mi:hover{background:var(--acc-s)}.mi[aria-current=true]{background:var(--acc-s);box-shadow:inset 3px 0 0 var(--acc)}
+.mi .l1{display:flex;gap:8px;align-items:center}.mi .l1 time{margin-left:auto;font-size:13px;color:var(--ink3);white-space:nowrap}
+.mi.unread b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--acc)}
+.mi span{font-size:14px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.serp{padding:16px;border-radius:14px;background:light-dark(#fff,#0f1720);border:1px solid var(--edge)}
+.serp .u{font-size:13px;color:light-dark(#1a5c2e,#8fd19e)}.serp .t{font-size:19px;color:light-dark(#1a0dab,#8ab4f8);margin:2px 0}.serp .d{font-size:14px;color:var(--ink2)}
+.sw8{display:flex;gap:10px;flex-wrap:wrap}
+.sw8 button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw8 button[aria-pressed=true]{border-color:var(--ink)}
+@media (max-width:1100px){.ed{grid-template-columns:minmax(0,1fr)}.pv{position:static}.inbox{grid-template-columns:300px minmax(0,1fr)}}
+@media (max-width:767px){.inbox{grid-template-columns:minmax(0,1fr)}.inbox.reading .list{display:none}.inbox:not(.reading) .detail{display:none}}
+</style>
+
+<div id="app"></div>
+<div id="lay"></div>
+<div class="toasts" role="status" aria-live="polite" id="toasts"></div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const P = { home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', act: 'M3 12h4l3-8 4 16 3-8h4', proj: 'M3 6h18v13H3zM3 10h18', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6', layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', brief: 'M3 7h18v13H3zM9 7V5h6v2', cap: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5', tool: 'M14 7l3-3 3 3-3 3M4 20l9-9', quote: 'M7 7h4v6H5V9M15 7h4v6h-6V9', mail: 'M3 5h18v14H3zM3 7l9 6 9-6', pal: 'M12 3a9 9 0 1 0 0 18c1 0 1-1 1-2s1-2 2-2h2a4 4 0 0 0 4-4c0-6-4-10-9-10z', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 1-2-2V4h-4v2L9 8 7 7 5 11l2 1v2l-2 1 2 4 2-1 2 2v2h4v-2l2-2 2 1 2-4-2-1z', send: 'M22 2L11 13M22 2l-7 20-4-9-9-4z', key: 'M15 7a4 4 0 1 1-4 4l-8 8v3h3l8-8M15 7h.01', shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4', moon: 'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z', sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4 4l1.5 1.5M18.5 18.5L20 20M1 12h2M21 12h2M4 20l1.5-1.5M18.5 5.5L20 4', menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18', up: 'M12 19V5M5 12l7-7 7 7', down: 'M12 5v14M5 12l7 7 7-7', plus: 'M12 5v14M5 12h14', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', eyeoff: 'M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4.4-1', check: 'M5 12l5 5 9-10', alert: 'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', upl: 'M12 16V4M6 10l6-6 6 6M4 20h16', back: 'M15 18l-6-6 6-6', ext: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', star: 'M12 3l3 6 6 1-4.5 4 1 6L12 17l-5.5 3 1-6L3 10l6-1z', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', out: 'M15 4h5v16h-5M10 8l-4 4 4 4M6 12h12' };
+const I = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || ''}"/></svg>`;
+
+const S = {
+  signedIn: true, tries: 0, theme: document.documentElement.dataset.theme || 'system', solid: false, glass: 46, accent: 'teal', demo: 'normal',
+  nav: false, projQ: '', projF: 'all', msgF: 'inbox', msgQ: '', msgSel: 's1', range: 30, tab: 'card', dirty: false, edId: null, drawer: null, seoPage: 'home', unread: 3, pw: false,
+  projects: [
+    { id: 'mehzu-ai', title: 'MehZu AI', kind: 'AI-native life-management app', year: '2025 — now', status: 'live', badge: 'In active development', feat: true, priv: true, pics: 7, summary: 'Today, journal, habits, prayer and Quran, workouts, goals, routines and big life “situations” in one place, with an AI companion that reads that context before it answers.', updated: 'Dec 9, 10:05 PM', stack: ['React 19', 'TypeScript', 'Convex', 'Capacitor'] },
+    { id: 'medref-ai', title: 'MedRef AI', kind: 'AI-assisted medical referral app', year: '2025 — 2026', status: 'draft', badge: 'Final year project', feat: true, priv: false, pics: 5, summary: 'Describe symptoms, or upload a skin photo or chest X-ray, and the app suggests which kind of specialist to see, with the reasoning behind it.', updated: 'Today, 11:12 PM', stack: ['Flutter', 'FastAPI', 'Python', 'TensorFlow'], gh: 'https://github.com/Mehtab20/final_year_project' },
+    { id: 'gohar-hms', title: 'Gohar Medical Trust HMS', kind: 'Hospital management for a private hospital', year: '2026', status: 'live', badge: 'Phase 3', feat: true, priv: false, pics: 6, summary: 'Patient records, scheduling, admissions, medical records and a lab system on a real-time backend.', updated: 'Dec 9, 10:05 PM', stack: ['React', 'TypeScript', 'Convex'] },
+    { id: 'portfolio', title: 'This portfolio', kind: 'Personal site with a real-time CMS', year: '2026', status: 'live', badge: 'Live', feat: true, priv: false, pics: 5, summary: 'Pre-rendered React pages, a Convex-powered admin and automated checks for accessibility, speed and layout.', updated: 'Dec 9, 10:05 PM', stack: ['React 19', 'Vite', 'Convex', 'Vercel'] },
+    { id: 'progree', title: 'PROGREE internship tasks', kind: 'Full-stack internship tasks', year: '2026', status: 'live', badge: 'Internship', feat: false, priv: false, pics: 0, summary: 'TaskPulse, a task dashboard on an Express REST API with SQLite, and a responsive portfolio page.', updated: 'Dec 9, 10:05 PM', stack: ['React', 'TypeScript', 'Express', 'SQLite'] },
+    { id: 'imad', title: 'Imad Block Factory', kind: 'Business website', year: '2025', status: 'hidden', badge: 'Hidden', feat: false, priv: false, pics: 0, summary: 'Hidden from the site on Dec 9.', updated: 'Dec 9, 1:50 AM', stack: [] },
+  ],
+  msgs: [
+    { id: 's1', name: 'Ayesha Khan', email: 'ayesha.k@example.com', subj: 'Flutter app for a clinic', when: '2h ago', unread: true, box: 'inbox', body: 'Hi Mehtab, I saw MedRef AI on your portfolio. We run a small clinic in Islamabad and want a Flutter app for appointments and reports. Are you available next month? A short call this week would be great.' },
+    { id: 's2', name: 'Bilal Ahmed', email: 'bilal@example.com', subj: 'Question about MehZu AI', when: 'Yesterday', unread: true, box: 'inbox', body: 'Is MehZu AI available to try yet? I would love to test the Urdu Today screen.' },
+    { id: 's3', name: 'Sara Malik', email: 'sara.m@example.com', subj: 'Internship opportunity', when: 'Dec 7', unread: true, box: 'inbox', body: 'Our team is hiring a junior full-stack developer (React + Node). Your PROGREE TaskPulse task caught our eye. Could you share your CV?' },
+    { id: 's4', name: 'Usman Tariq', email: 'usman.t@example.com', subj: 'Thanks for the hospital demo', when: 'Dec 2', unread: false, box: 'archived', body: 'Thank you for walking us through the Gohar HMS lab module.' },
+  ],
+  exp: [
+    { id: 'e1', pos: 'Creator & Engineer', org: 'MehZu AI, independent product', from: '2025-01', to: '', now: true, where: 'Rawalpindi, Pakistan' },
+    { id: 'e2', pos: 'Intern', org: 'PROGREE', from: '2026-09', to: '2026-10', now: false, where: '' },
+    { id: 'e3', pos: 'Full-Stack Developer', org: 'Gohar Medical Trust HMS', from: '2026-01', to: '', now: true, where: 'Buner, Khyber Pakhtunkhwa' },
+    { id: 'e4', pos: 'Final Year Project: MedRef AI', org: 'Iqra University', from: '2025-01', to: '2026-06', now: false, where: 'Islamabad, Pakistan' },
+  ],
+  edu: [
+    { id: 'd1', deg: 'BS Software Engineering', org: 'Iqra University, Islamabad', from: '2022', to: '2026', body: 'Final year project: MedRef AI, built in a team of three.' },
+    { id: 'd2', deg: 'Intermediate in Computer Science (ICS)', org: 'Punjab College', from: '2020', to: '2022', body: 'Where I wrote my first programs.' },
+  ],
+  skills: [
+    { id: 'k1', name: 'Frontend Development', vis: true, items: ['React 19', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'shadcn/ui', 'Vite'] },
+    { id: 'k2', name: 'Mobile Development', vis: true, items: ['Flutter', 'Dart'] },
+    { id: 'k3', name: 'Backend & Data', vis: true, items: ['Convex', 'Python', 'FastAPI', 'Node.js', 'Express', 'PostgreSQL', 'SQLite'] },
+    { id: 'k4', name: 'AI & ML', vis: true, items: ['LLM integration', 'Context & memory design', 'TensorFlow / Keras CNNs', 'scikit-learn'] },
+  ],
+  svcs: [
+    { id: 'v1', title: 'Full-Stack Web Apps', icon: 'layers', on: true, body: 'Web applications built from the data model up, with React and TypeScript on the front and Convex, FastAPI or Node behind it.' },
+    { id: 'v2', title: 'AI Product Features', icon: 'act', on: true, body: 'LLM features that work from your users’ own data instead of generic chat, plus classic ML where it fits better.' },
+    { id: 'v3', title: 'Cross-Platform Mobile', icon: 'proj', on: true, body: 'Flutter apps for Android, web and desktop that connect to your API.' },
+  ],
+  notes: [
+    { t: 'New message from Ayesha Khan', s: 'Flutter app for a clinic · 2h ago', go: 'messages', unread: true },
+    { t: 'MedRef AI has unpublished changes', s: 'Saved as a draft · 11:12 PM', go: 'project-medref-ai', unread: true },
+    { t: 'Deploy finished: v1.3.0', s: 'Projects, experience and education updated · Dec 9', go: 'publishing', unread: false },
+  ],
+  activity: [
+    ['Today, 11:12 PM', 'Saved draft', 'MedRef AI', 'Project'], ['Dec 9, 10:05 PM', 'Published', 'v1.3.0 content update', 'Release'], ['Dec 9, 10:05 PM', 'Added', 'Intern · PROGREE', 'Experience'],
+    ['Dec 9, 10:05 PM', 'Hid', 'Final Year Project: MedRef', 'Experience'], ['Dec 9, 1:50 AM', 'Hid', 'Imad Block Factory', 'Project'], ['Dec 9, 1:50 AM', 'Published', 'Five real projects', 'Release'], ['Dec 9, 1:12 AM', 'Signed in', 'This device', 'Security'],
+  ],
+};
+let draft = null, lastFocus = null, pending = null;
+
+const ROUTES = {
+  dashboard: { t: 'Overview', g: 'Workspace', i: 'home', nav: 1 }, analytics: { t: 'Analytics', g: 'Workspace', i: 'chart', nav: 1 }, activity: { t: 'Activity log', g: 'Workspace', i: 'act', nav: 1 },
+  projects: { t: 'Projects', g: 'Content', i: 'proj', nav: 1 }, about: { t: 'Profile & about', g: 'Content', i: 'user', nav: 1 }, skills: { t: 'Skills', g: 'Content', i: 'tool', nav: 1 }, experience: { t: 'Experience', g: 'Content', i: 'brief', nav: 1 }, education: { t: 'Education', g: 'Content', i: 'cap', nav: 1 }, services: { t: 'Services', g: 'Content', i: 'layers', nav: 1 }, testimonials: { t: 'Testimonials', g: 'Content', i: 'quote', nav: 1 },
+  messages: { t: 'Messages', g: 'Inbox', i: 'mail', nav: 1 },
+  appearance: { t: 'Appearance', g: 'Site', i: 'pal', nav: 1 }, seo: { t: 'SEO', g: 'Site', i: 'search', nav: 1 }, general: { t: 'General', g: 'Site', i: 'globe', nav: 1 }, publishing: { t: 'Publishing', g: 'Site', i: 'send', nav: 1 },
+  account: { t: 'Account', g: 'You', i: 'user', nav: 1 }, security: { t: 'Security', g: 'You', i: 'shield', nav: 1 },
+  'project-new': { t: 'New project', g: 'Content', i: 'proj' }, signin: { t: 'Sign in', auth: 1 }, forgot: { t: 'Reset password', auth: 1 }, reset: { t: 'New password', auth: 1 }, unauthorized: { t: 'Signed out', auth: 1 }, notfound: { t: 'Not found' },
+};
+const route = () => { const h = location.hash.slice(1) || (S.signedIn ? 'dashboard' : 'signin'); return h; };
+const go = (r) => { if (S.dirty && !r.startsWith('project-')) { pending = r; return askLeave(); } if (location.hash.slice(1) === r) render(); else location.hash = r; };
+const unreadCount = () => S.msgs.filter((m) => m.unread && m.box === 'inbox').length;
+
+function toast(msg, opts = {}) {
+  const el = document.createElement('div');
+  el.className = 'toast glass' + (opts.bad ? ' bad' : '');
+  el.innerHTML = `${I(opts.bad ? 'alert' : 'check')}<span>${esc(msg)}</span>${opts.undo ? '<button type="button" class="btn sm">Undo</button>' : ''}`;
+  if (opts.undo) el.querySelector('button').onclick = () => { opts.undo(); el.remove(); toast('Undone'); };
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), opts.undo ? 7000 : 3600);
+}
+
+function modal(html, onAct) {
+  lastFocus = document.activeElement;
+  $('#lay').innerHTML = `<div class="layer" data-close="1"><div class="dlg glass" role="dialog" aria-modal="true" aria-labelledby="dlg-t">${html}</div></div>`;
+  const d = $('#lay .dlg');
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) { const keep = onAct && onAct(b.dataset.m, d); if (!keep) closeLayer(); } });
+  (d.querySelector('[data-first]') || d.querySelector('input,button')).focus();
+}
+function closeLayer() { $('#lay').innerHTML = ''; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
+function askLeave() {
+  modal(`<h2 id="dlg-t">Leave without publishing?</h2><p>You have unsaved changes to <b>${esc(draft?.title || 'this project')}</b>. Save them as a draft, or throw them away.</p><div class="acts"><button class="btn" data-m="stay" data-first>Keep editing</button><button class="btn bad" data-m="discard">Discard changes</button><button class="btn pri" data-m="save">Save draft &amp; leave</button></div>`, (m) => {
+    if (m === 'stay') { pending = null; return; }
+    if (m === 'save') { saveDraft(true); }
+    S.dirty = false; const r = pending; pending = null; draft = null; location.hash = r;
+  });
+}
+
+/* ---------- shell ---------- */
+function navHtml(r) {
+  let out = '', g = '';
+  for (const [id, x] of Object.entries(ROUTES)) {
+    if (!x.nav) continue;
+    if (x.g !== g) { g = x.g; out += `<p class="grp">${g}</p>`; }
+    const cur = r === id || (id === 'projects' && r.startsWith('project-'));
+    const c = id === 'messages' && unreadCount() ? `<span class="cnt" aria-label="${unreadCount()} unread">${unreadCount()}</span>` : '';
+    out += `<a class="nl" href="#${id}" ${cur ? 'aria-current="page"' : ''} title="${x.t}">${I(x.i)}<span class="lbl">${x.t}</span>${c}</a>`;
+  }
+  return out;
+}
+function shell(r, body) {
+  const x = ROUTES[r] || (r.startsWith('project-') ? { t: 'Edit project', g: 'Content' } : ROUTES.notfound);
+  const tabs = [['dashboard', 'Home', 'home'], ['projects', 'Content', 'proj'], ['messages', 'Inbox', 'mail'], ['appearance', 'Site', 'gear']];
+  return `<div class="shell"><aside class="side glass${S.nav ? ' open' : ''}" id="side" aria-label="Admin navigation">
+  <a class="brand" href="#dashboard"><i>M</i><b>Mehtab <em>Admin</em></b></a><nav aria-label="Sections">${navHtml(r)}</nav>
+  <div class="foot"><a class="nl" href="https://mehtabakbar.vercel.app" target="_blank" rel="noreferrer">${I('ext')}<span class="lbl">View live site</span></a></div></aside>
+  <div class="scrim${S.nav ? ' on' : ''}" data-act="nav" aria-hidden="true"></div>
+  <div class="mainc"><header class="top glass">
+   <button class="ib menu-btn" data-act="nav" aria-expanded="${S.nav}" aria-controls="side" aria-label="${S.nav ? 'Close' : 'Open'} navigation">${I(S.nav ? 'x' : 'menu')}</button>
+   <div style="display:flex;flex-direction:column;min-width:0"><span class="crumb">${esc(x.g || 'Admin')}</span><h1>${esc(x.t)}</h1></div>
+   <button class="find" data-act="pal" aria-label="Search and jump to (Ctrl K)">${I('search', 18)}<span>Search or jump to…</span><kbd>Ctrl K</kbd></button>
+   <button class="ib" data-act="notes" aria-label="Notifications, ${S.notes.filter((n) => n.unread).length} unread" aria-haspopup="dialog">${I('bell')}${S.notes.some((n) => n.unread) ? '<span class="dot"></span>' : ''}</button>
+   <button class="ib" data-act="theme" aria-label="Switch to ${isDark() ? 'light' : 'dark'} theme">${I(isDark() ? 'sun' : 'moon')}</button>
+   <button class="ib" data-act="prof" aria-label="Your account menu" aria-haspopup="menu"><span class="me">MA</span></button>
+  </header><main id="view" tabindex="-1">${body}</main></div></div>
+  <nav class="tabbar glass" aria-label="Quick">${tabs.map(([id, l, i]) => `<a href="#${id}" ${(r === id || (id === 'projects' && (r.startsWith('project') || ['about', 'skills', 'experience', 'education', 'services', 'testimonials'].includes(r))) || (id === 'appearance' && ['seo', 'general', 'publishing', 'account', 'security'].includes(r))) ? 'aria-current="page"' : ''}>${I(i, 22)}${l}${id === 'messages' && unreadCount() ? ` (${unreadCount()})` : ''}</a>`).join('')}</nav>`;
+}
+const isDark = () => S.theme === 'dark' || (S.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+const ph = (h, p, acts = '') => `<div class="ph"><div><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+
+/* ---------- states ---------- */
+function stateWrap(r, empty, fn) {
+  if (S.demo === 'loading') return `<div aria-busy="true" aria-label="Loading">${ph('<span class="skel" style="display:inline-block;width:260px;height:36px"></span>')}<div class="g4">${'<div class="glass card"><div class="skel" style="height:14px;width:60%"></div><div class="skel" style="height:34px;width:40%;margin-top:12px"></div></div>'.repeat(4)}</div><div class="glass card" style="margin-top:16px">${'<div class="skel" style="height:46px;margin:10px 0"></div>'.repeat(5)}</div><p class="sr" role="status">Loading ${esc(ROUTES[r]?.t || '')}…</p></div>`;
+  if (S.demo === 'error') return `<div class="glass card errbox"><div class="empty">${I('alert', 40)}<h3>Couldn’t load ${esc((ROUTES[r]?.t || 'this page').toLowerCase())}</h3><p>The admin couldn’t reach the database. Your work isn’t lost: drafts are kept on this device until the connection is back.</p><p class="mono">Error: network timeout after 10 s</p><button class="btn pri" data-act="retry">Try again</button></div></div>`;
+  if (S.demo === 'empty' && empty) return `<div class="glass card"><div class="empty">${I(empty[0], 40)}<h3>${empty[1]}</h3><p>${empty[2]}</p>${empty[3] || ''}</div></div>`;
+  return fn();
+}
+
+/* ---------- screens ---------- */
+const V = {};
+V.dashboard = () => {
+  const live = S.projects.filter((p) => p.status !== 'hidden' && p.pub !== false).length, drafts = S.projects.filter((p) => p.status === 'draft');
+  return stateWrap('dashboard', ['home', 'Nothing here yet', 'Add your first project and it will show up here.', '<a class="btn pri" href="#project-new">New project</a>'], () => `
+  ${ph('Good evening, Mehtab', 'Site live · <span class="mono">v1.3.0</span> · last published Dec 9, 10:05 PM', '<a class="btn" href="https://mehtabakbar.vercel.app" target="_blank" rel="noreferrer">View site ↗</a><a class="btn pri" href="#project-new">' + I('plus', 18) + 'New project</a>')}
+  <div class="g4">
+   <a class="glass kpi" href="#projects"><span>Live projects</span><b>${live}</b><small>${S.projects.length - live} hidden or never published</small></a>
+   <a class="glass kpi" href="#projects"><span>Drafts to publish</span><b>${drafts.length}</b><small>${drafts.map((d) => esc(d.title)).join(', ') || 'Nothing waiting'}</small></a>
+   <a class="glass kpi" href="#messages"><span>Unread messages</span><b>${unreadCount()}</b><small>Sample messages</small></a>
+   <a class="glass kpi" href="#publishing"><span>Site errors · 7 days</span><b>0</b><small>From the site’s error reports</small></a>
+  </div>
+  <div class="g2 g2w" style="margin-top:16px">
+   <section class="glass card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><h3 style="margin:0">Visitors, last 30 days</h3><span class="np">Sample · analytics not connected</span><a href="#analytics" style="margin-left:auto;font-weight:700">Open analytics</a></div><div class="fig" id="dashfig" style="height:220px;margin-top:10px"></div></section>
+   <section class="glass card"><h3>Needs your attention</h3><p class="sub">Things only you can decide.</p>
+    ${drafts.map((d) => `<div class="row"><span class="thumb">${esc(d.title[0])}</span><div class="t"><b>${esc(d.title)} has unpublished changes</b><span>Saved ${esc(d.updated)}</span></div><div class="end"><a class="btn sm" href="#project-${d.id}">Review</a></div></div>`).join('')}
+    <div class="row"><span class="thumb">${I('mail', 18)}</span><div class="t"><b>${unreadCount()} unread messages</b><span>Oldest: 5 days ago</span></div><div class="end"><a class="btn sm" href="#messages">Open</a></div></div>
+    <div class="row"><span class="thumb">${I('eyeoff', 18)}</span><div class="t"><b>Imad Block Factory is hidden</b><span>Show it again or delete it</span></div><div class="end"><a class="btn sm" href="#projects">Decide</a></div></div>
+   </section></div>
+  <div class="g3" style="margin-top:16px">
+   <section class="glass card"><h3>Quick actions</h3><p class="sub">The things you do most.</p><div class="g2" style="gap:10px">
+    ${[['project-new', 'plus', 'New project'], ['about', 'user', 'Edit profile'], ['experience', 'brief', 'Add experience'], ['seo', 'search', 'Check SEO']].map(([h, i, l]) => `<a class="btn" style="justify-content:flex-start;border-radius:14px;min-height:56px" href="#${h}">${I(i, 18)}${l}</a>`).join('')}</div></section>
+   <section class="glass card"><h3>Popular projects</h3><p class="sub">Case study views · <span class="np">Sample</span></p>
+    ${[['MedRef AI', 82], ['MehZu AI', 64], ['Gohar Medical Trust HMS', 41], ['This portfolio', 23]].map(([n, v]) => `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14.5px"><span>${n}</span><b class="mono">${v}</b></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join('')}</section>
+   <section class="glass card"><h3>Recent activity</h3><p class="sub">From the version history.</p>
+    ${S.activity.slice(0, 4).map((a) => `<div class="row"><div class="t"><b>${esc(a[1])} · ${esc(a[2])}</b><span>${esc(a[0])}</span></div></div>`).join('')}<a href="#activity" style="font-weight:700;display:inline-block;margin-top:8px">Full activity log</a></section>
+  </div>`);
+};
+
+V.projects = () => {
+  const q = S.projQ.toLowerCase();
+  const list = S.projects.filter((p) => (S.projF === 'all' || p.status === S.projF) && (!q || (p.title + p.kind).toLowerCase().includes(q)));
+  const n = (f) => f === 'all' ? S.projects.length : S.projects.filter((p) => p.status === f).length;
+  return stateWrap('projects', ['proj', 'No projects yet', 'Your Work section is empty. Create a project, add a cover picture and publish it.', '<a class="btn pri" href="#project-new">New project</a>'], () => `
+  ${ph('Projects', 'The order here is the order on your site.', `<a class="btn pri" href="#project-new">${I('plus', 18)}New project</a>`)}
+  <div class="glass card">
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px">
+    <div class="fld" style="flex:1 1 240px"><label for="pq" class="sr">Search projects</label><input id="pq" class="in" type="search" placeholder="Search projects" value="${esc(S.projQ)}" data-in="projQ"></div>
+    <div class="seg" role="group" aria-label="Filter by status">${['all', 'live', 'draft', 'hidden'].map((f) => `<button type="button" data-pf="${f}" aria-pressed="${S.projF === f}">${f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)} ${n(f)}</button>`).join('')}</div>
+   </div>
+   ${list.length ? `<div style="overflow-x:auto"><table class="tbl stack"><thead><tr><th>Order</th><th>Project</th><th>Status</th><th>Years</th><th class="opt">Pictures</th><th class="opt">Updated</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
+   ${list.map((p) => { const i = S.projects.indexOf(p); return `<tr><td data-l="Order"><span style="display:flex;gap:4px"><button class="ib" style="width:40px;height:40px;border:1px solid var(--edge)" data-mv="${p.id}:-1" aria-label="Move ${esc(p.title)} up" ${i === 0 ? 'disabled' : ''}>${I('up', 16)}</button><button class="ib" style="width:40px;height:40px;border:1px solid var(--edge)" data-mv="${p.id}:1" aria-label="Move ${esc(p.title)} down" ${i === S.projects.length - 1 ? 'disabled' : ''}>${I('down', 16)}</button></span></td>
+    <td class="main"><a href="#project-${p.id}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)"><span class="thumb">${esc(p.title[0])}</span><span class="t" style="display:flex;flex-direction:column"><b>${esc(p.title)} ${p.feat ? `<span title="Featured" style="color:var(--warn)">${I('star', 14)}<span class="sr">Featured</span></span>` : ''}</b><span style="font-size:13.5px;color:var(--ink3)">${esc(p.kind)}</span></span></a></td>
+    <td data-l="Status"><span class="pill ${p.status}">${p.status === 'live' ? 'Live' : p.status === 'draft' ? (p.pub === false ? 'Draft, not live' : 'Live · unpublished changes') : 'Hidden'}</span></td><td data-l="Years" style="white-space:nowrap">${esc(p.year)}</td><td data-l="Pictures" class="num opt">${p.pics}</td><td data-l="Updated" class="opt" style="white-space:nowrap">${esc(p.updated)}</td>
+    <td data-l="Actions"><span style="display:flex;gap:6px;justify-content:flex-end"><a class="btn sm" href="#project-${p.id}">Edit</a>${p.status === 'hidden' ? `<button class="btn sm" data-show="${p.id}">Show</button>` : `<button class="btn sm" data-hide="${p.id}">Hide</button>`}<button class="btn sm bad" data-del="${p.id}" aria-label="Delete ${esc(p.title)}">${I('trash', 16)}</button></span></td></tr>`; }).join('')}
+   </tbody></table></div>` : `<div class="empty">${I('search', 36)}<h3>No projects match</h3><p>Nothing matches “${esc(S.projQ)}” in ${S.projF === 'all' ? 'all projects' : S.projF + ' projects'}.</p><button class="btn" data-act="clearq">Clear search and filter</button></div>`}
+  </div>`);
+};
+
+function newDraft(id) {
+  const p = id ? S.projects.find((x) => x.id === id) : null;
+  return p ? { ...p, stack: [...p.stack], gallery: Array.from({ length: Math.min(p.pics, 3) }, (_, i) => ({ name: ['Describe symptoms', 'Recommended specialist', 'Image diagnostics'][i] || 'Screen ' + (i + 1), alt: i === 2 ? '' : 'Screen ' + (i + 1) + ' of the app', url: '' })), live: p.live || '', gh: p.gh || '', seoT: p.title + ' — case study · Mehtab Akbar', seoD: p.summary.slice(0, 155), cs: { Problem: 'Patients often don’t know which specialist they need. They lose time going through general consultations before they reach the right doctor.', Approach: 'Text symptoms go through a rule-based NLP service; images go through trained CNNs when their model files are installed.', Architecture: '', Decisions: '', 'What I built': '', Next: '' } }
+    : { id: 'new', title: '', kind: '', year: '2026', status: 'draft', badge: '', feat: false, priv: false, summary: '', stack: [], gallery: [], live: '', gh: '', seoT: '', seoD: '', cs: { Problem: '', Approach: '', Architecture: '', Decisions: '', 'What I built': '', Next: '' } };
+}
+function errs(d) {
+  const e = {};
+  if (!d.title.trim()) e.title = 'Add a title. It’s the card’s heading.';
+  if (d.summary.length > 240) e.summary = `Shorten it by ${d.summary.length - 240} characters.`;
+  if (!d.summary.trim()) e.summary = 'Add a one-line summary for the card.';
+  for (const k of ['live', 'gh']) if (d[k] && !/^https:\/\/[^\s.]+\.[^\s]+$/.test(d[k])) e[k] = 'Use a full address starting with https://';
+  if (d.gallery.some((g) => !g.alt.trim())) e.alt = 'Every picture needs alt text.';
+  return e;
+}
+V.editor = (id) => {
+  if (!draft || draft.id !== (id || 'new')) { draft = newDraft(id); S.dirty = false; S.tab = 'card'; }
+  const d = draft, e = errs(d), isNew = d.id === 'new';
+  const F = (k, l, opt = {}) => `<div class="fld"><label for="f-${k}">${l}${opt.req ? ' <span aria-hidden="true">*</span><span class="sr">(required)</span>' : ''}</label>${opt.ta ? `<textarea id="f-${k}" class="in" rows="${opt.ta}" data-d="${k}" ${e[k] && S.tried ? 'aria-invalid="true"' : ''} aria-describedby="h-${k}">${esc(d[k])}</textarea>` : `<input id="f-${k}" class="in" data-d="${k}" value="${esc(d[k])}" ${opt.ph ? `placeholder="${opt.ph}"` : ''} ${e[k] && S.tried ? 'aria-invalid="true"' : ''} aria-describedby="h-${k}" ${opt.type ? `type="${opt.type}" inputmode="url"` : ''}>`}<span id="h-${k}" class="${e[k] && S.tried ? 'er' : 'hint'}">${e[k] && S.tried ? I('alert', 16) + esc(e[k]) : opt.hint || ''}</span></div>`;
+  const tabs = [['card', 'Card'], ['case', 'Case study'], ['pics', 'Pictures'], ['links', 'Links & stack'], ['seo', 'Search & sharing']];
+  let body = '';
+  if (S.tab === 'card') body = `<div class="col">${F('title', 'Title', { req: 1, hint: 'The card heading and the case study title.' })}<div class="g2">${F('kind', 'Category', { hint: 'One short line, e.g. “AI-assisted medical referral app”.' })}${F('year', 'Years', { hint: 'e.g. 2025 — 2026' })}</div>
+   <div class="g2"><div class="fld"><label for="f-status">Badge colour</label><select id="f-status" class="in" data-d="badgeTone"><option>Finished</option><option ${d.status === 'live' ? 'selected' : ''}>In development</option><option>Coming soon</option></select><span class="hint">Shown as text too, never colour alone.</span></div>${F('badge', 'Badge text')}</div>
+   ${F('summary', 'One-line summary', { req: 1, ta: 3, hint: `${d.summary.length} of 240 characters` })}
+   <label class="sw"><input type="checkbox" data-dc="feat" ${d.feat ? 'checked' : ''}><span class="tr"></span>Show in the “Featured” filter</label>
+   <label class="sw"><input type="checkbox" data-dc="priv" ${d.priv ? 'checked' : ''}><span class="tr"></span>Code is private (hide code links)</label></div>`;
+  if (S.tab === 'case') body = `<p class="hint" style="margin-top:0">Sections appear on the case study in this order. Empty ones are left out.</p>${Object.keys(d.cs).map((k, i) => `<details class="glass" style="padding:14px 16px;margin-bottom:10px;border-radius:16px" ${i < 2 ? 'open' : ''}><summary style="min-height:32px;cursor:pointer;font-weight:800">${i + 1} · ${k} <span style="font-weight:500;color:var(--ink3);font-size:14px">${d.cs[k] ? '· written' : '· empty'}</span></summary><label class="sr" for="cs-${i}">${k}</label><textarea id="cs-${i}" class="in" rows="4" data-cs="${k}" style="margin-top:10px">${esc(d.cs[k])}</textarea></details>`).join('')}`;
+  if (S.tab === 'pics') body = `<div class="col">${e.alt && S.tried ? `<p class="er" role="alert" style="margin:0;color:var(--bad);font-weight:600">${I('alert', 16)} ${esc(e.alt)}</p>` : ''}<div class="gal">${d.gallery.map((g, i) => `<div class="gi"><div class="im">${g.url ? `<img src="${g.url}" alt="">` : 'Screenshot'}</div><b style="font-size:14px">${i + 1} · ${esc(g.name)}${i === 0 ? ' <span class="pill live" style="font-size:11.5px">Cover</span>' : ''}</b><div class="fld"><label for="alt-${i}" style="font-size:13.5px">Alt text *</label><input id="alt-${i}" class="in" data-alt="${i}" value="${esc(g.alt)}" ${!g.alt && S.tried ? 'aria-invalid="true"' : ''} placeholder="What does it show?"></div><div style="display:flex;gap:4px"><button class="ib" style="border:1px solid var(--edge)" data-gm="${i}:-1" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>${I('back', 16)}</button><button class="ib" style="border:1px solid var(--edge);transform:scaleX(-1)" data-gm="${i}:1" aria-label="Move later" ${i === d.gallery.length - 1 ? 'disabled' : ''}>${I('back', 16)}</button><button class="ib" style="border:1px solid var(--edge);margin-left:auto;color:var(--bad)" data-gx="${i}" aria-label="Remove picture ${i + 1}">${I('trash', 16)}</button></div></div>`).join('')}
+   <label class="drop">${I('upl', 28)}<b style="color:var(--ink)">Add pictures</b><span>PNG, JPG or WebP, up to 5 MB each. They’re resized for the web.</span><input type="file" accept="image/png,image/jpeg,image/webp" multiple class="sr" data-up="1"></label></div><p class="hint" style="margin:0">The first picture is the cover on the home page card.</p></div>`;
+  if (S.tab === 'links') body = `<div class="col">${F('live', 'Live demo address', { ph: 'https://', type: 'url', hint: 'Leave empty if there is no public demo.' })}${F('gh', 'GitHub address', { ph: 'https://github.com/…', type: 'url', hint: d.priv ? 'Hidden on the site because the code is private.' : 'Shown as “Repository” on the case study.' })}
+   <div class="fld"><label for="f-stack">Technologies</label><div class="chips">${d.stack.map((s, i) => `<span class="chip">${esc(s)}<button type="button" data-sx="${i}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')}</div><div class="inrow"><input id="f-stack" class="in" placeholder="Type a technology and press Enter" data-stack="1"><button class="btn" data-act="addstack">Add</button></div></div></div>`;
+  if (S.tab === 'seo') body = `<div class="col">${F('seoT', 'Page title', { hint: `${d.seoT.length} characters · 50–60 reads best in search results` })}${F('seoD', 'Description', { ta: 3, hint: `${d.seoD.length} characters · 120–160 reads best` })}<div><p class="lab" style="margin:0 0 8px">Search preview</p><div class="serp"><div class="u">mehtabakbar.vercel.app › work › ${esc(d.id)}</div><div class="t">${esc(d.seoT || d.title || 'Untitled project')}</div><div class="d">${esc(d.seoD || d.summary || 'Add a description.')}</div></div></div></div>`;
+  return `${ph(isNew ? 'New project' : esc(d.title || 'Untitled'), `<a href="#projects">Projects</a> · ${isNew ? 'Not on the site yet' : `<span class="pill ${d.status}">${d.status === 'live' ? 'Live' : 'Has unpublished changes'}</span>`} · <span role="status">${S.dirty ? '<b style="color:var(--warn)">Unsaved changes</b>' : 'All changes saved'}</span>`,
+   `${isNew ? '' : `<a class="btn" href="https://mehtabakbar.vercel.app/work/${esc(d.id)}" target="_blank" rel="noreferrer">Open on site ↗</a>`}<button class="btn" data-act="savedraft">${isNew ? 'Create draft' : 'Save draft'}</button><button class="btn pri" data-act="publish">Publish…</button>`)}
+  <div class="ed"><section class="glass card"><div class="tabs" role="tablist" aria-label="Parts of the project">${tabs.map(([k, l]) => `<button role="tab" type="button" id="t-${k}" aria-selected="${S.tab === k}" aria-controls="tp" data-tab="${k}">${l}${k === 'pics' && e.alt && S.tried ? ' ⚠' : ''}</button>`).join('')}</div><div id="tp" role="tabpanel" aria-labelledby="t-${S.tab}">${body}</div></section>
+  <aside class="pv" aria-label="Live preview of the home page card"><p class="lab" style="margin:0 0 8px">Live preview <span class="np" style="margin-left:6px">updates as you type</span></p>${previewCard(d)}</aside></div>`;
+};
+function previewCard(d) {
+  const cover = d.gallery[0];
+  return `<div class="pvcard" id="pvcard"><div class="pvimg"><div class="ph2">${cover && cover.url ? `<img src="${cover.url}" alt="">` : cover ? esc(cover.name) : 'No cover yet'}</div></div><div class="pvb"><span class="k">${esc(String(S.projects.findIndex((p) => p.id === d.id) + 1 || S.projects.length + 1).padStart(2, '0'))} · ${esc(d.badge || 'Badge')}</span><strong>${esc(d.title || 'Untitled project')}</strong><span style="font-size:13.5px;color:var(--ink3)">${esc(d.kind || 'Category')} · ${esc(d.year)}</span><p>${esc(d.summary || 'Your one-line summary appears here.')}</p><div class="chips" style="margin-top:6px">${d.stack.slice(0, 4).map((s) => `<span class="chip" style="padding:0 12px;min-height:28px;font-size:13px">${esc(s)}</span>`).join('')}</div></div></div>`;
+}
+function saveDraft(quiet) {
+  if (!draft.title.trim()) { S.tried = true; S.tab = 'card'; render(); toast('Add a title before saving.', { bad: true }); return false; }
+  S.dirty = false;
+  if (draft.id === 'new') { draft.id = draft.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project'; S.projects.push({ ...draft, status: 'draft', pub: false, pics: draft.gallery.length, updated: 'Just now' }); location.hash = 'project-' + draft.id; }
+  else { const p = S.projects.find((x) => x.id === draft.id); Object.assign(p, { title: draft.title, kind: draft.kind, year: draft.year, summary: draft.summary, badge: draft.badge, feat: draft.feat, priv: draft.priv, stack: [...draft.stack], status: p.status === 'hidden' ? 'hidden' : 'draft', updated: 'Just now', pics: draft.gallery.length }); draft.status = p.status; }
+  if (!quiet) { toast('Draft saved in this prototype only'); render(); }
+  return true;
+}
+function publish() {
+  S.tried = true; const e = errs(draft);
+  if (Object.keys(e).length) { render(); const first = Object.keys(e)[0]; if (first === 'alt') S.tab = 'pics'; else if (first === 'live' || first === 'gh') S.tab = 'links'; else S.tab = 'card'; render(); toast(`Fix ${Object.keys(e).length} problem${Object.keys(e).length > 1 ? 's' : ''} before publishing`, { bad: true }); return; }
+  const checks = [['Title and summary', true], ['Every picture has alt text', true], ['No removed claims (accuracy rules)', !/92\s*%|certified|production-ready/i.test(draft.summary + Object.values(draft.cs).join(' '))], ['Code links valid', true]];
+  const ok = checks.every((c) => c[1]);
+  modal(`<h2 id="dlg-t">Publish ${esc(draft.title)}?</h2><p>It goes live on your site straight away. Search engines see it after the next deploy.</p><ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${checks.map(([l, v]) => `<li style="display:flex;gap:8px;align-items:center;color:${v ? 'var(--ink)' : 'var(--bad)'}">${I(v ? 'check' : 'alert', 18)}${l}${v ? '' : ' — fix before publishing'}</li>`).join('')}</ul><div class="acts"><button class="btn" data-m="no" data-first>Not yet</button><button class="btn pri" data-m="yes" ${ok ? '' : 'disabled'}>Publish now</button></div>`, (m) => {
+    if (m !== 'yes') return;
+    if (!saveDraft(true)) return;
+    const p = S.projects.find((x) => x.id === draft.id); if (p) { p.status = 'live'; p.pub = true; } draft.status = 'live'; S.tried = false;
+    S.activity.unshift(['Just now', 'Published', draft.title, 'Project']); render(); toast(`${draft.title} published (prototype — nothing was sent)`);
+  });
+}
+
+function listScreen(key, title, intro, empty, cols, rowFn, addLabel) {
+  return stateWrap(key, empty, () => `${ph(title, intro, `<button class="btn pri" data-new="${key}">${I('plus', 18)}${addLabel}</button>`)}<div class="glass card"><table class="tbl stack"><thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}<th><span class="sr">Actions</span></th></tr></thead><tbody>${rowFn()}</tbody></table></div>`);
+}
+const ym = (v) => { if (!v) return 'Now'; const [y, m] = v.split('-'); return m ? new Date(+y, +m - 1, 1).toLocaleString('en', { month: 'short', year: 'numeric' }) : y; };
+V.experience = () => listScreen('experience', 'Experience', 'Newest first. Entries show on your home page and résumé.', ['brief', 'No experience yet', 'Add your first role.'], ['Position', 'Organisation', 'Dates', 'Location'], () => S.exp.map((x, i) => `<tr><td class="main"><b>${esc(x.pos)}</b></td><td data-l="Organisation">${esc(x.org)}</td><td data-l="Dates" style="white-space:nowrap">${ym(x.from)} – ${x.now ? 'Present' : ym(x.to)}</td><td data-l="Location">${esc(x.where) || '<span style="color:var(--ink3)">Not shown</span>'}</td><td data-l="Actions"><span style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" data-edit="exp:${i}">Edit</button><button class="btn sm bad" data-rm="exp:${i}" aria-label="Delete ${esc(x.pos)}">${I('trash', 16)}</button></span></td></tr>`).join(''), 'Add experience');
+V.education = () => listScreen('education', 'Education', 'Shown on your home page and résumé.', ['cap', 'No education yet', 'Add a degree or course.'], ['Degree', 'Institution', 'Years'], () => S.edu.map((x, i) => `<tr><td class="main"><b>${esc(x.deg)}</b></td><td data-l="Institution">${esc(x.org)}</td><td data-l="Years" style="white-space:nowrap">${esc(x.from)} – ${esc(x.to)}</td><td data-l="Actions"><span style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" data-edit="edu:${i}">Edit</button><button class="btn sm bad" data-rm="edu:${i}" aria-label="Delete ${esc(x.deg)}">${I('trash', 16)}</button></span></td></tr>`).join(''), 'Add education');
+
+function drawer(kind, i) {
+  const isExp = kind === 'exp', list = isExp ? S.exp : S.edu, x = i === -1 ? (isExp ? { pos: '', org: '', from: '', to: '', now: false, where: '' } : { deg: '', org: '', from: '', to: '', body: '' }) : { ...list[i] };
+  const f = (k, l, t = 'text', h = '') => `<div class="fld"><label for="dw-${k}">${l}</label><input id="dw-${k}" class="in" type="${t}" name="${k}" value="${esc(x[k] || '')}" ${k === 'to' && x.now ? 'disabled' : ''}>${h ? `<span class="hint">${h}</span>` : ''}</div>`;
+  modal(`<h2 id="dlg-t">${i === -1 ? 'Add' : 'Edit'} ${isExp ? 'experience' : 'education'}</h2><form class="col" id="dwf" novalidate>${isExp ? f('pos', 'Position *') + f('org', 'Company or organisation *') + `<div class="g2">${f('from', 'Started', 'month')}${f('to', 'Ended', 'month')}</div><label class="chk"><input type="checkbox" name="now" ${x.now ? 'checked' : ''}>I work here now</label>` + f('where', 'Location', 'text', 'Leave empty to hide it.') : f('deg', 'Degree *') + f('org', 'Institution *') + `<div class="g2">${f('from', 'From (year)', 'number')}${f('to', 'To (year)', 'number')}</div><div class="fld"><label for="dw-body">Description</label><textarea id="dw-body" class="in" name="body" rows="3">${esc(x.body)}</textarea></div>`}<p class="er" id="dwerr" role="alert" style="margin:0;color:var(--bad);font-weight:600"></p></form><div class="acts"><button class="btn" data-m="cancel">Cancel</button><button class="btn pri" data-m="save" data-first>Save</button></div>`, (m, d) => {
+    if (m !== 'save') return;
+    const fd = Object.fromEntries(new FormData(d.querySelector('#dwf'))); fd.now = !!fd.now;
+    const need = isExp ? ['pos', 'org'] : ['deg', 'org'];
+    const miss = need.filter((k) => !String(fd[k] || '').trim());
+    let msg = miss.length ? 'Fill in the fields marked *.' : '';
+    if (!msg && isExp && fd.from && fd.to && !fd.now && fd.to < fd.from) msg = 'The end date is before the start date.';
+    if (msg) { d.querySelector('#dwerr').textContent = msg; miss.forEach((k) => d.querySelector(`[name=${k}]`).setAttribute('aria-invalid', 'true')); return true; }
+    const item = { ...x, ...fd, id: x.id || kind + Date.now() };
+    if (i === -1) list.unshift(item); else list[i] = item;
+    render(); toast(`${i === -1 ? 'Added' : 'Saved'} (prototype only)`);
+  });
+  $('#lay').addEventListener('change', (e) => { if (e.target.name === 'now') { const to = $('#dw-to'); to.disabled = e.target.checked; if (e.target.checked) to.value = ''; } });
+}
+
+V.skills = () => stateWrap('skills', ['tool', 'No skill groups', 'Add a group such as “Frontend Development”.'], () => `${ph('Skills', 'Groups appear in this order. Hidden groups stay here but not on the site.', `<button class="btn pri" data-act="addgroup">${I('plus', 18)}Add group</button>`)}
+ <div class="g2">${S.skills.map((g, gi) => `<section class="glass card" style="${g.vis ? '' : 'opacity:.75'}"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h3 style="margin:0">${esc(g.name)}</h3>${g.vis ? '' : '<span class="pill hidden">Hidden</span>'}<span style="margin-left:auto;display:flex;gap:4px"><button class="ib" style="border:1px solid var(--edge)" data-sm="${gi}:-1" aria-label="Move ${esc(g.name)} up" ${gi === 0 ? 'disabled' : ''}>${I('up', 16)}</button><button class="ib" style="border:1px solid var(--edge)" data-sm="${gi}:1" aria-label="Move ${esc(g.name)} down" ${gi === S.skills.length - 1 ? 'disabled' : ''}>${I('down', 16)}</button></span></div>
+ <div class="chips">${g.items.map((s, si) => `<span class="chip">${esc(s)}<button type="button" data-ski="${gi}:${si}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')}</div>
+ <div class="inrow" style="margin-top:12px"><label class="sr" for="sk-${gi}">Add to ${esc(g.name)}</label><input id="sk-${gi}" class="in" placeholder="Add a technology" data-ska="${gi}"><button class="btn" data-skadd="${gi}">Add</button></div>
+ <label class="sw" style="margin-top:6px"><input type="checkbox" data-skv="${gi}" ${g.vis ? 'checked' : ''}><span class="tr"></span>Show on the site</label></section>`).join('')}</div>`);
+
+V.services = () => stateWrap('services', ['layers', 'No services', 'Describe what people can hire you for.'], () => `${ph('Services', 'What you offer. Turn one off when you’re not taking that kind of work.', `<button class="btn pri" data-act="addsvc">${I('plus', 18)}Add service</button>`)}
+ <div class="g3">${S.svcs.map((s, i) => `<section class="glass card col" style="gap:10px"><span class="thumb" style="width:48px;height:48px">${I(s.icon, 22)}</span><div class="fld"><label for="sv-t-${i}">Title</label><input id="sv-t-${i}" class="in" value="${esc(s.title)}" data-sv="${i}:title"></div><div class="fld"><label for="sv-b-${i}">Description</label><textarea id="sv-b-${i}" class="in" rows="4" data-sv="${i}:body">${esc(s.body)}</textarea></div>
+ <div class="fld"><label for="sv-i-${i}">Icon</label><select id="sv-i-${i}" class="in" data-sv="${i}:icon">${[['layers', 'Layers'], ['act', 'Pulse'], ['proj', 'Screen'], ['tool', 'Tools'], ['shield', 'Shield']].map(([v, l]) => `<option value="${v}" ${s.icon === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+ <label class="sw"><input type="checkbox" data-svon="${i}" ${s.on ? 'checked' : ''}><span class="tr"></span>${s.on ? 'Available' : 'Not taking this work'}</label></section>`).join('')}</div>`);
+
+V.testimonials = () => `${ph('Testimonials', 'Quotes from clients or colleagues.')}<div class="glass card"><div class="empty">${I('quote', 44)}<h3>Off on purpose</h3><p>Your site only shows claims you can back up, and it has no real testimonials yet. When someone gives you a quote in writing, add it here with their permission and it waits for your approval before it shows.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" data-act="addtest">Add a testimonial…</button></div><p class="hint">Each one needs: name, role, the exact quote, and a note of where they gave permission.</p></div></div>`;
+
+V.about = () => stateWrap('about', null, () => `${ph('Profile & about', 'Your name, headline and introduction on the home page.', '<button class="btn pri" data-act="saveabout">Save &amp; publish</button>')}
+ <div class="g2 g2w"><section class="glass card col"><div class="g2"><div class="fld"><label for="ab-n">Name</label><input id="ab-n" class="in" value="Mehtab Akbar"></div><div class="fld"><label for="ab-l">Location</label><input id="ab-l" class="in" value="Rawalpindi, Pakistan"></div></div>
+ <div class="fld"><span class="lab">Headline roles</span><div class="chips">${['Software Engineer', 'Flutter Developer', 'Full-Stack Developer'].map((r) => `<span class="chip">${r}<button type="button" aria-label="Remove ${r}">×</button></span>`).join('')}</div><span class="hint">Shown one after another under your name.</span></div>
+ <div class="fld"><label for="ab-t">Tagline</label><input id="ab-t" class="in" value="I build Flutter apps and full-stack systems, from the data model to the screen."></div>
+ <div class="fld"><label for="ab-i">Introduction</label><textarea id="ab-i" class="in" rows="4">I’m a software engineer in Rawalpindi. I build Flutter apps and full-stack web systems, and add AI where it actually helps: specialist referral, hospital operations and a personal AI companion.</textarea></div>
+ <div class="g2"><div class="fld"><label for="ab-e">Email</label><input id="ab-e" class="in" type="email" value="mehtabakbar5656@gmail.com"></div><div class="fld"><label for="ab-p">Phone</label><input id="ab-p" class="in" type="tel" value="+92 340 8575834"></div></div>
+ <div class="g2"><div class="fld"><label for="ab-g">GitHub</label><input id="ab-g" class="in" type="url" value="https://github.com/Mehtab20"></div><div class="fld"><label for="ab-li">LinkedIn</label><input id="ab-li" class="in" type="url" value="https://linkedin.com/in/mehtab-akbar-385024267"></div></div></section>
+ <section class="glass card col" style="align-items:center;text-align:center"><h3 style="align-self:flex-start">Profile photo</h3><div style="width:160px;height:160px;border-radius:50%;padding:6px;background:conic-gradient(var(--acc),#3b82f6,var(--acc))"><div id="avatar" style="width:100%;height:100%;border-radius:50%;background:var(--surf);display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--acc);overflow:hidden">MA</div></div><label class="btn">${I('upl', 18)}Replace photo<input type="file" accept="image/png,image/jpeg,image/webp" class="sr" data-avatar="1"></label><p class="hint" style="margin:0">Square, at least 400×400. PNG, JPG or WebP, up to 5 MB.</p></section></div>`);
+
+V.messages = () => {
+  const q = S.msgQ.toLowerCase();
+  const list = S.msgs.filter((m) => (S.msgF === 'unread' ? m.unread && m.box === 'inbox' : m.box === S.msgF) && (!q || (m.name + m.subj + m.body).toLowerCase().includes(q)));
+  const sel = S.msgs.find((m) => m.id === S.msgSel && list.includes(m));
+  return stateWrap('messages', ['mail', 'Inbox is clear', 'Messages people send through your contact form land here.'], () => `${ph('Messages', 'From your site’s contact form · <span class="np">Sample messages</span>')}
+ <div class="inbox ${S.reading && sel ? 'reading' : ''}"><section class="glass card list" style="padding:12px"><div class="fld" style="margin-bottom:8px"><label class="sr" for="mq">Search messages</label><input id="mq" class="in" type="search" placeholder="Search messages" value="${esc(S.msgQ)}" data-in="msgQ"></div>
+ <div class="seg" role="group" aria-label="Folder" style="margin-bottom:8px">${[['inbox', 'Inbox'], ['unread', 'Unread'], ['archived', 'Archived']].map(([k, l]) => `<button type="button" data-mf="${k}" aria-pressed="${S.msgF === k}">${l}</button>`).join('')}</div>
+ ${list.length ? list.map((m) => `<button type="button" class="mi${m.unread ? ' unread' : ''}" data-msel="${m.id}" aria-current="${sel === m}"><span class="l1"><b>${esc(m.name)}</b><time>${esc(m.when)}</time></span><span>${esc(m.subj)}</span><span class="sr">${m.unread ? 'Unread' : 'Read'}</span></button>`).join('') : `<div class="empty" style="padding:30px 10px"><h3 style="font-size:18px">${S.msgQ ? 'No matches' : S.msgF === 'archived' ? 'Nothing archived' : 'All read'}</h3><p>${S.msgQ ? 'Try another word.' : 'You’re up to date.'}</p></div>`}</section>
+ <section class="glass card detail" aria-live="polite">${sel ? `<button class="btn sm" data-act="msgback" style="margin-bottom:12px">${I('back', 16)}All messages</button><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start"><div><h3 style="font-size:22px;margin:0">${esc(sel.subj)}</h3><p style="margin:4px 0 0;color:var(--ink2)">${esc(sel.name)} · <span>${esc(sel.email)}</span> · ${esc(sel.when)}</p></div></div>
+ <p style="margin:18px 0;font-size:17px;line-height:1.65;max-width:68ch">${esc(sel.body)}</p>
+ <div class="note info" style="margin-bottom:14px">${I('mail', 18)}<span>Replies go from your own email app. Address: <b>${esc(sel.email)}</b></span></div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" data-act="copymail">${I('copy', 16)}Copy address</button><button class="btn" data-mu="${sel.id}">Mark as ${sel.unread ? 'read' : 'unread'}</button><button class="btn" data-ma="${sel.id}">${sel.box === 'archived' ? 'Move to inbox' : 'Archive'}</button><button class="btn bad" data-mdel="${sel.id}">${I('trash', 16)}Delete…</button></div>` : `<div class="empty">${I('mail', 36)}<h3>Pick a message</h3><p>Choose one on the left to read it.</p></div>`}</section></div>`);
+};
+
+V.analytics = () => stateWrap('analytics', ['chart', 'No visits yet', 'Data appears a day after analytics are switched on.'], () => {
+  const r = S.range, k = r / 30;
+  return `${ph('Analytics', '', `<div class="seg" role="group" aria-label="Date range">${[7, 30, 90].map((d) => `<button type="button" data-rg="${d}" aria-pressed="${r === d}">${d} days</button>`).join('')}</div><button class="btn" data-act="csv">${I('copy', 16)}Copy as CSV</button>`)}
+ <div class="note" style="margin-bottom:16px">${I('alert', 18)}<span><b>Sample data.</b> Your site doesn’t collect analytics yet. Turning on Vercel Web Analytics (cookie-free) would fill this page with real numbers.</span></div>
+ <div class="g4"><div class="glass kpi"><span>Visitors</span><b class="mono" style="font-family:Outfit">${Math.round(412 * k)}</b><small>vs previous ${r} days: +12%</small></div><div class="glass kpi"><span>Page views</span><b>${Math.round(1268 * k)}</b><small>+8%</small></div><div class="glass kpi"><span>Case study opens</span><b>${Math.round(210 * k)}</b><small>+21%</small></div><div class="glass kpi"><span>Contact form sent</span><b>${Math.max(1, Math.round(4 * k))}</b><small>Real count comes from Messages</small></div></div>
+ <section class="glass card" style="margin-top:16px"><h3>Visitors per day</h3><p class="sub">Last ${r} days · sample</p><div class="fig" id="anfig" style="height:280px"></div></section>
+ <div class="g3" style="margin-top:16px">${[['Traffic sources', [['Google search', 46], ['Direct', 28], ['LinkedIn', 17], ['GitHub', 9]]], ['Popular pages', [['Home', 58], ['/work/medref', 18], ['/work/mehzu-ai', 14], ['/resume', 10]]], ['Popular projects', [['MedRef AI', 39], ['MehZu AI', 31], ['Gohar HMS', 20], ['This portfolio', 10]]]].map(([t, rows]) => `<section class="glass card"><h3>${t}</h3><p class="sub">Share of visits · sample</p>${rows.map(([n, v]) => `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14.5px"><span>${n}</span><b>${v}%</b></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join('')}</section>`).join('')}</div>`;
+});
+
+V.activity = () => stateWrap('activity', ['act', 'No activity yet', 'Changes you make will be listed here.'], () => `${ph('Activity log', 'Every change made in the admin, newest first. Older entries come from the version history.')}
+ <div class="glass card"><table class="tbl stack"><thead><tr><th>When</th><th>Action</th><th>Item</th><th>Area</th><th>By</th></tr></thead><tbody>${S.activity.map((a) => `<tr><td data-l="When" style="white-space:nowrap">${esc(a[0])}</td><td class="main"><b>${esc(a[1])}</b></td><td data-l="Item">${esc(a[2])}</td><td data-l="Area">${esc(a[3])}</td><td data-l="By">You</td></tr>`).join('')}</tbody></table></div>`);
+
+V.appearance = () => `${ph('Appearance', 'How this admin looks to you. The public site keeps following each visitor’s own setting.')}
+ <div class="g2"><section class="glass card col"><fieldset style="border:0;margin:0;padding:0"><legend class="lab" style="margin-bottom:8px">Theme</legend><div class="g3" style="gap:10px">${[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['system', 'Match device', 'gear']].map(([v, l, i]) => `<label class="glass" style="display:flex;flex-direction:column;gap:6px;align-items:center;padding:14px;border-radius:16px;cursor:pointer;${S.theme === v ? 'border:2px solid var(--acc)' : ''}"><input type="radio" name="th" value="${v}" ${S.theme === v ? 'checked' : ''} data-th="${v}" class="sr">${I(i, 24)}<b>${l}</b>${S.theme === v ? '<span class="sr">(selected)</span>' : ''}</label>`).join('')}</div></fieldset>
+ <div class="fld"><label for="gl">Glass strength</label><input id="gl" type="range" min="30" max="95" value="${S.glass}" data-glass="1" style="accent-color:var(--acc);height:44px;width:100%" ${S.solid ? 'disabled' : ''}><span class="hint">More see-through (left) or more solid (right). The blur keeps text readable either way.</span></div>
+ <label class="sw"><input type="checkbox" data-solid="1" ${S.solid ? 'checked' : ''}><span class="tr"></span>Reduce transparency (solid panels)</label>
+ <fieldset style="border:0;margin:0;padding:0"><legend class="lab" style="margin-bottom:8px">Accent colour</legend><div class="sw8">${[['teal', '#0a6c65', 'Teal (site default)'], ['blue', '#1f5fd1', 'Blue'], ['amber', '#9a5b00', 'Amber']].map(([k, c, l]) => `<button type="button" data-acc="${k}" aria-pressed="${S.accent === k}" aria-label="${l}" style="background:${c}"></button>`).join('')}</div></fieldset></section>
+ <section class="glass card col"><h3>Preview</h3><div class="glass" style="padding:16px;border-radius:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:8px;align-items:center"><span class="pill live">Live</span><span class="pill draft">Draft changes</span><span class="pill hidden">Hidden</span></div><div class="fld"><label for="pvx">Sample field</label><input id="pvx" class="in" value="MedRef AI"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button">Primary</button><button class="btn" type="button">Secondary</button><button class="btn bad" type="button">Delete…</button></div></div>
+ <h3 style="margin-top:8px">Public site</h3><p class="hint" style="margin:0">Your site shows light or dark to match each visitor. Its hex background and rotating ring stop for visitors who ask for less motion.</p><span class="np" style="align-self:flex-start">Site settings here are a preview, not wired up</span></section></div>`;
+
+V.seo = () => { const pages = { home: ['Mehtab Akbar — Software Engineer', 'I build Flutter apps and full-stack systems, from the data model to the screen.', '/'], resume: ['Résumé — Mehtab Akbar', 'Experience, education and skills of Mehtab Akbar, software engineer in Rawalpindi.', '/resume'] }; const p = pages[S.seoPage];
+  return `${ph('SEO', 'How your pages appear in Google and when shared.', '<button class="btn pri" data-act="saveseo">Save &amp; publish</button>')}
+ <div class="seg" role="group" aria-label="Page" style="margin-bottom:14px">${[['home', 'Home'], ['resume', 'Résumé']].map(([k, l]) => `<button type="button" data-sp="${k}" aria-pressed="${S.seoPage === k}">${l}</button>`).join('')}</div>
+ <div class="g2"><section class="glass card col"><div class="fld"><label for="seo-t">Page title</label><input id="seo-t" class="in" value="${esc(p[0])}" data-seo="t"><span class="hint" id="seo-tc">${p[0].length} characters · 50–60 reads best</span></div><div class="fld"><label for="seo-d">Description</label><textarea id="seo-d" class="in" rows="3" data-seo="d">${esc(p[1])}</textarea><span class="hint" id="seo-dc">${p[1].length} characters · 120–160 reads best</span></div>
+ <div class="fld"><label for="seo-c">Canonical address</label><input id="seo-c" class="in" value="https://mehtabakbar.vercel.app${p[2]}" readonly><span class="hint">Set from the site address in General.</span></div>
+ <label class="sw"><input type="checkbox" checked data-idx="1"><span class="tr"></span>Let search engines index this page</label><p class="note" id="idxwarn" style="display:none;margin:0">${I('alert', 18)}<span>Hidden pages drop out of Google within a few weeks.</span></p></section>
+ <section class="glass card col"><p class="lab" style="margin:0">Google preview</p><div class="serp"><div class="u">mehtabakbar.vercel.app${p[2] === '/' ? '' : ' › resume'}</div><div class="t" id="serp-t">${esc(p[0])}</div><div class="d" id="serp-d">${esc(p[1])}</div></div>
+ <p class="lab" style="margin:8px 0 0">Shared link (WhatsApp, LinkedIn)</p><div class="pvcard"><div style="height:150px;background:linear-gradient(135deg,#03070b,#0a3a35);display:grid;place-items:center;color:#eef6f8;font-weight:800;font-size:26px">Mehtab Akbar</div><div class="pvb"><span style="font-size:12.5px;color:var(--ink3)">mehtabakbar.vercel.app</span><strong style="font-size:17px" id="og-t">${esc(p[0])}</strong></div></div><button class="btn" type="button">${I('upl', 16)}Replace social image</button></section></div>`; };
+
+V.general = () => `${ph('General', 'Your site’s identity and address.', '<button class="btn pri" data-act="savegen">Save</button>')}
+ <div class="g2"><section class="glass card col"><h3>Identity</h3><div class="fld"><label for="g-n">Site name</label><input id="g-n" class="in" value="Mehtab Akbar"></div><div class="fld"><label for="g-u">Site address</label><input id="g-u" class="in" value="https://mehtabakbar.vercel.app"><span class="hint">Used for links, the sitemap and sharing previews.</span></div></section>
+ <section class="glass card col"><h3>Custom domain</h3><div class="row"><div class="t"><b>mehtabakbar.com</b><span>Expired. Renew it, then it reconnects without changes here.</span></div><div class="end"><span class="pill draft">Expired</span></div></div><div class="row"><div class="t"><b>mehtabakbar.vercel.app</b><span>Serving the site now</span></div><div class="end"><span class="pill live">Active</span></div></div></section></div>`;
+
+V.publishing = () => `${ph('Publishing', 'What happens when you press Publish.')}
+ <div class="g2"><section class="glass card"><h3>How it works</h3><ol style="margin:8px 0 0;padding-left:20px;display:grid;gap:8px;color:var(--ink2)"><li><b style="color:var(--ink)">Save draft</b> keeps changes private.</li><li><b style="color:var(--ink)">Publish</b> puts them on the site at once.</li><li>On the next deploy, pages are pre-rendered again so search engines see the change.</li><li>The last 20 published versions of every item can be restored.</li></ol></section>
+ <section class="glass card"><h3>Accuracy rules</h3><p class="sub">Publishing is blocked when text brings back a removed claim.</p><div class="chips">${['92%', 'certified', 'production-ready', 'testimonial', 'enterprise-grade'].map((c) => `<span class="chip" style="padding:0 12px">${c}</span>`).join('')}</div></section>
+ <section class="glass card"><h3>Site health</h3><div class="row"><div class="t"><b>Last deploy</b><span>v1.3.0 · Dec 9, 10:05 PM</span></div><div class="end"><span class="pill live">Ready</span></div></div><div class="row"><div class="t"><b>Error reports, 7 days</b><span>From visitors’ browsers</span></div><div class="end"><b>0</b></div></div></section>
+ <section class="glass card"><h3>Rebuild pre-rendered pages</h3><p class="sub">Needed only if search results look out of date.</p><button class="btn" data-act="rebuild">Rebuild now…</button> <span class="np">Needs a deploy hook</span></section></div>`;
+
+V.account = () => `${ph('Account', 'You are the only admin.')}
+ <div class="g2"><section class="glass card col"><h3>Profile</h3><div class="row"><span class="me" style="width:48px;height:48px">MA</span><div class="t"><b>Mehtab Akbar</b><span>Owner · signed in on this device</span></div></div><div class="fld"><label for="ac-e">Recovery email</label><input id="ac-e" class="in" type="email" value="mehtabakbar5656@gmail.com"><span class="hint"><span class="np">Not in production yet</span> Needed for password reset by email.</span></div></section>
+ <section class="glass card"><h3>Change password</h3><form class="col" id="pwf" novalidate>${pwField('pw-c', 'Current password')}${pwField('pw-n', 'New password', true)}<div class="bar" aria-hidden="true"><i id="pwbar" style="width:0%"></i></div><span class="hint" id="pwhint">At least 12 characters. A phrase of 3–4 words works well.</span>${pwField('pw-r', 'Repeat new password')}<p class="er" id="pwerr" role="alert" style="margin:0;color:var(--bad);font-weight:600"></p><button class="btn pri" type="submit" style="align-self:flex-start">Change password</button></form></section></div>`;
+function pwField(id, l, meter) { return `<div class="fld"><label for="${id}">${l}</label><div class="inrow"><input id="${id}" class="in" type="${S.pw ? 'text' : 'password'}" autocomplete="${id === 'pw-c' ? 'current-password' : 'new-password'}" ${meter ? 'data-meter="1"' : ''}><button type="button" class="ib" style="border:1px solid var(--edge2);width:46px;height:46px" data-act="pwshow" aria-pressed="${S.pw}" aria-label="${S.pw ? 'Hide' : 'Show'} passwords">${I(S.pw ? 'eyeoff' : 'eye', 18)}</button></div></div>`; }
+
+V.security = () => `${ph('Security', 'Who can get into your admin, and how.')}
+ <div class="g2"><section class="glass card col"><h3>Two-step sign-in</h3><p class="sub" style="margin:0">A code from an authenticator app after your password.</p><div class="row"><div class="t"><b>Off</b><span>Recommended for an admin that can change your public site</span></div><div class="end"><button class="btn" data-act="mfa">Set up…</button></div></div><span class="np" style="align-self:flex-start">Not in production yet</span>
+ <h3 style="margin-top:8px">Sign-in protection</h3><div class="row"><div class="t"><b>Lock after repeated wrong passwords</b><span>On · in production today</span></div><div class="end">${I('check', 20)}</div></div><div class="row"><div class="t"><b>Sessions expire</b><span>On · sign in again after a while away</span></div><div class="end">${I('check', 20)}</div></div></section>
+ <section class="glass card"><h3>Active sessions</h3><p class="sub">Sample · <span class="np">Session list not in production yet</span></p>${[['Chrome on Android', 'Rawalpindi · now', 1], ['Chrome on Windows', 'Islamabad · 2 days ago', 0]].map(([d, w, me]) => `<div class="row"><div class="t"><b>${d}${me ? ' · this device' : ''}</b><span>${w}</span></div><div class="end">${me ? '' : `<button class="btn sm bad" data-act="killsess">Sign out</button>`}</div></div>`).join('')}
+ <h3 style="margin-top:16px">Recent sign-ins</h3>${[['Today, 9:58 PM', 'Success'], ['Dec 9, 1:12 AM', 'Success'], ['Dec 8, 6:40 PM', '3 wrong passwords, then success']].map(([w, r]) => `<div class="row"><div class="t"><b>${w}</b><span>${r}</span></div></div>`).join('')}<a href="#activity" style="font-weight:700">Full activity log</a></section></div>`;
+
+V.notfound = () => `<div class="glass card"><div class="empty">${I('search', 44)}<h3>This page doesn’t exist</h3><p>The address may be old, or mistyped. Nothing was changed.</p><div style="display:flex;gap:8px"><a class="btn pri" href="#dashboard">Go to overview</a><button class="btn" data-act="pal">Search the admin</button></div></div></div>`;
+
+/* ---------- auth ---------- */
+function authPage(r) {
+  const brand = `<a class="brand" href="#signin" style="padding:0"><i>M</i><b>Mehtab <em>Admin</em></b></a>`;
+  if (r === 'forgot') return `<div class="auth"><form class="glass authc" data-form="forgot" novalidate>${brand}<h2>Reset your password</h2><p style="margin:0;color:var(--ink2)">Enter the admin’s recovery email. If it matches, a link is on its way.</p><div class="fld"><label for="fe">Recovery email</label><input id="fe" class="in" type="email" autocomplete="email" required></div><p class="er" id="ferr" role="alert" style="margin:0;color:var(--bad);font-weight:600"></p><button class="btn pri" type="submit">Send reset link</button><a href="#signin" style="font-weight:700">Back to sign in</a><span class="np" style="align-self:flex-start">Not in production yet · needs an email service</span></form></div>`;
+  if (r === 'reset') return `<div class="auth"><form class="glass authc" data-form="reset" novalidate>${brand}<h2>Choose a new password</h2>${pwField('pw-n', 'New password', true)}<div class="bar" aria-hidden="true"><i id="pwbar" style="width:0%"></i></div><span class="hint" id="pwhint">At least 12 characters.</span>${pwField('pw-r', 'Repeat it')}<p class="er" id="pwerr" role="alert" style="margin:0;color:var(--bad);font-weight:600"></p><button class="btn pri" type="submit">Save and sign in</button></form></div>`;
+  if (r === 'unauthorized') return `<div class="auth"><div class="glass authc">${brand}<h2>You’ve been signed out</h2><p style="margin:0;color:var(--ink2)">Your session ended, so this page needs you to sign in again. Drafts you hadn’t saved are kept on this device.</p><a class="btn pri" href="#signin">Sign in again</a></div></div>`;
+  const locked = S.tries >= 5;
+  return `<div class="auth"><form class="glass authc" data-form="signin" novalidate>${brand}<h2>Sign in</h2><p style="margin:0;color:var(--ink2)">Manage mehtabakbar.vercel.app</p>
+  <div class="fld"><label for="si-p">Password</label><div class="inrow"><input id="si-p" class="in" type="${S.pw ? 'text' : 'password'}" autocomplete="current-password" ${locked ? 'disabled' : ''} aria-describedby="si-h"><button type="button" class="ib" style="border:1px solid var(--edge2);width:46px;height:46px" data-act="pwshow" aria-pressed="${S.pw}" aria-label="${S.pw ? 'Hide' : 'Show'} password">${I(S.pw ? 'eyeoff' : 'eye', 18)}</button></div><span class="hint" id="si-h">Prototype: any 8+ characters signs in; “wrong” shows the error.</span></div>
+  <p class="er" id="sierr" role="alert" style="margin:0;color:var(--bad);font-weight:600;display:flex;gap:6px">${locked ? I('alert', 18) + 'Too many wrong passwords. Sign-in is paused for 15 minutes.' : S.tries ? I('alert', 18) + `That password isn’t right. ${5 - S.tries} tries left before a short pause.` : ''}</p>
+  <button class="btn pri" type="submit" ${locked ? 'disabled' : ''}>Sign in</button><a href="#forgot" style="font-weight:700">Forgot password?</a></form></div>`;
+}
+
+/* ---------- render ---------- */
+function render() {
+  const r = route();
+  document.documentElement.classList.toggle('solid', S.solid);
+  document.documentElement.style.setProperty('--g', S.solid ? 100 : S.glass);
+  const acc = { teal: null, blue: ['#1f5fd1', '#7fb0ff'], amber: ['#8a5200', '#f5b544'] }[S.accent];
+  if (acc) { document.documentElement.style.setProperty('--acc', `light-dark(${acc[0]},${acc[1]})`); } else document.documentElement.style.removeProperty('--acc');
+  if (ROUTES[r]?.auth || !S.signedIn) { document.title = (ROUTES[r]?.t || 'Sign in') + ' · Glass Studio Admin'; $('#app').innerHTML = authPage(S.signedIn ? r : (ROUTES[r]?.auth ? r : 'signin')); return; }
+  let body;
+  if (r === 'project-new') body = V.editor(null);
+  else if (r.startsWith('project-')) body = S.projects.some((p) => 'project-' + p.id === r) ? stateWrap('projects', null, () => V.editor(r.slice(8))) : V.notfound();
+  else body = V[r] ? V[r]() : V.notfound();
+  document.title = (ROUTES[r]?.t || (r.startsWith('project-') ? 'Edit project' : 'Not found')) + ' · Glass Studio Admin';
+  $('#app').innerHTML = shell(r, body);
+  drawCharts();
+}
+function series(n, seed) { let s = seed; const out = []; for (let i = 0; i < n; i++) { s = s * 16807 % 2147483647; const w = (i % 7 === 5 || i % 7 === 6) ? 0.7 : 1; out.push(Math.round((9 + i * 0.12 + (s % 1000) / 90) * w)); } return out; }
+function drawLine(el, data) {
+  const ro = new ResizeObserver(() => { const W = el.clientWidth, H = el.clientHeight, m = { l: 34, r: 12, t: 12, b: 26 }, max = Math.ceil(Math.max(...data) / 10) * 10; const x = (i) => m.l + i * (W - m.l - m.r) / (data.length - 1), y = (v) => H - m.b - v / max * (H - m.t - m.b); const pts = data.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const ticks = [0, max / 2, max].map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--edge)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+    const step = W < 520 ? Math.ceil(data.length / 3) : Math.ceil(data.length / 6);
+    const xl = data.map((_, i) => i % step === 0 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${data.length - i === 1 ? 'Today' : (data.length - i - 1) + 'd ago'}</text>` : '').join('');
+    el.innerHTML = `<svg role="img" aria-label="Line chart of daily visitors, sample data, from ${data[0]} to ${data[data.length - 1]} a day"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>${ticks}<polygon points="${m.l},${H - m.b} ${pts} ${W - m.r},${H - m.b}" fill="url(#ga)"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(data.length - 1)}" cy="${y(data[data.length - 1])}" r="5" fill="var(--acc)"/>${xl}</svg>`; });
+  ro.observe(el);
+}
+function drawCharts() { const a = $('#dashfig'); if (a) drawLine(a, series(30, 7)); const b = $('#anfig'); if (b) drawLine(b, series(S.range, 11 + S.range)); }
+
+/* ---------- overlays ---------- */
+function popover(btn, html) {
+  lastFocus = btn; const r = btn.getBoundingClientRect();
+  $('#lay').innerHTML = `<div style="position:fixed;inset:0;z-index:69" data-close="1"></div><div class="pop glass" role="dialog" aria-label="${btn.getAttribute('aria-label')}" style="top:${r.bottom + 8}px;right:${Math.max(8, innerWidth - r.right)}px">${html}</div>`;
+  ($('#lay .pop [data-first]') || $('#lay .pop button, #lay .pop a')).focus();
+}
+function palette() {
+  lastFocus = document.activeElement;
+  const items = [...Object.entries(ROUTES).filter(([, x]) => x.nav).map(([id, x]) => ({ g: 'Go to', l: x.t, h: id })), ...S.projects.map((p) => ({ g: 'Projects', l: p.title, s: p.kind, h: 'project-' + p.id })), ...S.msgs.map((m) => ({ g: 'Messages', l: m.subj, s: m.name, h: 'messages', m: m.id })), { g: 'Actions', l: 'New project', h: 'project-new' }, { g: 'Actions', l: 'Add experience', h: 'experience', a: 'exp' }, { g: 'Actions', l: 'Switch theme', a: 'theme' }, { g: 'Actions', l: 'Sign out', a: 'out' }];
+  $('#lay').innerHTML = `<div class="layer" data-close="1"><div class="dlg glass pal" role="dialog" aria-modal="true" aria-label="Search and jump to"><div class="q">${I('search')}<label for="palq" class="sr">Search</label><input id="palq" placeholder="Search pages, projects, messages, actions" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palr"></div><div class="res" id="palr" role="listbox"></div><div class="ft">↑ ↓ to move · Enter to open · Esc to close</div></div></div>`;
+  let sel = 0, shown = [];
+  const draw = () => { const q = $('#palq').value.toLowerCase(); shown = items.filter((i) => (i.l + ' ' + (i.s || '') + ' ' + i.g).toLowerCase().includes(q)).slice(0, 12); sel = Math.min(sel, Math.max(0, shown.length - 1)); let g = '';
+    $('#palr').innerHTML = shown.length ? shown.map((it, i) => { const head = it.g !== g ? `<p class="gh">${(g = it.g)}</p>` : ''; return `${head}<button type="button" class="pi${i === sel ? ' on' : ''}" role="option" aria-selected="${i === sel}" data-pi="${i}"><span><b>${esc(it.l)}</b>${it.s ? `<small>${esc(it.s)}</small>` : ''}</span></button>`; }).join('') : `<p style="padding:16px;color:var(--ink2)">No results for “${esc($('#palq').value)}”.</p>`; };
+  const run = (it) => { closeLayer(); if (!it) return; if (it.m) { S.msgSel = it.m; S.msgF = S.msgs.find((m) => m.id === it.m).box; } if (it.a === 'theme') return toggleTheme(); if (it.a === 'out') return signOut(); if (it.h) go(it.h); if (it.a === 'exp') setTimeout(() => drawer('exp', -1), 50); };
+  draw(); $('#palq').focus();
+  $('#palq').addEventListener('input', () => { sel = 0; draw(); });
+  $('#palq').addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, shown.length - 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); } else if (e.key === 'Enter') { run(shown[sel]); } });
+  $('#palr').addEventListener('click', (e) => { const b = e.target.closest('[data-pi]'); if (b) run(shown[+b.dataset.pi]); });
+}
+function toggleTheme() { S.theme = isDark() ? 'light' : 'dark'; applyTheme(); render(); }
+function applyTheme() { if (S.theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme; try { localStorage.setItem('gs-theme', S.theme); } catch (e) { /* storage unavailable */ } }
+function signOut() { S.signedIn = false; S.dirty = false; draft = null; location.hash = 'signin'; toast('Signed out'); }
+function strength(v) { let s = 0; if (v.length >= 12) s += 40; else s += v.length * 3; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s += 15; if (/\d/.test(v)) s += 15; if (/[^\w]/.test(v)) s += 15; if (/\s/.test(v) && v.length > 15) s += 15; return Math.min(100, s); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t.closest('[data-close]') && !t.closest('.dlg,.pop')) { closeLayer(); return; }
+  const a = t.closest('[data-act]')?.dataset.act;
+  const ds = (k) => t.closest(`[data-${k}]`)?.dataset[k];
+  if (a === 'nav') { S.nav = !S.nav; render(); if (S.nav) $('#side a')?.focus(); return; }
+  if (a === 'pal') return palette();
+  if (a === 'theme') { if ($('#lay').innerHTML) closeLayer(); return toggleTheme(); }
+  if (a === 'retry') { S.demo = 'normal'; $('#demo').value = 'normal'; render(); toast('Loaded'); return; }
+  if (a === 'notes') return popover(t.closest('button'), `<div class="hd">Notifications<button class="btn sm" data-act="readall" data-first>Mark all read</button></div>${S.notes.map((n, i) => `<a class="pi" href="#${n.go}" data-note="${i}">${n.unread ? '<span style="width:9px;height:9px;margin-top:7px;border-radius:50%;background:var(--acc);flex:none"></span><span class="sr">Unread:</span>' : '<span style="width:9px;flex:none"></span>'}<span><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span></a>`).join('')}<p class="hint" style="padding:6px 10px;margin:0">Sample notifications</p>`);
+  if (a === 'readall') { S.notes.forEach((n) => (n.unread = false)); closeLayer(); render(); toast('All notifications marked read'); return; }
+  if (ds('note') != null) { S.notes[+ds('note')].unread = false; closeLayer(); return; }
+  if (a === 'prof') return popover(t.closest('button'), `<div class="hd">Mehtab Akbar</div><a class="pi" href="#account" data-first>${I('user')}<span><b>Account</b></span></a><a class="pi" href="#security">${I('shield')}<span><b>Security</b></span></a><button class="pi" data-act="theme">${I(isDark() ? 'sun' : 'moon')}<span><b>${isDark() ? 'Light' : 'Dark'} theme</b></span></button><a class="pi" href="https://mehtabakbar.vercel.app" target="_blank" rel="noreferrer">${I('ext')}<span><b>View live site</b></span></a><button class="pi" data-act="out" style="color:var(--bad)">${I('out')}<span><b>Sign out</b></span></button>`);
+  if (a === 'out') { closeLayer(); return signOut(); }
+  if (t.closest('#lay a[href^="#"]')) { closeLayer(); }
+  if (a === 'pwshow') { const vals = [...document.querySelectorAll('input[type=password],input[autocomplete$=password]')].map((i) => i.value); S.pw = !S.pw; const id = t.closest('button').previousElementSibling.id; render(); document.querySelectorAll('input[autocomplete$=password]').forEach((i, k) => (i.value = vals[k] || '')); $('#' + id)?.focus(); return; }
+  if (S.nav && t.closest('.side a')) S.nav = false;
+  // projects
+  if (ds('pf')) { S.projF = ds('pf'); render(); return; }
+  if (a === 'clearq') { S.projQ = ''; S.projF = 'all'; render(); $('#pq')?.focus(); return; }
+  if (ds('mv')) { const [id, d] = ds('mv').split(':'); const i = S.projects.findIndex((p) => p.id === id), j = i + +d; const sw = () => { [S.projects[i], S.projects[j]] = [S.projects[j], S.projects[i]]; render(); }; sw(); toast('Order changed on the site', { undo: sw }); return; }
+  if (ds('hide') || ds('show')) { const p = S.projects.find((x) => x.id === (ds('hide') || ds('show'))); const prev = p.status; p.status = ds('hide') ? 'hidden' : 'live'; render(); toast(`${p.title} ${ds('hide') ? 'hidden from' : 'shown on'} the site`, { undo: () => { p.status = prev; render(); } }); return; }
+  if (ds('del')) { const p = S.projects.find((x) => x.id === ds('del')); return modal(`<h2 id="dlg-t">Delete ${esc(p.title)}?</h2><p>This removes the project, its case study and its ${p.pics} pictures for good, and its page will show “not found”. Hiding keeps everything so you can bring it back.</p><div class="fld"><label for="dc">Type <b>${esc(p.title)}</b> to confirm</label><input id="dc" class="in" autocomplete="off" data-first></div><div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn" data-m="hide">Hide instead</button><button class="btn bad" data-m="yes" id="dcb" disabled>Delete for good</button></div>`, (m) => { if (m === 'hide') { p.status = 'hidden'; render(); toast(`${p.title} hidden`); } if (m === 'yes') { S.projects = S.projects.filter((x) => x !== p); S.activity.unshift(['Just now', 'Deleted', p.title, 'Project']); render(); toast(`${p.title} deleted (prototype only)`); } }); }
+  // editor
+  if (ds('tab')) { S.tab = ds('tab'); render(); $(`#t-${S.tab}`)?.focus(); return; }
+  if (a === 'savedraft') return saveDraft();
+  if (a === 'publish') return publish();
+  if (a === 'addstack') { const i = $('#f-stack'); if (i.value.trim()) { draft.stack.push(i.value.trim()); S.dirty = true; render(); $('#f-stack').focus(); } return; }
+  if (ds('sx')) { draft.stack.splice(+ds('sx'), 1); S.dirty = true; render(); return; }
+  if (ds('gm')) { const [i, d] = ds('gm').split(':').map(Number); const g = draft.gallery; [g[i], g[i + d]] = [g[i + d], g[i]]; S.dirty = true; render(); return; }
+  if (ds('gx')) { const i = +ds('gx'), g = draft.gallery[i]; draft.gallery.splice(i, 1); S.dirty = true; render(); toast('Picture removed', { undo: () => { draft.gallery.splice(i, 0, g); render(); } }); return; }
+  // lists
+  if (ds('new')) { const k = ds('new'); if (k === 'experience') return drawer('exp', -1); if (k === 'education') return drawer('edu', -1); }
+  if (ds('edit')) { const [k, i] = ds('edit').split(':'); return drawer(k, +i); }
+  if (ds('rm')) { const [k, i] = ds('rm').split(':'); const list = k === 'exp' ? S.exp : S.edu; const it = list[+i]; return modal(`<h2 id="dlg-t">Delete “${esc(it.pos || it.deg)}”?</h2><p>It disappears from your home page and résumé. You can undo for a few seconds.</p><div class="acts"><button class="btn" data-m="no" data-first>Cancel</button><button class="btn bad" data-m="yes">Delete</button></div>`, (m) => { if (m === 'yes') { list.splice(+i, 1); render(); toast('Deleted', { undo: () => { list.splice(+i, 0, it); render(); } }); } }); }
+  if (ds('sm')) { const [i, d] = ds('sm').split(':').map(Number); [S.skills[i], S.skills[i + d]] = [S.skills[i + d], S.skills[i]]; render(); return; }
+  if (ds('ski')) { const [g, s] = ds('ski').split(':').map(Number); const v = S.skills[g].items.splice(s, 1)[0]; render(); toast(`${v} removed`, { undo: () => { S.skills[g].items.splice(s, 0, v); render(); } }); return; }
+  if (ds('skadd')) { const g = +ds('skadd'), i = $(`#sk-${g}`); if (!i.value.trim()) { i.setAttribute('aria-invalid', 'true'); i.focus(); return; } S.skills[g].items.push(i.value.trim()); render(); $(`#sk-${g}`).focus(); return; }
+  if (a === 'addgroup') { S.skills.push({ id: 'k' + Date.now(), name: 'New group', vis: false, items: [] }); render(); toast('Group added, hidden until it has items'); return; }
+  if (a === 'addsvc') { S.svcs.push({ id: 'v' + Date.now(), title: 'New service', icon: 'tool', on: false, body: '' }); render(); return; }
+  if (a === 'addtest') return modal(`<h2 id="dlg-t">Add a testimonial</h2><p>Only add words someone actually gave you, with their permission.</p><form class="col"><div class="fld"><label for="tn">Their name</label><input id="tn" class="in" data-first></div><div class="fld"><label for="tq">Exact quote</label><textarea id="tq" class="in" rows="3"></textarea></div><label class="chk"><input type="checkbox">I have their written permission to publish this</label></form><div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn pri" data-m="ok">Save for review</button></div>`, (m) => { if (m === 'ok') toast('Saved for review (prototype only)'); });
+  // messages
+  if (ds('mf')) { S.msgF = ds('mf'); S.reading = false; render(); return; }
+  if (ds('msel')) { const m = S.msgs.find((x) => x.id === ds('msel')); S.msgSel = m.id; m.unread = false; S.reading = true; render(); return; }
+  if (a === 'msgback') { S.reading = false; render(); return; }
+  if (ds('mu')) { const m = S.msgs.find((x) => x.id === ds('mu')); m.unread = !m.unread; render(); toast(`Marked as ${m.unread ? 'unread' : 'read'}`); return; }
+  if (ds('ma')) { const m = S.msgs.find((x) => x.id === ds('ma')); const prev = m.box; m.box = prev === 'archived' ? 'inbox' : 'archived'; S.reading = false; render(); toast(prev === 'archived' ? 'Moved to inbox' : 'Archived', { undo: () => { m.box = prev; render(); } }); return; }
+  if (ds('mdel')) { const m = S.msgs.find((x) => x.id === ds('mdel')); return modal(`<h2 id="dlg-t">Delete this message?</h2><p>The message from ${esc(m.name)} is removed for good. Archive keeps it out of your inbox instead.</p><div class="acts"><button class="btn" data-m="no" data-first>Cancel</button><button class="btn" data-m="arch">Archive instead</button><button class="btn bad" data-m="yes">Delete</button></div>`, (k) => { if (k === 'arch') { m.box = 'archived'; } if (k === 'yes') S.msgs = S.msgs.filter((x) => x !== m); S.reading = false; render(); if (k !== 'no') toast(k === 'yes' ? 'Message deleted' : 'Archived'); }); }
+  if (a === 'copymail') { const m = S.msgs.find((x) => x.id === S.msgSel); navigator.clipboard?.writeText(m.email).then(() => toast('Address copied'), () => toast('Couldn’t copy. Select the address and copy it.', { bad: true })); return; }
+  // analytics & settings
+  if (ds('rg')) { S.range = +ds('rg'); render(); return; }
+  if (a === 'csv') { const d = series(S.range, 11 + S.range); const csv = 'day,visitors (sample)\n' + d.map((v, i) => `${i + 1},${v}`).join('\n'); navigator.clipboard?.writeText(csv).then(() => toast('Sample CSV copied'), () => toast('Couldn’t copy here', { bad: true })); return; }
+  if (ds('acc')) { S.accent = ds('acc'); render(); return; }
+  if (ds('sp')) { S.seoPage = ds('sp'); render(); return; }
+  if (a === 'saveabout' || a === 'saveseo' || a === 'savegen') { toast('Saved (prototype only — nothing was sent)'); return; }
+  if (a === 'rebuild') return modal(`<h2 id="dlg-t">Rebuild pre-rendered pages?</h2><p>Takes about a minute. The site stays up meanwhile.</p><div class="acts"><button class="btn" data-m="no" data-first>Cancel</button><button class="btn pri" data-m="ok">Rebuild</button></div>`, (m) => { if (m === 'ok') toast('Rebuild started (prototype — nothing was sent)'); });
+  if (a === 'mfa') return modal(`<h2 id="dlg-t">Set up two-step sign-in</h2><ol style="margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink2)"><li>Open an authenticator app (Google Authenticator, Aegis, 1Password).</li><li>Scan the code that appears here.</li><li>Type the 6-digit code to finish.</li></ol><div class="fld" style="margin-top:12px"><label for="otp">6-digit code</label><input id="otp" class="in mono" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-first></div><p class="hint">Prototype: no code is generated.</p><div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn pri" data-m="ok">Turn on</button></div>`, (m, d) => { if (m === 'ok') { if (!/^\d{6}$/.test(d.querySelector('#otp').value)) { d.querySelector('#otp').setAttribute('aria-invalid', 'true'); return true; } toast('Two-step sign-in would now be on (prototype)'); } });
+  if (a === 'killsess') { toast('That device would be signed out (prototype)'); return; }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target, d = t.dataset;
+  if (d.in) { S[d.in] = t.value; const pos = t.selectionStart; render(); const n = $('#' + t.id); n.focus(); n.setSelectionRange(pos, pos); return; }
+  if (d.d && draft) { draft[d.d] = t.value; S.dirty = true; $('#pvcard').outerHTML = previewCard(draft); const h = $('#h-' + d.d); if (d.d === 'summary' && h && !(errs(draft).summary && S.tried)) h.textContent = `${t.value.length} of 240 characters`; if (d.d === 'seoT' && h) h.textContent = `${t.value.length} characters · 50–60 reads best in search results`; $('#view .ph [role=status]').innerHTML = '<b style="color:var(--warn)">Unsaved changes</b>'; return; }
+  if (d.cs && draft) { draft.cs[d.cs] = t.value; S.dirty = true; $('#view .ph [role=status]').innerHTML = '<b style="color:var(--warn)">Unsaved changes</b>'; return; }
+  if (d.alt && draft) { draft.gallery[+d.alt].alt = t.value; S.dirty = true; if (t.value) t.removeAttribute('aria-invalid'); return; }
+  if (d.sv) { const [i, k] = d.sv.split(':'); S.svcs[+i][k] = t.value; return; }
+  if (d.glass) { S.glass = +t.value; document.documentElement.style.setProperty('--g', S.glass); return; }
+  if (d.seo) { const v = t.value; if (d.seo === 't') { $('#serp-t').textContent = v; $('#og-t').textContent = v; $('#seo-tc').textContent = `${v.length} characters · 50–60 reads best`; } else { $('#serp-d').textContent = v; $('#seo-dc').textContent = `${v.length} characters · 120–160 reads best`; } return; }
+  if (d.meter) { const s = strength(t.value); $('#pwbar').style.width = s + '%'; $('#pwhint').textContent = s < 40 ? 'Weak. Use at least 12 characters.' : s < 70 ? 'Okay. Longer is stronger.' : 'Strong.'; return; }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'demo') { S.demo = t.value; render(); return; }
+  if (d.dc && draft) { draft[d.dc] = t.checked; S.dirty = true; render(); return; }
+  if (d.th) { S.theme = d.th; applyTheme(); render(); return; }
+  if (d.solid) { S.solid = t.checked; render(); return; }
+  if (d.skv) { S.skills[+d.skv].vis = t.checked; render(); return; }
+  if (d.svon) { S.svcs[+d.svon].on = t.checked; render(); return; }
+  if (d.idx) { $('#idxwarn').style.display = t.checked ? 'none' : 'flex'; return; }
+  if (d.up && draft) { const bad = []; for (const f of t.files) { if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { bad.push(`${f.name}: not a PNG, JPG or WebP`); continue; } if (f.size > 5 * 1024 * 1024) { bad.push(`${f.name}: over 5 MB`); continue; } draft.gallery.push({ name: f.name.replace(/\.[^.]+$/, ''), alt: '', url: URL.createObjectURL(f) }); } S.dirty = true; render(); if (bad.length) toast(bad.join('; '), { bad: true }); else toast('Added. Write alt text for each new picture.'); return; }
+  if (d.avatar) { const f = t.files[0]; if (!f) return; if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 5 * 1024 * 1024) { toast('Use a PNG, JPG or WebP under 5 MB', { bad: true }); return; } $('#avatar').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="New profile photo" style="width:100%;height:100%;object-fit:cover">`; toast('Photo ready. Save to publish it (prototype only).'); return; }
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault(); const f = e.target.dataset.form || e.target.id;
+  if (f === 'signin') { const v = $('#si-p').value; if (v === 'wrong' || v.length < 8) { S.tries++; render(); $('#si-p')?.focus(); return; } S.signedIn = true; S.tries = 0; S.pw = false; location.hash = 'dashboard'; toast('Signed in'); return; }
+  if (f === 'forgot') { const v = $('#fe').value; if (!/^\S+@\S+\.\S+$/.test(v)) { $('#ferr').textContent = 'Enter an email address like name@example.com.'; $('#fe').setAttribute('aria-invalid', 'true'); $('#fe').focus(); return; } e.target.innerHTML = `<a class="brand" href="#signin" style="padding:0"><i>M</i><b>Mehtab <em>Admin</em></b></a><h2>Check your email</h2><p style="margin:0;color:var(--ink2)">If ${esc(v)} is the admin’s recovery address, a reset link is on its way. It works for 30 minutes.</p><a class="btn" href="#reset">Open the link (prototype)</a><a href="#signin" style="font-weight:700">Back to sign in</a>`; return; }
+  if (f === 'reset' || f === 'pwf') { const n = $('#pw-n').value, r = $('#pw-r').value, c = $('#pw-c'); let m = ''; if (c && !c.value) m = 'Enter your current password.'; else if (n.length < 12) m = 'Use at least 12 characters.'; else if (n !== r) m = 'The two new passwords don’t match.'; $('#pwerr').textContent = m; if (m) return; if (f === 'reset') { S.signedIn = true; location.hash = 'dashboard'; } else e.target.reset(); toast('Password changed (prototype only)'); return; }
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && S.signedIn) { e.preventDefault(); palette(); return; }
+  if (e.key === 'Escape') { if ($('#lay').innerHTML) { closeLayer(); return; } if (S.nav) { S.nav = false; render(); $('.menu-btn')?.focus(); } return; }
+  if (e.key === 'Enter' && e.target.dataset?.stack) { e.preventDefault(); $('[data-act=addstack]').click(); }
+  if (e.key === 'Enter' && e.target.dataset?.ska) { e.preventDefault(); $(`[data-skadd="${e.target.dataset.ska}"]`).click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && draft && route().startsWith('project-')) { e.preventDefault(); saveDraft(); }
+  if (e.key === 'Tab' && $('#lay [aria-modal]')) { const f = [...$('#lay [aria-modal]').querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,a[href]')]; if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'dc') $('#dcb').disabled = e.target.value.trim() !== e.target.labels[0].querySelector('b').textContent; });
+let cur = route(), back = false;
+addEventListener('hashchange', () => { const r = route();
+  if (back) { back = false; return; }
+  if (S.dirty && cur.startsWith('project-') && r !== cur) { pending = r; back = true; location.hash = cur; askLeave(); return; }
+  cur = r; if ($('#lay').innerHTML) $('#lay').innerHTML = ''; if (!r.startsWith('project-') && draft && !S.dirty) draft = null; S.tried = false; S.reading = false; render(); $('#view')?.focus({ preventScroll: true }); scrollTo(0, 0); });
+addEventListener('beforeunload', (e) => { if (S.dirty) e.preventDefault(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => S.theme === 'system' && render());
+try { const t = localStorage.getItem('gs-theme'); if (t) { S.theme = t; applyTheme(); } } catch (e) { /* storage unavailable */ }
+render();
+}
+</script>
+</body>
+</html>

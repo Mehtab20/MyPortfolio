@@ -34,9 +34,9 @@ const waitFor = async (fn, ms = 6000) => { const t = Date.now(); while (Date.now
 
 await admin.goto(B + '/admin'); await admin.waitForSelector('#adm-pw');
 ok('login page', true);
-await admin.fill('#adm-pw', 'nope'); await admin.click('text=Sign in');
+await admin.fill('#adm-pw', 'nope'); await admin.click('button:has-text("Sign in")');
 ok('wrong password refused', await waitFor(async () => (await admin.locator('.adm-msg[role=alert]').innerText()).includes('isn’t right')));
-await admin.fill('#adm-pw', PASSWORD); await admin.click('text=Sign in');
+await admin.fill('#adm-pw', PASSWORD); await admin.click('button:has-text("Sign in")');
 ok('signs in to overview', await waitFor(async () => (await admin.locator('h1').innerText()) === 'Overview'));
 ok('overview shows unread count', /^\d+$/.test(await admin.locator('.adm-stat >> nth=0 >> strong').innerText()));
 
@@ -63,11 +63,14 @@ await admin.click('.adm-actions >> text=Publish');
 ok('restore an older version + publish reverts site', await waitFor(async () => (await site.locator('.s-hero__tag').innerText()) !== TAG));
 
 await admin.click('.adm-side nav >> text=Projects'); await admin.waitForSelector('.adm-rowitem');
-ok('projects list (4)', (await admin.locator('.adm-rowitem').count()) === 4);
-await admin.locator('.adm-rowitem >> nth=3 >> [aria-label="Move up"]').click();
-ok('reorder is live on site', await waitFor(async () => (await site.locator('.s-project h3 >> nth=2').innerText()).includes('Imad')));
-await admin.locator('.adm-rowitem >> nth=2 >> [aria-label="Move down"]').click();
-ok('reorder back', await waitFor(async () => (await site.locator('.s-project h3 >> nth=3').innerText()).includes('Imad')));
+const nProjects = await admin.locator('.adm-rowitem').count();
+ok('projects list', nProjects >= 2);
+// Move the second project up, check the site's order, then put it back.
+const second = (await admin.locator('.adm-rowitem >> nth=1 >> .adm-rowitem__title').innerText()).trim();
+await admin.locator('.adm-rowitem >> nth=1 >> [aria-label="Move up"]').click();
+ok('reorder is live on site', await waitFor(async () => (await site.locator('.s-project h3 >> nth=0').innerText()).includes(second)));
+await admin.locator('.adm-rowitem >> nth=0 >> [aria-label="Move down"]').click();
+ok('reorder back', await waitFor(async () => (await site.locator('.s-project h3 >> nth=1').innerText()).includes(second)));
 
 // Search, shortcuts, help (Phase D)
 await admin.fill('#adm-search', 'Gohar');
@@ -75,7 +78,7 @@ ok('search filters the list', await waitFor(async () => (await admin.locator('.a
 await admin.fill('#adm-search', 'zzz-no-match');
 ok('no-match state offers to clear', (await admin.locator('.adm-empty >> text=Clear search').count()) === 1);
 await admin.click('.adm-empty >> text=Clear search');
-ok('clearing shows every item', await waitFor(async () => (await admin.locator('.adm-rowitem').count()) === 4));
+ok('clearing shows every item', await waitFor(async () => (await admin.locator('.adm-rowitem').count()) === nProjects));
 await admin.click('h1'); await admin.keyboard.press('/');
 ok('/ jumps to search', await admin.evaluate(() => document.activeElement?.id === 'adm-search'));
 await admin.keyboard.type('?');

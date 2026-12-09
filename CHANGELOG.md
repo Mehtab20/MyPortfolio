@@ -2,6 +2,20 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.4.0 — 2026-12-10 — Admin: Glass Studio look and layout (step 1 of 4)
+
+### Changed
+- The admin uses the approved Glass Studio design: see-through glass panels over the site's hex grid and teal light, in light and dark. Devices that ask for reduced transparency or more contrast get solid panels.
+- New layout: a sidebar grouped into Workspace, Content and Inbox with icons; on tablets an icon rail that opens over the page; on phones a slide-out menu and a bottom tab bar (hidden in the editor, where Save draft and Publish take its place). The menu closes by itself when you change page, and Esc closes it too.
+- Sign-in: glass card, brand mark and a show/hide password button.
+- Light/dark switch in the admin (shared with the public site), and each admin page sets its own browser tab title.
+- Restore buttons in Versions are now 44 px tall like every other control.
+
+### Fixed (tests)
+- `tests/admin-e2e.mjs` (runs against a local Convex, not in CI) had 6 failing checks: 4 still expected four projects in the old order (now it works with any number), Restore buttons were under 44 px (fixed above), and the error-report check needs `VITE_CONVEX_URL` set when it runs. It also clicks the Sign in button directly, since the sign-in page now has a “Sign in” heading. 42/42 pass.
+
+Nothing else changes: same screens, same data, same backend.
+
 ## 1.3.0 — 2026-12-09 — Details confirmed by Mehtab
 
 ### Changed
