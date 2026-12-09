@@ -1,7 +1,7 @@
 import { mutationGeneric as mutation, queryGeneric as query } from 'convex/server';
 import { v } from 'convex/values';
 import { COLLECTIONS } from './schema';
-import { contentProblems, requireAdmin } from './lib';
+import { contentProblems, requireAdmin, SINGLE, slugOf } from './lib';
 import profile from '../src/content/profile.json';
 import about from '../src/content/about.json';
 import projects from '../src/content/projects.json';
@@ -10,10 +10,6 @@ import education from '../src/content/education.json';
 import services from '../src/content/services.json';
 import skills from '../src/content/skills.json';
 
-const SINGLE = ['profile', 'about'];
-const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
-const slugOf = (collection, d) =>
-  SINGLE.includes(collection) ? '' : slugify(d.slug || d.title || d.degree || d.name || d.label);
 
 async function rows(ctx, collection) {
   return ctx.db.query('content').withIndex('by_collection', (q) => q.eq('collection', collection)).collect();

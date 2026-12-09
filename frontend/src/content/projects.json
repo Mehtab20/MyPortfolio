@@ -262,8 +262,8 @@
       "label": "Final year project",
       "tone": "done"
     },
-    "role": "Final year project, Iqra University, Islamabad Campus: backend, ML pipeline & mobile app",
-    "summary": "Describe symptoms, or upload a skin photo or chest X-ray, and the app suggests which kind of specialist to see, with the reasoning behind it. My final year project at Iqra University, Islamabad Campus.",
+    "role": "Final year project, BS Software Engineering, Iqra University (Islamabad Campus). Team of three.",
+    "summary": "Describe symptoms, or upload a skin photo or chest X-ray, and the app suggests which kind of specialist to see, with the reasoning behind it. Our final year project for BS Software Engineering at Iqra University, Islamabad Campus, built by a team of three.",
     "stack": [
       "Flutter",
       "Dart",
@@ -495,14 +495,14 @@
     "featured": true,
     "index": "03",
     "title": "Gohar Medical Trust HMS",
-    "kind": "Hospital management for a community hospital",
+    "kind": "Hospital management for a private hospital",
     "year": "2026",
     "status": {
       "label": "In development: phase 3",
       "tone": "live"
     },
     "role": "Full-stack developer",
-    "summary": "A hospital management system for Gohar Hospital & Trust, a 24/7 community hospital in District Buner, Khyber Pakhtunkhwa. It replaces paper workflows with patient records, scheduling, admissions, medical records and a lab system on a real-time backend.",
+    "summary": "A hospital management system for Gohar Hospital & Trust, a private hospital in my home village in District Buner, Khyber Pakhtunkhwa. It replaces paper workflows with patient records, scheduling, admissions, medical records and a lab system on a real-time backend.",
     "stack": [
       "React",
       "TypeScript",

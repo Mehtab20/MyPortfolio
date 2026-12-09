@@ -8,7 +8,7 @@
     {
       "title": "Model the domain first",
       "body": "Schemas, roles and workflows come before UI. Most product bugs are really modelling bugs.",
-      "proof": "Gohar HMS: 20-table schema, 10 roles × 12 modules"
+      "proof": "Gohar HMS: 21-table schema, 10 roles × 12 modules"
     },
     {
       "title": "Ground the AI in real data",
