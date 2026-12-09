@@ -77,9 +77,13 @@ export const overview = query({
     const all = await ctx.db.query('content').collect();
     const unread = (await ctx.db.query('messages').withIndex('by_inbox', (q) => q.eq('archived', false)).collect()).filter((m) => !m.read).length;
     const counts = Object.fromEntries(COLLECTIONS.map((c) => [c, all.filter((r) => r.collection === c).length]));
-    const drafts = all.filter((r) => r.draft !== null).map((r) => ({ _id: r._id, collection: r.collection, title: (r.draft || r.data)?.title || (r.draft || r.data)?.name || r.collection }));
-    const recent = [...all].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6).map((r) => ({ _id: r._id, collection: r.collection, title: (r.draft || r.data)?.title || (r.draft || r.data)?.name || (r.draft || r.data)?.degree || r.collection, updatedAt: r.updatedAt }));
-    return { counts, drafts, unread, recent };
+    const name = (r) => (r.draft || r.data)?.title || (r.draft || r.data)?.name || (r.draft || r.data)?.degree || r.collection;
+    // Drafts are unpublished edits to something on the site; hidden items are kept but not shown.
+    const drafts = all.filter((r) => r.draft !== null && r.data !== null).map((r) => ({ _id: r._id, collection: r.collection, title: name(r), updatedAt: r.updatedAt }));
+    const hidden = all.filter((r) => r.data === null).map((r) => ({ _id: r._id, collection: r.collection, title: name(r), updatedAt: r.updatedAt }));
+    const live = Object.fromEntries(COLLECTIONS.map((c) => [c, all.filter((r) => r.collection === c && r.data !== null).length]));
+    const recent = [...all].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6).map((r) => ({ _id: r._id, collection: r.collection, title: name(r), updatedAt: r.updatedAt }));
+    return { counts, live, drafts, hidden, unread, recent };
   },
 });
 

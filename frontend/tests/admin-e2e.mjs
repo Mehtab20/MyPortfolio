@@ -39,6 +39,9 @@ ok('wrong password refused', await waitFor(async () => (await admin.locator('.ad
 await admin.fill('#adm-pw', PASSWORD); await admin.click('button:has-text("Sign in")');
 ok('signs in to overview', await waitFor(async () => (await admin.locator('h1').innerText()) === 'Overview'));
 ok('overview shows unread count', /^\d+$/.test(await admin.locator('.adm-stat >> nth=0 >> strong').innerText()));
+const waiting = await admin.locator('#adm-waiting li a').allInnerTexts();
+const offSite = await admin.locator('section[aria-labelledby=adm-hidden-t] li a').allInnerTexts();
+ok('hidden items are listed apart from unpublished changes', offSite.every((t) => !waiting.includes(t)));
 
 await site.goto(B + '/'); await site.waitForTimeout(1500);
 const tag0 = await site.locator('.s-hero__tag').innerText();
@@ -69,7 +72,8 @@ ok('projects list', nProjects >= 2);
 const second = (await admin.locator('.adm-rowitem >> nth=1 >> .adm-rowitem__title').innerText()).trim();
 await admin.locator('.adm-rowitem >> nth=1 >> [aria-label="Move up"]').click();
 ok('reorder is live on site', await waitFor(async () => (await site.locator('.s-project h3 >> nth=0').innerText()).includes(second)));
-await admin.locator('.adm-rowitem >> nth=0 >> [aria-label="Move down"]').click();
+ok('reorder offers Undo', await waitFor(async () => (await admin.locator('.adm-toast__act').count()) === 1));
+await admin.click('.adm-toast__act');
 ok('reorder back', await waitFor(async () => (await site.locator('.s-project h3 >> nth=1').innerText()).includes(second)));
 
 // Search, shortcuts, help (Phase D)
@@ -134,6 +138,17 @@ await admin.click('.adm-msgrow:has-text("Sara")');
 ok('opening marks read', await waitFor(async () => !(await admin.locator('.adm-msgrow:has-text("Sara")').getAttribute('class')).includes('is-unread')));
 await admin.click('.adm-inbox__view >> text=Archive');
 ok('archive moves it out of inbox', await waitFor(async () => (await admin.locator('.adm-msgrow:has-text("Sara")').count()) === 0));
+await admin.click('.adm-tabs >> text=Archived');
+ok('archived message is in Archived', await waitFor(async () => (await admin.locator('.adm-msgrow:has-text("Sara")').count()) >= 1));
+const saraArchived = await admin.locator('.adm-msgrow:has-text("Sara")').count();
+await admin.locator('.adm-msgrow:has-text("Sara")').first().click();
+await admin.click('.adm-inbox__view >> text=Delete…');
+ok('deleting a message asks in a dialog', await waitFor(async () => (await admin.locator('[role=dialog] >> text=Delete this message?').count()) === 1));
+await admin.click('[role=dialog] >> text=Delete for good');
+ok('deleted message is gone', await waitFor(async () => (await admin.locator('.adm-msgrow:has-text("Sara")').count()) === saraArchived - 1));
+await admin.click('.adm-tabs >> text=Unread');
+ok('Unread folder shows only unread messages', (await admin.locator('.adm-msgrow:not(.is-unread)').count()) === 0);
+await admin.click('.adm-tabs >> text=Inbox');
 await admin.screenshot({ path: '/home/claude/shots/adm-inbox.png' });
 // Unsaved edits survive a reload and can be restored.
 await admin.click('.adm-side nav >> text=Profile'); await admin.waitForSelector('label:has-text("Tagline")');

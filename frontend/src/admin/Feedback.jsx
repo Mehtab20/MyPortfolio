@@ -6,10 +6,11 @@ import { Ctx, isAuthError } from './shared';
 export function AdminFeedback({ onExpired, children }) {
   const [t, setT] = useState(null);
   const timer = useRef(0);
-  const toast = useCallback((text, kind = 'ok') => {
+  // An optional action (e.g. Undo) keeps the message up a little longer.
+  const toast = useCallback((text, kind = 'ok', action = null) => {
     clearTimeout(timer.current);
-    setT({ text, kind });
-    timer.current = setTimeout(() => setT(null), kind === 'err' ? 8000 : 4000);
+    setT({ text, kind, action });
+    timer.current = setTimeout(() => setT(null), kind === 'err' ? 8000 : action ? 7000 : 4000);
   }, []);
   const run = useCallback(async (fn, ok) => {
     try {
@@ -29,6 +30,7 @@ export function AdminFeedback({ onExpired, children }) {
       {children}
       <div className={`adm-toast${t ? ' is-on' : ''}${t?.kind === 'err' ? ' is-err' : ''}`} role={t?.kind === 'err' ? 'alert' : 'status'} aria-live="polite">
         {t?.text}
+        {t?.action && <button type="button" className="adm-toast__act" onClick={() => { const a = t.action; setT(null); a.fn(); }}>{t.action.label}</button>}
       </div>
     </Ctx.Provider>
   );

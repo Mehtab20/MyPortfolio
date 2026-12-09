@@ -6,6 +6,7 @@ import { ProjectPreview, ProjectTabs } from './ProjectParts';
 import { problems, tabOfProblem } from './checks';
 import HelpLink from './Help';
 import Versions from './Versions';
+import Confirm from './Dialog';
 import { useLocalBackup } from './useLocalBackup';
 import { STATE, api, sectionOf, titleOf, useAdmin, when } from './shared';
 
@@ -150,11 +151,14 @@ export default function Editor({ token }) {
         </aside>
       </div>
       {leaveTo && (
-        <LeaveDialog
-          onStay={() => setLeaveTo(null)}
-          onDiscard={() => { const to = leaveTo; setEdits(null); clearBackup(); setLeaveTo(null); navigate(to); }}
-          onSave={async () => { const to = leaveTo; setLeaveTo(null); const r = await act(() => saveDraft({ token, id, draft: local }).then(() => true), 'Draft saved. Not on the site yet.'); if (r) { setEdits(null); clearBackup(); navigate(to); } }}
-        />
+        <Confirm
+          title="Leave without saving?"
+          onCancel={() => setLeaveTo(null)}
+          actions={[
+            { label: 'Discard edits', kind: 'danger', onClick: () => { const to = leaveTo; setEdits(null); clearBackup(); setLeaveTo(null); navigate(to); } },
+            { label: 'Save draft & leave', kind: 'primary', onClick: async () => { const to = leaveTo; setLeaveTo(null); const r = await act(() => saveDraft({ token, id, draft: local }).then(() => true), 'Draft saved. Not on the site yet.'); if (r) { setEdits(null); clearBackup(); navigate(to); } } },
+          ]}
+        >You have edits that aren’t saved yet. Save them as a draft (not on the site), or throw them away. Cancel keeps editing.</Confirm>
       )}
       <div className="adm-mobilebar" role="group" aria-label="Publish actions">
         <button type="button" className="adm-btn" onClick={doPublish} disabled={busy}>{busy ? 'Working…' : 'Publish'}</button>
@@ -164,27 +168,3 @@ export default function Editor({ token }) {
   );
 }
 
-/** Asked when leaving with unsaved edits. Esc or the backdrop keeps editing. */
-function LeaveDialog({ onStay, onDiscard, onSave }) {
-  const first = useRef(null);
-  useEffect(() => {
-    const back = document.activeElement;
-    first.current?.focus();
-    const onKey = (e) => { if (e.key === 'Escape') onStay(); };
-    window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('keydown', onKey); back?.focus?.(); };
-  }, [onStay]);
-  return (
-    <div className="adm-sheet-scrim" onClick={(e) => { if (e.target === e.currentTarget) onStay(); }}>
-      <div className="adm-card adm-sheet" role="dialog" aria-modal="true" aria-labelledby="adm-leave-t">
-        <h2 id="adm-leave-t">Leave without saving?</h2>
-        <p className="adm-muted" style={{ margin: 0 }}>You have edits that aren’t saved yet. Save them as a draft (not on the site), or throw them away.</p>
-        <div className="adm-actions--row" style={{ marginTop: 0, gap: 8 }}>
-          <button ref={first} type="button" className="adm-btn adm-btn--ghost" onClick={onStay}>Keep editing</button>
-          <button type="button" className="adm-btn adm-btn--danger" onClick={onDiscard}>Discard edits</button>
-          <button type="button" className="adm-btn" onClick={onSave}>Save draft &amp; leave</button>
-        </div>
-      </div>
-    </div>
-  );
-}

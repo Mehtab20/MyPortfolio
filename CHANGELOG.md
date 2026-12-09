@@ -2,6 +2,19 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.6.0 — 2026-12-10 — Admin: overview, lists and messages (step 3 of 4)
+
+### Changed
+- **Overview:** cards now count projects on the site (not all rows), unpublished changes, unread messages and site errors from the last 7 days. Hidden items and new drafts are listed under “Not on the site” with Show on site and Delete…, instead of being mixed into “Waiting to publish”. Quick actions added. The overview query returns `hidden` and per-section `live` counts (read-only change; existing fields unchanged).
+- **Lists:** each row has a thumbnail (project cover) and a second line (category and years, organisation and dates…). Items not on the site get their own group without reorder arrows; reordering shows Undo.
+- **Messages:** Inbox, Unread and Archived folders; Copy address; Delete… opens a dialog that offers Archive instead; archiving shows Undo. On phones, the list and the open message are separate views with a back button.
+- One shared confirmation dialog (`Dialog.jsx`: focus starts on Cancel, Esc and the backdrop cancel, Tab stays inside, focus returns) replaces the browser’s confirm pop-ups, the editor’s leave dialog included.
+- Notifications can carry an action button (Undo).
+- Loading placeholders instead of “Loading…” text on the overview, lists and inbox.
+
+### Tests
+- `tests/admin-e2e.mjs`: 6 new checks (hidden vs drafts on the overview, reorder Undo, Archived folder, delete dialog, deleted message gone, Unread folder). 56/56 locally.
+
 ## 1.5.0 — 2026-12-10 — Admin: project editor (step 2 of 4)
 
 ### Changed
