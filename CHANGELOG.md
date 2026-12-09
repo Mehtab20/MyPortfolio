@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.3.0 — 2026-12-09 — Details confirmed by Mehtab
+
+### Changed
+- MedRef AI: final year project for BS Software Engineering at Iqra University (Islamabad Campus), 2025–2026, built by a team of three.
+- Gohar Medical Trust: described as a private hospital in my home village in District Buner (was "24/7 community hospital"). The schema is 21 tables everywhere (About and Experience still said 20).
+- Experience: added the PROGREE internship (2026). An entry without a location no longer shows a stray "·".
+- `resume.pdf` printed again from /resume: it still listed Imad Block Factory, the old 20-table figure and the expired domain.
+
+### Added
+- `convex/migrations.js` now has a shared `syncCollection` helper, and a second one-time step that applies these changes to projects, experience, education and about on the live site. Replaced versions go to the Versions panel; the old "Final Year Project: MedRef" experience item is unpublished (it was renamed), not deleted.
+
 ## 1.2.2 — 2026-12-09 — Narrower phone menu
 
 ### Changed (phones only)

@@ -57,7 +57,7 @@ export default function Resume() {
                 <h3>{x.title}</h3>
                 <span>{x.when}</span>
               </div>
-              <p className="s-cv__org">{x.org} · {x.where}</p>
+              <p className="s-cv__org">{[x.org, x.where].filter(Boolean).join(' · ')}</p>
               <p>{x.body}</p>
               <p className="s-cv__tags">{x.tags.join(' · ')}</p>
             </div>

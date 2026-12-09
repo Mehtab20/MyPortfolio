@@ -57,3 +57,9 @@ export function contentProblems(data) {
   const text = JSON.stringify(data ?? '');
   return BANNED.filter((b) => b.re.test(text)).map((b) => b.why);
 }
+
+// Single-document collections and the slug each content row is stored under.
+export const SINGLE = ['profile', 'about'];
+const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
+export const slugOf = (collection, d) =>
+  SINGLE.includes(collection) ? '' : slugify(d.slug || d.title || d.degree || d.name || d.label);
