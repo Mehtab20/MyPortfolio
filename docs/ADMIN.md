@@ -51,11 +51,17 @@ Projects open in tabs: **Card** (what the home page shows), **Case study** (sect
 - **+ New** copies the shape of the last item, blank, as a draft titled "Untitled".
 - Type in **Search** (or press `/`) to filter a long list; clear it to see every item again.
 
+Each row shows a picture (projects) and a second line (category and years, organisation and dates…). Items not on the site, new drafts and hidden items, are listed in their own group under “Not on the site”, without arrows. After moving an item, the message at the bottom offers **Undo** for a few seconds.
+
+The **Overview** separates real *unpublished changes* (edits to something on the site) from items *not on the site*, which you can show again or delete from there. Its cards count projects on the site, unpublished changes, unread messages and site errors from the last 7 days.
+
 ## Messages
 
 - Contact-form messages arrive here within a second. Unread ones have a dot.
 - **Reply by email** opens your mail app; **Archive** moves a message out of the inbox; **Delete** removes it for good (asks first).
 - Search covers name, email, subject and message text.
+
+Folders: **Inbox**, **Unread** and **Archived**. **Copy address** copies the sender’s email. **Delete…** asks first and offers *Archive instead*; archiving shows Undo. On a phone, the list and the open message are separate views, with “← All messages” to go back.
 
 ## Site errors
 
