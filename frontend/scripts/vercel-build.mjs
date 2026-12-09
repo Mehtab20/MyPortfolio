@@ -10,6 +10,10 @@
  * previous deployment's functions and miss new ones (such as a migration).
  *
  * Preview builds (no key): plain build from the content in the repository.
+ *
+ * Password reset without the Convex dashboard: set ADMIN_PASSWORD_RESET in
+ * Vercel (Production), redeploy, then delete it. The build hands the value to
+ * Convex as ADMIN_PASSWORD through stdin; it is never printed or logged.
  */
 import { spawnSync } from 'node:child_process';
 
@@ -18,7 +22,22 @@ const run = (cmd, args) => {
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 
+function resetAdminPassword() {
+  const value = process.env.ADMIN_PASSWORD_RESET;
+  if (!value) return;
+  if (value.length < 12) {
+    console.error('[admin] ADMIN_PASSWORD_RESET is shorter than 12 characters, so the admin password was NOT changed.');
+    return;
+  }
+  // stdout/stderr are swallowed so nothing the CLI might echo can reach the build log.
+  const r = spawnSync('npx', ['convex', 'env', 'set', 'ADMIN_PASSWORD'], { input: value, stdio: ['pipe', 'ignore', 'ignore'], shell: false });
+  console.log(r.status === 0
+    ? '[admin] Admin password changed from ADMIN_PASSWORD_RESET. Delete that variable in Vercel now.'
+    : '[admin] Could not change the admin password (convex env set failed). The old password still works.');
+}
+
 if (process.env.CONVEX_DEPLOY_KEY) {
+  resetAdminPassword();
   run('npx', ['convex', 'deploy', '--typecheck=disable']);
   run('npx', ['convex', 'deploy', '--typecheck=disable', '--cmd-url-env-var-name', 'VITE_CONVEX_URL', '--cmd', 'node scripts/pull-content.mjs && npm run build']);
 } else {
