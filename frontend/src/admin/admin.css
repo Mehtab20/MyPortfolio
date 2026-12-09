@@ -11,15 +11,47 @@
   --adm-on-alert: #fff;
   --adm-warn-line: #f5b544;
   --adm-target: 44px;         /* minimum touch target */
+  /* Glass: panels let the background through; the blur keeps text readable. */
+  --adm-g: 46%;
+  --adm-blur: 18px;
+  --adm-surf: #ffffff;
+  --adm-glass: color-mix(in srgb, var(--adm-surf) var(--adm-g), transparent);
+  --adm-edge: rgba(16, 42, 62, 0.13);
+  --adm-hi: rgba(255, 255, 255, 0.95);
+  --adm-field: rgba(255, 255, 255, 0.62);
+  --adm-shadow: 0 10px 30px rgba(20, 50, 70, 0.1);
+  --adm-f1: rgba(20, 190, 165, 0.45);
+  --adm-f2: rgba(70, 130, 255, 0.34);
+  --adm-f3: rgba(100, 210, 255, 0.4);
+  --adm-hex: 0.34;
 }
 :root[data-theme='dark'] .adm {
+  --adm-surf: #0c151e;
+  --adm-edge: rgba(150, 220, 235, 0.15);
+  --adm-hi: rgba(255, 255, 255, 0.07);
+  --adm-field: rgba(2, 7, 11, 0.45);
+  --adm-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  --adm-f1: rgba(45, 226, 196, 0.24);
+  --adm-f2: rgba(60, 120, 255, 0.22);
+  --adm-f3: rgba(20, 110, 140, 0.34);
+  --adm-hex: 0.26;
   --adm-danger: #f29b8f;
   --adm-danger-line: #7a3a33;
   --adm-draft-bg: #2a2416;
   --adm-draft: #f5b544;
 }
 
-.adm { min-height: 100vh; font-size: 15px; }
+.adm { min-height: 100vh; font-size: 15px; background:
+  radial-gradient(40vmax 34vmax at 8% 12%, var(--adm-f1), transparent 70%),
+  radial-gradient(38vmax 30vmax at 92% 6%, var(--adm-f2), transparent 70%),
+  radial-gradient(46vmax 36vmax at 70% 100%, var(--adm-f3), transparent 70%),
+  var(--s-bg); background-attachment: fixed; }
+.adm::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--adm-hex); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64l28 16v33M28 64L0 80v33' fill='none' stroke='%2378909c'/%3E%3C/svg%3E"); -webkit-mask-image: linear-gradient(#000 30%, rgba(0,0,0,.45)); mask-image: linear-gradient(#000 30%, rgba(0,0,0,.45)); }
+.adm > * { position: relative; z-index: 1; }
+.adm-glass, .adm-card { background: var(--adm-glass); -webkit-backdrop-filter: blur(var(--adm-blur)) saturate(1.5); backdrop-filter: blur(var(--adm-blur)) saturate(1.5); border: 1px solid var(--adm-edge); box-shadow: inset 0 1px 0 var(--adm-hi), var(--adm-shadow); }
+/* People who ask for less transparency or more contrast get solid panels. */
+@media (prefers-reduced-transparency: reduce) { .adm { --adm-g: 100%; --adm-blur: 0px; --adm-field: var(--s-field); } }
+@media (prefers-contrast: more) { .adm { --adm-g: 100%; --adm-blur: 0px; --adm-edge: var(--s-line-strong); --adm-field: var(--s-field); } }
 .adm h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; }
 .adm h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
 .adm-pad { padding: 32px; }
@@ -27,7 +59,7 @@
 .adm-small { font-size: 13px; }
 .adm-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--s-accent); }
 
-.adm-card { background: var(--s-surface); border: 1px solid var(--s-line); border-radius: 16px; padding: 18px; }
+.adm-card { border-radius: 18px; padding: 18px; }
 .adm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--adm-target); padding: 0 18px; border-radius: 999px; border: 1px solid transparent; background: var(--adm-go); color: var(--adm-on-go) !important; font: 700 14px var(--s-font); cursor: pointer; text-decoration: none; }
 .adm-btn:disabled { opacity: 0.5; cursor: default; }
 .adm-btn--ghost { background: transparent; color: var(--s-text) !important; border-color: var(--s-line-strong); }
@@ -38,35 +70,77 @@
 
 /* Login */
 .adm-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.adm-login__card { width: min(380px, 100%); display: grid; gap: 14px; padding: 28px; }
+.adm-login__card { width: min(420px, 100%); display: grid; gap: 14px; padding: 28px; border-radius: 22px; }
+.adm-pwrow { display: flex; gap: 8px; }
+.adm-pwrow input { flex: 1; }
+.adm-pwrow .adm-iconbtn { border: 1px solid var(--s-line-strong); border-radius: 10px; }
 
-/* Shell */
-.adm-shell { display: flex; flex-wrap: wrap; min-height: 100vh; }
-.adm-side { flex: 1 1 220px; max-width: 260px; padding: 20px 14px; border-right: 1px solid var(--s-line); background: var(--s-surface); display: flex; flex-direction: column; gap: 18px; }
-.adm-side__top { display: flex; justify-content: space-between; align-items: center; }
-.adm-brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; padding-left: 8px; }
+/* Shell: glass panels over the site's hex grid and teal light (approved "Glass Studio" direction). */
+.adm-shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; }
+.adm-side { position: sticky; top: 12px; height: calc(100dvh - 24px); margin: 12px 0 12px 12px; padding: 18px 12px; border-radius: 22px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; z-index: 40; }
+.adm-brand { display: flex; align-items: center; gap: 10px; padding: 2px 10px 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--s-text); }
 .adm-brand em { font-style: normal; color: var(--s-accent); }
-.adm-menu-btn { display: none; }
-.adm-mobilebar { display: none; }
+.adm-brand__mark { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--s-accent); color: var(--s-on-accent); font-size: 15px; box-shadow: 0 0 0 3px var(--s-accent-soft); }
+.adm-grp { margin: 12px 12px 2px; font-size: 12.5px; font-weight: 700; color: var(--s-text-3); }
 .adm-side nav { display: flex; flex-direction: column; gap: 2px; }
-.adm-side nav a { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; font-weight: 600; color: var(--s-text-2); }
-.adm-side nav a:hover { background: var(--s-hover); color: var(--s-text); }
-.adm-side nav a.active { background: var(--s-accent-soft); color: var(--s-accent); }
+.adm-side nav a, .adm-signout a { position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--adm-target); padding: 0 12px; border-radius: 12px; font-weight: 600; color: var(--s-text-2); }
+.adm-side nav a svg, .adm-signout a svg { flex: none; }
+.adm-side nav a:hover, .adm-signout a:hover { background: var(--s-accent-soft); color: var(--s-text); }
+.adm-side nav a.active { background: var(--s-accent-soft); color: var(--s-accent); font-weight: 700; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-accent) 30%, transparent); }
+.adm-side nav .adm-badge { margin-left: auto; }
 .adm-badge { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--adm-go); color: var(--adm-on-go); font-size: 12px; font-weight: 800; text-align: center; }
-.adm-signout { margin-top: auto; padding-left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.adm-signout .adm-link { min-height: var(--adm-target); }
-.adm-main { flex: 999 1 560px; min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 64px; }
-@media (max-width: 760px) {
-  .adm-side { max-width: none; border-right: 0; border-bottom: 1px solid var(--s-line); }
-  .adm-menu-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 76px; min-height: var(--adm-target); padding: 0 14px; border-radius: 999px; border: 1px solid var(--s-line-strong); background: none; color: var(--s-text); font: 700 14px var(--s-font); }
-  .adm-side nav, .adm-signout { display: none; }
-  .adm-side.is-open nav, .adm-side.is-open .adm-signout { display: flex; }
-  /* Editor: Publish and Save draft stay at the bottom of the screen instead of after the whole form. */
-  .adm-mobilebar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--s-bg); border-top: 1px solid var(--s-line); }
-  .adm-mobilebar .adm-btn { flex: 1; }
-  .adm-main:has(.adm-mobilebar) { padding-bottom: 104px; }
-  .adm-main:has(.adm-mobilebar) ~ .adm-toast, .adm:has(.adm-mobilebar) .adm-toast { bottom: 88px; }
+.adm-signout { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--adm-edge); display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+.adm-signout .adm-link { min-height: var(--adm-target); padding: 0 12px; text-align: left; display: flex; align-items: center; gap: 12px; }
+.adm-col { display: flex; flex-direction: column; min-width: 0; }
+.adm-top { position: sticky; top: 12px; z-index: 30; display: none; align-items: center; gap: 8px; margin: 12px 12px 0; padding: 6px 8px 6px 16px; border-radius: 18px; }
+.adm-top__brand { margin-right: auto; padding: 0; font-size: 17px; }
+.adm-top__brand .adm-brand__mark { width: 30px; height: 30px; font-size: 13px; }
+.adm-row-btn { color: var(--s-text-2) !important; font: 600 15px var(--s-font) !important; border-radius: 12px; }
+.adm-row-btn:hover { background: var(--s-accent-soft); color: var(--s-text) !important; }
+.adm-row-btn svg { flex: none; }
+.adm-iconbtn { width: var(--adm-target); height: var(--adm-target); flex: none; display: grid; place-items: center; border-radius: 12px; border: 0; background: transparent; color: var(--s-text); cursor: pointer; }
+.adm-iconbtn:hover { background: var(--s-accent-soft); }
+.adm-menu-btn { display: none; }
+.adm-scrim { display: none; }
+.adm-tabbar { display: none; }
+.adm-mobilebar { display: none; }
+.adm-main { width: 100%; max-width: 1320px; margin: 0 auto; padding: 22px clamp(16px, 2.6vw, 32px) 64px; }
+/* Tablet: an icon rail that opens over the page. */
+@media (max-width: 1023px) {
+  .adm-shell { grid-template-columns: 88px minmax(0, 1fr); }
+  .adm-side { padding: 14px 8px; }
+  .adm-side:not(.is-open) .adm-lbl, .adm-side:not(.is-open) .adm-grp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .adm-side:not(.is-open) nav a, .adm-side:not(.is-open) .adm-signout a, .adm-side:not(.is-open) .adm-signout .adm-link { justify-content: center; padding: 0; }
+  .adm-side:not(.is-open) .adm-brand { justify-content: center; padding: 2px 0 10px; }
+  .adm-side:not(.is-open) nav .adm-badge { position: absolute; top: 2px; right: 6px; margin: 0; }
+  .adm-side.is-open { position: fixed; left: 0; width: 288px; z-index: 55; }
+  /* Over the dimmed page the open menu needs a near-solid panel to stay readable. */
+  .adm-side.is-open { --adm-g: 94%; }
+  .adm-menu-btn { display: grid; }
+  .adm-top { display: flex; }
+  .adm-scrim { display: block; position: fixed; inset: 0; z-index: 50; background: var(--s-scrim); }
 }
+/* Phone: top bar, slide-out menu and a bottom tab bar. */
+@media (max-width: 760px) {
+  .adm-shell { display: block; }
+  .adm-side { position: fixed; top: 0; left: 0; bottom: 0; margin: 0; height: 100dvh; width: min(86vw, 300px); border-radius: 0 22px 22px 0; transform: translateX(-105%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s; }
+  .adm-side.is-open { transform: none; visibility: visible; transition: transform .25s ease; width: min(86vw, 300px); }
+  .adm-side .adm-lbl, .adm-side .adm-grp { position: static; width: auto; height: auto; clip: auto; overflow: visible; }
+  .adm-side nav a, .adm-signout a, .adm-signout .adm-link { justify-content: flex-start; padding: 0 12px; }
+  .adm-side nav .adm-badge { position: static; margin-left: auto; }
+  .adm-top { margin: 8px 8px 0; top: 8px; padding: 4px 4px 4px 6px; border-radius: 16px; }
+  .adm-main { padding: 16px 14px 108px; }
+  .adm-tabbar { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 35; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px; border-radius: 20px; }
+  .adm-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; border-radius: 14px; color: var(--s-text-2); font-size: 12px; font-weight: 600; }
+  .adm-tabbar a.active { color: var(--s-accent); background: var(--s-accent-soft); font-weight: 700; }
+  .adm:has(.adm-mobilebar) .adm-tabbar { display: none; }
+  /* Editor: Publish and Save draft stay at the bottom of the screen instead of after the whole form. */
+  .adm-mobilebar { display: flex; position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 40; gap: 10px; padding: 10px; border-radius: 20px; background: var(--adm-glass); -webkit-backdrop-filter: blur(var(--adm-blur)) saturate(1.5); backdrop-filter: blur(var(--adm-blur)) saturate(1.5); border: 1px solid var(--adm-edge); }
+  .adm-mobilebar .adm-btn { flex: 1; }
+  .adm-main:has(.adm-mobilebar) { padding-bottom: 110px; }
+  .adm .adm-toast { bottom: 96px; }
+}
+@media (prefers-reduced-motion: reduce) { .adm-side { transition: none !important; } }
 
 .adm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 20px; }
 .adm-back { font-size: 13px; font-weight: 700; color: var(--s-accent); }
@@ -80,6 +154,7 @@ a.adm-stat:hover { border-color: var(--s-accent); }
 .adm-list li:first-child { border-top: 0; }
 .adm-list a { font-weight: 700; }
 .adm-list a:hover { color: var(--s-accent); }
+.adm-list .adm-link { min-height: var(--adm-target); padding: 0 6px; }
 
 /* Collection rows */
 .adm-rows { display: grid; gap: 8px; }
@@ -104,7 +179,7 @@ a.adm-stat:hover { border-color: var(--s-accent); }
 .adm-fields { display: grid; gap: 14px; }
 .adm-field { display: grid; gap: 6px; }
 .adm-field label { font-size: 13px; font-weight: 700; color: var(--s-text-2); }
-.adm input:not([type='checkbox']), .adm textarea { width: 100%; min-height: var(--adm-target); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--s-line-strong); background: var(--s-field); color: var(--s-text); font: 500 14.5px/1.55 var(--s-font); }
+.adm input:not([type='checkbox']), .adm textarea { width: 100%; min-height: var(--adm-target); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--s-line-strong); background: var(--adm-field); color: var(--s-text); font: 500 14.5px/1.55 var(--s-font); }
 .adm textarea { resize: vertical; }
 .adm input:focus, .adm textarea:focus { outline: none; border-color: var(--s-accent); box-shadow: 0 0 0 3px var(--s-accent-soft); }
 .adm-check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
@@ -112,7 +187,7 @@ a.adm-stat:hover { border-color: var(--s-accent); }
 .adm-group { border: 1px solid var(--s-line); border-radius: 12px; padding: 12px 14px 14px; margin: 0; display: grid; gap: 10px; }
 .adm-group legend { padding: 0 6px; font-size: 13px; font-weight: 800; }
 .adm-count { margin-left: 4px; color: var(--s-text-3); font-weight: 600; }
-.adm-item { border: 1px solid var(--s-line); border-radius: 10px; background: var(--s-bg); }
+.adm-item { border: 1px solid var(--adm-edge); border-radius: 12px; background: var(--adm-field); }
 .adm-item > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; cursor: pointer; font-weight: 700; list-style: none; }
 .adm-item > summary::-webkit-details-marker { display: none; }
 .adm-item[open] > summary { border-bottom: 1px solid var(--s-line); }

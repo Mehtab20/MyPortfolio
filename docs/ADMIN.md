@@ -28,6 +28,14 @@ Search engines see published changes after the next production build. A new
 case study is live at once as a normal page; its pre-rendered copy (better for
 search engines) is added on the next approved deploy, and the editor says so.
 
+## Getting around
+
+- **Computer:** the sidebar lists every section, grouped into Workspace, Content and Inbox. At the bottom are View live site, Keyboard shortcuts, the light/dark switch and Sign out.
+- **Tablet:** the sidebar shrinks to icons (each has its name as a tooltip and for screen readers). The menu button at the top opens it in full.
+- **Phone:** the menu button opens the full list; the bar at the bottom jumps to Home, Content, Inbox and Errors. In the editor that bar is replaced by Save draft and Publish.
+- **Light and dark** follow the same setting as the public site.
+- The panels are see-through glass. If your device asks for reduced transparency or more contrast, they turn solid automatically.
+
 ## Lists and order
 
 - The order of a list in admin is the order on the site; ↑ ↓ change it immediately.
