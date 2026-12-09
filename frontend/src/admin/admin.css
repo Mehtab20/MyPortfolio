@@ -294,3 +294,7 @@ a.adm-stat:hover { border-color: var(--s-accent); }
   .adm-rowitem__text { flex-basis: calc(100% - 60px); }
   .adm-dlg-acts .adm-btn { flex: 1 1 140px; }
 }
+
+/* Connection problems: pinned to the top so every screen shows them. */
+.adm-conn { position: sticky; top: 0; z-index: 70; margin: 0; padding: 12px max(16px, 2vw); background: var(--adm-alert-bg); color: var(--adm-on-alert); font-size: 14.5px; line-height: 1.5; }
+.adm-conn b { font-weight: 800; }
