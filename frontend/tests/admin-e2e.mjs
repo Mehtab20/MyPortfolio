@@ -93,7 +93,7 @@ const slugFor = await admin.locator('label:has-text("Slug")').getAttribute('for'
 ok('non-obvious fields carry a hint linked to the input', (await admin.locator(`[id="${slugFor}"]`).getAttribute('aria-describedby')) === `${slugFor}-hint` && (await admin.locator(`[id="${slugFor}-hint"]`).innerText()).includes('/work/'));
 await admin.keyboard.press('ControlOrMeta+s');
 ok('Ctrl/Cmd+S with nothing changed says so', await waitFor(async () => (await admin.locator('.adm-toast').innerText()).includes('Nothing to save')));
-const kindFor = await admin.locator('label:has-text("Kind")').getAttribute('for');
+const kindFor = await admin.locator('label:has-text("Category")').getAttribute('for');
 const kindBox = admin.locator(`[id="${kindFor}"]`);
 const kind0 = await kindBox.inputValue();
 await kindBox.fill(kind0 + ' (draft check)'); await admin.keyboard.press('ControlOrMeta+s');
@@ -148,6 +148,25 @@ ok('success feedback shown', (await admin.locator('.adm-toast').innerText()).len
 
 
 await admin.click('.adm-side nav >> text=Projects'); await admin.click('.adm-rowitem >> nth=1 >> .adm-rowitem__title'); await admin.waitForTimeout(800);
+ok('project editor opens on the Card tab with a live preview', (await admin.locator('[role=tab][aria-selected=true]').innerText()).startsWith('Card') && (await admin.locator('.adm-preview .s-project h3').count()) === 1);
+const titleFor = await admin.locator('label:has-text("Title") >> nth=0').getAttribute('for');
+const t0 = await admin.locator(`[id="${titleFor}"]`).inputValue();
+await admin.locator(`[id="${titleFor}"]`).fill(t0 + ' preview');
+ok('preview follows typing', (await admin.locator('.adm-preview .s-project h3').innerText()) === t0 + ' preview');
+await admin.locator(`[id="${titleFor}"]`).fill('');
+await admin.click('.adm-actions button.adm-btn:text-is("Publish")');
+ok('publishing with no title is stopped in the browser', await waitFor(async () => (await admin.locator('.adm-issues[role=alert]').innerText()).includes('Add a title')));
+await admin.click('.adm-side nav >> text=Overview');
+ok('leaving with unsaved edits asks first', await waitFor(async () => (await admin.locator('[role=dialog] >> text=Leave without saving?').count()) === 1));
+await admin.keyboard.press('Escape');
+ok('Esc keeps editing', (await admin.locator('[role=dialog]').count()) === 0 && (await admin.locator('.adm-ptabs').count()) === 1);
+await admin.click('.adm-side nav >> text=Overview'); await admin.click('text=Discard edits'); await admin.waitForTimeout(500);
+ok('discard leaves without saving', (await admin.locator('h1').innerText()) === 'Overview');
+await admin.click('.adm-side nav >> text=Projects'); await admin.click('.adm-rowitem >> nth=1 >> .adm-rowitem__title'); await admin.waitForTimeout(800);
+ok('the discarded title never reached the server', (await admin.locator(`[id="${titleFor}"]`).inputValue()) === t0);
+await admin.locator('[role=tab]', { hasText: 'Case study' }).click();
+const tabsText = await admin.locator('#adm-tabpanel legend').allInnerTexts();
+ok('case study sections are in page order', tabsText.findIndex((t) => t.startsWith('Problem')) < tabsText.findIndex((t) => t.startsWith('Approach')) && tabsText.findIndex((t) => t.startsWith('Approach')) < tabsText.findIndex((t) => t.startsWith('Next')));
 await admin.locator('.adm-item >> nth=0').evaluate((d) => (d.open = true));
 await admin.screenshot({ path: '/home/claude/shots/adm-editor.png' });
 await admin.click('.adm-side nav >> text=Overview'); await admin.waitForTimeout(600);

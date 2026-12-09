@@ -43,3 +43,35 @@ export const HINTS = {
   why: 'The reason behind this decision, in one or two sentences.',
   glance: 'Short facts shown beside About.',
 };
+
+/** Fields with a fixed set of values get a dropdown instead of free typing. */
+export const ENUMS = {
+  tone: [['live', 'In development'], ['done', 'Finished'], ['soon', 'Coming soon']],
+  ev: [['verified', 'Verified (ran it)'], ['implemented', 'Implemented (in the code)'], ['partial', 'Partial'], ['planned', 'Planned']],
+  evidence: [['verified', 'Verified (ran it)'], ['implemented', 'Implemented (in the code)'], ['partial', 'Partial'], ['planned', 'Planned']],
+  frame: [['phone', 'Phone screen'], ['desktop', 'Desktop screen']],
+};
+
+/** Plain-language labels where the content key isn't clear on its own. */
+export const LABELS = {
+  repoPrivate: 'Code is private (hide code links)',
+  caseStudy: 'Case study',
+  kind: 'Category',
+  w: 'Width (px)',
+  h: 'Height (px)',
+  ev: 'Evidence',
+  hot: 'Highlight this node',
+  t: 'Name',
+  s: 'Subtitle',
+  d: 'What it does',
+  alt: 'Alt text',
+  href: 'Address',
+  built: 'What I built',
+};
+
+/** Picture paths (cover and gallery) use `src` too, but mean a file, not a code link. */
+export const isPicturePath = (id) => /-(cover|images-\d+)-src$/.test(id);
+export const PICTURE_HINT = 'Picture file on the site, e.g. /work/medref/symptoms.webp. Uploading from here comes in a later update.';
+
+/** Fields that show a running character count under them. */
+export const COUNTED = new Set(['summary', 'kind', 'tagline', 'intro', 'alt', 'caption']);

@@ -30,6 +30,38 @@ function Thumb({ p }) {
   );
 }
 
+/** One project card. `preview` renders it for the admin: no links out and no reveal animation. */
+export function ProjectCard({ p, i = 0, preview = false }) {
+  const hid = `p-${p.slug || 'preview'}`;
+  return (
+    <article className="s-card s-project" data-reveal={preview ? undefined : ''} style={{ '--d': `${0.05 * i}s` }} aria-labelledby={hid}>
+      <Thumb p={p} />
+      <div className="s-project__top">
+        <h3 id={hid}>{p.title || 'Untitled project'}</h3>
+        {p.status && <StatusBadge status={p.status} />}
+      </div>
+      {p.year && <p className="s-project__year">{p.year}</p>}
+      <p className="s-body">{p.summary}</p>
+      {p.stack?.length > 0 && (
+        <ul className="s-chips" aria-label="Technologies">
+          {p.stack.slice(0, 4).map((t) => <li key={t} className="s-chip">{t}</li>)}
+        </ul>
+      )}
+      {p.caseStudy ? (
+        preview ? <span className="s-project__go">Read case study →</span> : <Link to={`/work/${p.slug}`} className="s-project__go">Read case study →</Link>
+      ) : p.links?.length ? (
+        preview ? <span className="s-project__go">{p.links[0].label} →</span> : (
+          <a href={p.links[0].href} className="s-project__go" target="_blank" rel="noreferrer">
+            {p.links[0].label} →<span className="s-sr"> (opens in a new tab)</span>
+          </a>
+        )
+      ) : (
+        <span className="s-project__go" style={{ color: 'var(--s-text-3)' }}>Details coming soon</span>
+      )}
+    </article>
+  );
+}
+
 export default function Work() {
   const { work } = useContent();
   const [filter, setFilter] = useState('all');
@@ -44,31 +76,7 @@ export default function Work() {
           ))}
         </div>
         <div className="s-projects">
-          {list.map((p, i) => (
-            <article key={p.slug} className="s-card s-project" data-reveal style={{ '--d': `${0.05 * i}s` }} aria-labelledby={`p-${p.slug}`}>
-              <Thumb p={p} />
-              <div className="s-project__top">
-                <h3 id={`p-${p.slug}`}>{p.title}</h3>
-                <StatusBadge status={p.status} />
-              </div>
-              {p.year && <p className="s-project__year">{p.year}</p>}
-              <p className="s-body">{p.summary}</p>
-              {p.stack.length > 0 && (
-                <ul className="s-chips" aria-label="Technologies">
-                  {p.stack.slice(0, 4).map((t) => <li key={t} className="s-chip">{t}</li>)}
-                </ul>
-              )}
-              {p.caseStudy ? (
-                <Link to={`/work/${p.slug}`} className="s-project__go">Read case study →</Link>
-              ) : p.links?.length ? (
-                <a href={p.links[0].href} className="s-project__go" target="_blank" rel="noreferrer">
-                  {p.links[0].label} →<span className="s-sr"> (opens in a new tab)</span>
-                </a>
-              ) : (
-                <span className="s-project__go" style={{ color: 'var(--s-text-3)' }}>Details coming soon</span>
-              )}
-            </article>
-          ))}
+          {list.map((p, i) => <ProjectCard key={p.slug} p={p} i={i} />)}
         </div>
       </div>
     </section>
