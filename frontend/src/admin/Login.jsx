@@ -4,6 +4,10 @@ import { api } from './shared';
 import { Icon } from '../components/site/Icons';
 import { SITE_HOST } from '../site';
 
+// If the admin server hasn't answered by then, the network is most likely blocking it.
+const WAIT_MS = 15000;
+const UNREACHABLE = 'Can’t reach the admin server from this connection, so the password wasn’t checked. Your network may be blocking it: try mobile data, Wi-Fi, or a VPN, then sign in again.';
+
 export default function Login({ onToken, notice }) {
   const login = useMutation(api.auth.login);
   const [pw, setPw] = useState('');
@@ -15,7 +19,9 @@ export default function Login({ onToken, notice }) {
     setBusy(true);
     setMsg('');
     try {
-      const r = await login({ password: pw });
+      let timer;
+      const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), WAIT_MS); });
+      const r = await Promise.race([login({ password: pw }), late]).finally(() => clearTimeout(timer));
       if (r.ok) return onToken(r.token);
       setMsg({
         wrong_password: 'That password isn’t right.',
@@ -23,7 +29,7 @@ export default function Login({ onToken, notice }) {
         not_configured: 'Admin isn’t set up yet: add ADMIN_PASSWORD (12+ characters) in the Convex dashboard.',
       }[r.error] || 'Couldn’t sign in.');
     } catch {
-      setMsg('Couldn’t reach the server.');
+      setMsg(UNREACHABLE);
     } finally {
       setBusy(false);
     }

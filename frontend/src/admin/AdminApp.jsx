@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConvexProvider, ConvexReactClient, useMutation, useQuery } from 'convex/react';
 import { AdminFeedback } from './Feedback';
 import Login from './Login';
+import ConnectionBanner from './Connection';
 import Shell from './Shell';
 import { URL_, api, getToken, setStoredToken } from './shared';
 import '../styles/site.css';
@@ -45,7 +46,7 @@ export default function AdminApp() {
   return (
     <div className="site adm">
       {client ? (
-        <ConvexProvider client={client}><Gate /></ConvexProvider>
+        <ConvexProvider client={client}><ConnectionBanner /><Gate /></ConvexProvider>
       ) : (
         <p className="adm-pad">The admin needs a Convex deployment (VITE_CONVEX_URL). It’s set automatically on production builds.</p>
       )}

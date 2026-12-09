@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.6.2 — 2026-12-10 — Admin: say when the server can’t be reached
+
+### Fixed
+- Sign-in no longer spins on “Signing in…” forever when the network can’t reach Convex. After 15 seconds it stops and says the password wasn’t checked, with what to try (other network, VPN).
+- New banner on every admin screen when the connection is down for more than 8 seconds: “Can’t reach the admin server from this connection” if it never connected (usually a network blocking it), or “Connection lost. Reconnecting…” if it dropped. Before, screens just kept loading.
+
 ## 1.6.1 — 2026-12-10 — Reset the admin password without the Convex dashboard
 
 ### Added
