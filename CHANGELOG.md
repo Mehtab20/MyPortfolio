@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 1.6.1 — 2026-12-10 — Reset the admin password without the Convex dashboard
+
+### Added
+- `ADMIN_PASSWORD_RESET` (Vercel, Production): when set, the production build sets Convex’s `ADMIN_PASSWORD` to it before deploying, then you delete the variable. For when the Convex dashboard can’t be reached. The value is passed through stdin with the CLI’s output discarded, so it never reaches the build log; values under 12 characters are refused. Steps in `docs/ADMIN.md` → “Forgot the admin password”.
+
 ## 1.6.0 — 2026-12-10 — Admin: overview, lists and messages (step 3 of 4)
 
 ### Changed

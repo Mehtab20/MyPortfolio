@@ -28,6 +28,16 @@ Search engines see published changes after the next production build. A new
 case study is live at once as a normal page; its pre-rendered copy (better for
 search engines) is added on the next approved deploy, and the editor says so.
 
+## Forgot the admin password
+
+The password is `ADMIN_PASSWORD` in the Convex production deployment (Settings → Environment Variables). If you can’t open the Convex dashboard, set a new one through Vercel instead:
+
+1. Vercel → my-portfolio → Settings → Environment Variables: add `ADMIN_PASSWORD_RESET` for **Production**, value = the new password (at least 12 characters).
+2. Deployments → the latest production deployment → ⋯ → **Redeploy**. The build log says “Admin password changed”.
+3. Delete `ADMIN_PASSWORD_RESET` again, then sign in with the new password.
+
+The value goes from the build to Convex through standard input and is never printed.
+
 ## Getting around
 
 - **Computer:** the sidebar lists every section, grouped into Workspace, Content and Inbox. At the bottom are View live site, Keyboard shortcuts, the light/dark switch and Sign out.
