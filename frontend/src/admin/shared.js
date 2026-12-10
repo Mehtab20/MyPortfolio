@@ -1,10 +1,7 @@
-/* Shared admin constants, session storage and the feedback context. */
+/* Shared admin constants and the feedback context. */
 import { createContext, useContext } from 'react';
-import { anyApi } from 'convex/server';
 
-export const api = anyApi;
-export const URL_ = import.meta.env.VITE_CONVEX_URL;
-const TOKEN_KEY = 'mehtab-admin-token';
+export { api } from './data';
 
 export const SECTIONS = [
   { id: 'profile', label: 'Profile', single: true },
@@ -20,13 +17,6 @@ export const titleOf = (d, fallback) => d?.title || d?.name || d?.degree || d?.l
 export const recentTitle = (r) => (r.title && r.title !== r.collection ? r.title : sectionOf(r.collection)?.label || r.collection);
 export const when = (t) => (t ? new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 export const STATE = { live: ['Live', 'adm-pill--live'], changes: ['Unpublished changes', 'adm-pill--draft'], unpublished: ['Not on site', 'adm-pill--off'] };
-
-export function getToken() {
-  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
-}
-export function setStoredToken(t) {
-  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ }
-}
 
 export const isAuthError = (e) => /UNAUTHORIZED/.test(String(e?.message ?? e));
 export const Ctx = createContext({ run: async (fn) => fn(), toast: () => {} });

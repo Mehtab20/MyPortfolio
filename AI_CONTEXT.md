@@ -19,26 +19,26 @@
 | :--- | :--- |
 | UI | React 19, React Router DOM 7, plain CSS with design tokens (`src/styles/site.css`, scoped under `.site`) |
 | Build | Vite 8, server-side pre-render (`scripts/prerender.mjs`) |
-| Content + admin | Convex (realtime content, drafts, publish, version history, admin sessions) at `/admin` |
-| Contact | Vercel function `api/contact.js` (validation, rate limit, Turnstile, Resend email; optional Supabase REST storage when `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` are set) |
+| Content + admin | Postgres on Neon (free plan, connected through the Vercel–Neon integration). Browser never touches the database: `api/content.js` (public, published only), `api/admin.js` (admin API, Neon Auth JWT + `admins` table → 401/403), `api/auth.js` (same-origin Neon Auth proxy). SQL in `frontend/db/migrations/`, applied on every build. Admin at `/admin` with drafts, publish, version history and undo |
+| Contact | Vercel function `api/contact.js` (validation, durable rate limit in Postgres, Turnstile, Resend email, message stored in the `messages` table for the admin inbox) |
 | Hosting | Vercel (project `my-portfolio`), security headers and CSP in `frontend/vercel.json` |
 | Quality | ESLint, `check-content`, `check-build`, `test-contact`, `check-quality` (axe WCAG 2.2 AA, CSP, headers), end-to-end suite |
 
-Environment variable **names** (values live only in Vercel / Convex): `VITE_CONVEX_URL`, `CONVEX_DEPLOY_KEY`, `ADMIN_PASSWORD`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SERVER_SECRET` (same value in Vercel and Convex: durable contact rate limit and error reports).
+Environment variable **names** (values live only in Vercel): `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` (all set by the Neon integration; it also adds `VITE_NEON_AUTH_URL`, `PG*`, `POSTGRES_*` and others the code doesn't use), plus `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY` (optional `CONTACT_TO`, `CONTACT_FROM`). Retired with Convex: `VITE_CONVEX_URL`, `CONVEX_DEPLOY_KEY`, `ADMIN_PASSWORD`, `ADMIN_PASSWORD_RESET`, `SERVER_SECRET`.
 
 ## 3. Folder Structure
 
 ```
 frontend/
-  api/contact.js          contact form endpoint
-  convex/                 schema, content, auth, messages
+  api/                    contact, report, content (public), admin, auth (Neon Auth proxy); _db, _auth, _http helpers
+  db/migrations/          SQL: schema, functions (publish/undo/reorder), seed
   public/                 theme-init.js, resume.pdf, images, robots.txt
   scripts/                build, prerender and quality checks
   src/
     App.jsx, main.jsx, entry-server.jsx
     admin/                AdminApp, FieldEditor, fields
     components/site/      one component per section + nav, hooks, motion
-    content/*.json        fallback content (mirrors Convex)
+    content/*.json        fallback content (refreshed from the database at build)
     context/              ThemeContext + theme hook
     data/site.js          ContentProvider: the only place content is read
     pages/                Landing, CaseStudy, Resume, NotFound
@@ -48,7 +48,7 @@ docs/                     ADMIN, DESIGN_SPEC, QUALITY, LEGACY
 
 ## 4. Routes
 
-`/` landing · `/work/:slug` case study · `/resume` · `/admin/*` (Convex admin) · `*` 404.
+`/` landing · `/work/:slug` case study · `/resume` · `/admin/*` (admin, Neon) · `*` 404.
 
 ## 5. Design System
 
@@ -61,6 +61,16 @@ The SaaS template (Supabase auth, dashboard, AI chat, Stripe, old CMS, Express b
 ---
 
 ## 7. Work Log
+
+### 2026-12-10 — v2.0.0: Convex → Neon Postgres (branch `migrate/convex-to-neon`)
+- Content, history, messages, rate limits and client errors moved from Convex to Postgres on Neon (free plan, region AWS US East 1, connected to the Vercel project with the Vercel–Neon integration). Plain SQL migrations in `frontend/db/migrations/`, applied by `scripts/migrate.mjs` on every build; seed generated from `src/content/*.json`.
+- Publish, undo (restore), reorder, create and delete are Postgres functions, so each is one transaction.
+- Admin sign-in is Neon Auth (email + password) through a same-origin proxy (`/api/auth/*`, first-party cookie). `/api/admin/*` verifies the JWT (EdDSA, JWKS, issuer/audience = auth origin) and the `admins` table: 401 / 403 otherwise. Sessions, login attempts and the old password were removed.
+- Public site: built-in content first, then one fetch of `/api/content` (published only, cached 30 s at the edge). No realtime any more: visitors see published edits on their next page load. Build and site fall back to the repository content when the database is unreachable.
+- Deleted `frontend/convex/` and the `convex` package. CSP `connect-src` is now `'self'` only.
+- Tests: `tests/db/api.test.mjs` (12 groups) and the admin e2e now run in CI against a throwaway Postgres with a stand-in Neon Auth (`tests/lib/fake-auth.mjs`).
+- Owner steps after merge: trusted domains in Neon Auth, create the admin account, add it to `admins`, switch sign-ups off, delete the retired Convex variables in Vercel. See `docs/ADMIN.md`.
+- An abandoned first attempt on Supabase (project `my-portfolio`, Mumbai, empty tables) is not used by the code.
 
 ### 2026-12-06 — Clean-up (branch `chore/cleanup`)
 - Removed 60 unused template files from `src/`, the Express `backend/`, 8 unused packages and the Tailwind build plugin. Proven unused by an import graph from all 15 entry points and a clean build without them.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { useQuery } from 'convex/react';
+import { useQuery } from './data';
 import { AdminBoundary } from './Feedback';
 import Overview from './Overview';
 import Collection from './Collection';
@@ -36,8 +36,8 @@ function NavItem({ to, icon, label, end, badge }) {
   );
 }
 
-export default function Shell({ token, onSignOut, onExpired }) {
-  const o = useQuery(api.content.overview, { token });
+export default function Shell({ onSignOut, onExpired }) {
+  const o = useQuery(api.content.overview, {});
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   // The drawer remembers the page it was opened on, so it closes by itself when the page changes.
@@ -114,11 +114,11 @@ export default function Shell({ token, onSignOut, onExpired }) {
         <main className="adm-main">
           <AdminBoundary onExpired={onExpired}>
           <Routes>
-            <Route index element={<Overview token={token} />} />
-            <Route path="messages" element={<Messages token={token} />} />
-            <Route path="errors" element={<Errors token={token} />} />
-            <Route path=":collection" element={<Collection token={token} />} />
-            <Route path=":collection/:id" element={<Editor token={token} />} />
+            <Route index element={<Overview />} />
+            <Route path="messages" element={<Messages />} />
+            <Route path="errors" element={<Errors />} />
+            <Route path=":collection" element={<Collection />} />
+            <Route path=":collection/:id" element={<Editor />} />
           </Routes>
           </AdminBoundary>
         </main>

@@ -53,22 +53,7 @@ export default function Contact() {
       setForm({ name: '', email: '', subject: '', message: '', company: '' });
       setState({ status: 'ok', msg: 'Thanks. Your message has been sent, and I’ll reply by email.' });
     };
-    // 1. Straight into the admin inbox (Convex), when configured.
-    const url = import.meta.env.VITE_CONVEX_URL;
-    if (url) {
-      try {
-        const [{ ConvexHttpClient }, { anyApi }] = await Promise.all([import('convex/browser'), import('convex/server')]);
-        const res = await new ConvexHttpClient(url).mutation(anyApi.messages.submit, { ...form, startedAt: startedAt.current });
-        if (res?.ok) return done();
-        if (res?.error === 'busy') {
-          setState({ status: 'error', msg: 'Too many messages right now. Please try again in a few minutes.' });
-          return;
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    // 2. Fallback: the email pipeline at /api/contact.
+    // /api/contact emails me and stores the message in the admin inbox.
     try {
       const r = await fetch('/api/contact', {
         method: 'POST',

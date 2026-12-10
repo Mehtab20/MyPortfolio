@@ -1,8 +1,11 @@
 /*
  * POST /api/report — same-origin endpoint for client errors (keeps CSP
- * connect-src 'self'). Validates and forwards to Convex (errors:record).
- * Without VITE_CONVEX_URL + SERVER_SECRET it accepts and drops reports.
+ * connect-src 'self'). Validates and stores them in Postgres (client_errors,
+ * newest 500 kept) for the admin's Site errors page. Without DATABASE_URL it
+ * accepts and drops reports.
  */
+import { dbConfigured, query } from './_db.js';
+
 const MAX_BODY = 4000;
 const PER_IP = 20; // reports per IP per instance per 10 minutes
 const WINDOW_MS = 10 * 60 * 1000;
@@ -34,16 +37,12 @@ export default async function handler(req, res) {
   const report = { message: str(body.message, 500), where: str(body.where, 300), stack: str(body.stack, 2000) };
   if (!report.message) { res.statusCode = 400; return res.end(); }
 
-  const url = process.env.VITE_CONVEX_URL || process.env.CONVEX_URL;
-  const secret = process.env.SERVER_SECRET;
-  if (url && secret) {
+  if (dbConfigured()) {
     try {
-      await fetch(`${url.replace(/\/$/, '')}/api/mutation`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: 'errors:record', args: { secret, ...report }, format: 'json' }),
-      });
-    } catch { /* reporting must never fail the visitor */ }
+      await query('select record_client_error($1, $2, $3)', [report.message, report.where, report.stack]);
+    } catch (err) {
+      console.error('[report]', err?.message || err); // reporting must never fail the visitor
+    }
   }
   res.statusCode = 204;
   return res.end();

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useMutation, useQuery } from './data';
 import HelpLink from './Help';
 import SearchBox, { NoMatches } from './Search';
 import { api, matches, useAdmin, when } from './shared';
 
 /** Errors visitors' browsers hit on the public site (newest 100). */
-export default function Errors({ token }) {
-  const list = useQuery(api.errors.list, { token });
+export default function Errors() {
+  const list = useQuery(api.errors.list, {});
   const clear = useMutation(api.errors.clear);
   const { run } = useAdmin();
   const [query, setQuery] = useState('');
@@ -18,12 +18,12 @@ export default function Errors({ token }) {
         <div className="adm-head__tools">
           <HelpLink anchor="site-errors" topic="site errors" />
           {list?.length > 0 && (
-            <button type="button" className="adm-btn adm-btn--ghost" onClick={() => { if (window.confirm('Clear every recorded error?')) run(() => clear({ token }), 'Errors cleared.'); }}>Clear all</button>
+            <button type="button" className="adm-btn adm-btn--ghost" onClick={() => { if (window.confirm('Clear every recorded error?')) run(() => clear(), 'Errors cleared.'); }}>Clear all</button>
           )}
         </div>
       </header>
       {!list ? <p className="adm-muted">Loading…</p> : list.length === 0 ? (
-        <p className="adm-muted adm-empty">No errors recorded. When a visitor’s browser hits a script error on the site, it appears here within a second.</p>
+        <p className="adm-muted adm-empty">No errors recorded. When a visitor’s browser hits a script error on the site, it appears here.</p>
       ) : (
         <>
           <SearchBox value={query} onChange={setQuery} what="errors" />

@@ -744,18 +744,18 @@
     "featured": true,
     "index": "04",
     "title": "This portfolio",
-    "kind": "Personal site with a real-time CMS and quality gates",
+    "kind": "Personal site with an editable CMS and quality gates",
     "year": "2026",
     "status": {
       "label": "Live",
       "tone": "live"
     },
     "role": "Design & engineering",
-    "summary": "The site you’re on: pre-rendered React pages, a Convex-powered admin for drafts, publishing and messages, and automated checks for accessibility, speed, security headers and layout on every change.",
+    "summary": "The site you’re on: pre-rendered React pages, a Neon Postgres admin for drafts, publishing and messages, and automated checks for accessibility, speed, security headers and layout on every change.",
     "stack": [
       "React 19",
       "Vite",
-      "Convex",
+      "Neon Postgres",
       "Vercel",
       "Playwright",
       "axe-core"
@@ -779,27 +779,27 @@
           "nodes": [
             {
               "t": "Draft → Publish",
-              "d": "Every content change is a draft first; Publish makes it live, and the last 20 published versions can be restored.",
-              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/convex/content.js",
+              "d": "Every content change is a draft first; Publish makes it live in one database transaction, and every replaced version is kept so it can be restored.",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/db/migrations/002_functions.sql",
               "ev": "verified"
             },
             {
               "t": "Accuracy rules",
               "s": "blocks unverified claims",
               "d": "Publishing is refused when content contains claims that were removed for lack of evidence.",
-              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/convex/lib.js",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/db/migrations/002_functions.sql",
               "ev": "verified"
             }
           ]
         },
         {
-          "label": "Convex",
+          "label": "Neon Postgres",
           "nodes": [
             {
               "t": "Content & messages",
               "hot": true,
-              "d": "Realtime content, contact messages, admin sessions with hashed tokens and a login lockout, and client error reports.",
-              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/convex/schema.js",
+              "d": "Postgres tables for content, contact messages and error reports. The browser never connects to the database: small server functions read published content for visitors and check the admin’s sign-in before anything else.",
+              "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/db/migrations/001_schema.sql",
               "ev": "verified"
             }
           ]
@@ -828,7 +828,7 @@
           "nodes": [
             {
               "t": "Vercel",
-              "d": "Static pages and two small serverless functions (contact form and error reports) behind a strict Content Security Policy.",
+              "d": "Static pages plus small serverless functions (public content, admin, sign-in, contact form and error reports) behind a strict Content Security Policy.",
               "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/vercel.json",
               "ev": "verified"
             }
@@ -842,7 +842,7 @@
         "I also wanted to edit content from my phone without redeploying, and to know when something breaks."
       ],
       "approach": [
-        "Content lives in Convex and is edited in a small admin with drafts, publishing and version history. Pages are still pre-rendered at build time, so they load fast and search engines read them.",
+        "Content lives in Postgres on Neon and is edited in a small admin with drafts, publishing and version history. Pages are still pre-rendered at build time, so they load fast and search engines read them.",
         "Every claim is graded by evidence (verified, implemented, partial, planned) and linked to the code that proves it. Automated checks guard accessibility, speed, security headers and layout, so changes can’t quietly make the site worse."
       ],
       "architecture": [
@@ -854,9 +854,9 @@
         },
         {
           "layer": "Content",
-          "detail": "Convex tables for content (with drafts and history), messages, sessions, rate limits and client errors.",
+          "detail": "Postgres tables on Neon for content (with drafts and history), messages, rate limits and client errors, reached only through server functions. Admin sign-in uses Neon Auth.",
           "evidence": "verified",
-          "source": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/convex/schema.js"
+          "source": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/db/migrations/001_schema.sql"
         },
         {
           "layer": "Admin",
@@ -884,7 +884,7 @@
         },
         {
           "title": "Fast and indexable without giving up live editing",
-          "body": "Pages are pre-rendered from the published content at deploy time, and the live site updates from Convex after it loads."
+          "body": "Pages are pre-rendered from the published content at deploy time, and the live site reads the latest published content when it loads."
         },
         {
           "title": "Checks instead of promises",
@@ -897,7 +897,7 @@
       ],
       "contribution": [
         "Design system, every page and the admin",
-        "Convex schema and functions",
+        "Database schema, server functions and Postgres functions",
         "Build, pre-rendering and SEO",
         "Test suites and CI quality gates"
       ],

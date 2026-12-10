@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery } from 'convex/react';
+import { useMutation, useQuery } from './data';
 import { blankLike } from './fields';
 import HelpLink from './Help';
 import SearchBox, { NoMatches } from './Search';
@@ -22,10 +22,10 @@ function Thumb({ d }) {
   return <span className="adm-thumb" aria-hidden="true">{src ? <img src={src} alt="" loading="lazy" /> : letter}</span>;
 }
 
-export default function Collection({ token }) {
+export default function Collection() {
   const { collection } = useParams();
   const section = sectionOf(collection);
-  const rows = useQuery(api.content.adminList, section ? { token, collection } : 'skip');
+  const rows = useQuery(api.content.adminList, section ? { collection } : 'skip');
   const move = useMutation(api.content.move);
   const create = useMutation(api.content.create);
   const navigate = useNavigate();
@@ -44,8 +44,8 @@ export default function Collection({ token }) {
   const shownOn = shown.filter((r) => r.state !== 'unpublished');
   const shownOff = shown.filter((r) => r.state === 'unpublished');
   const reorder = async (r, dir) => {
-    const ok = await run(() => move({ token, id: r._id, dir }).then(() => true));
-    if (ok) toast('Order updated on the site.', 'ok', { label: 'Undo', fn: () => run(() => move({ token, id: r._id, dir: -dir }), 'Order put back.') });
+    const ok = await run(() => move({ id: r._id, dir }).then(() => true));
+    if (ok) toast('Order updated on the site.', 'ok', { label: 'Undo', fn: () => run(() => move({ id: r._id, dir: -dir }), 'Order put back.') });
   };
   const row = (r, arrows) => {
     const d = r.draft ?? r.data;
@@ -75,7 +75,7 @@ export default function Collection({ token }) {
     if ('title' in draft) draft.title = 'Untitled';
     else if ('name' in draft) draft.name = 'Untitled';
     else if ('degree' in draft) draft.degree = 'Untitled';
-    const id = await run(() => create({ token, collection, draft }));
+    const id = await run(() => create({ collection, draft }));
     if (id) navigate(`/admin/${collection}/${id}`);
   };
   return (

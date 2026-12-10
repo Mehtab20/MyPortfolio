@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useMutation, useQuery } from './data';
 import HelpLink from './Help';
 import SearchBox, { NoMatches } from './Search';
 import Confirm from './Dialog';
@@ -7,13 +7,13 @@ import { api, matches, useAdmin, when } from './shared';
 
 const FOLDERS = [['inbox', 'Inbox'], ['unread', 'Unread'], ['archived', 'Archived']];
 
-export default function Messages({ token }) {
+export default function Messages() {
   const [folder, setFolder] = useState('inbox');
   const [openId, setOpenId] = useState(null);
   const [query, setQuery] = useState('');
   const [deleting, setDeleting] = useState(null);
   const archived = folder === 'archived';
-  const list = useQuery(api.messages.list, { token, archived });
+  const list = useQuery(api.messages.list, { archived });
   const update = useMutation(api.messages.update);
   const remove = useMutation(api.messages.remove);
   const { run, toast } = useAdmin();
@@ -22,14 +22,14 @@ export default function Messages({ token }) {
   const shown = (list || []).filter((m) => (folder !== 'unread' || !m.read || m._id === openId) && matches(query, m.name, m.email, m.subject, m.message));
 
   useEffect(() => {
-    if (open && !open.read) run(() => update({ token, id: open._id, read: true }));
-  }, [open, token, update, run]);
+    if (open && !open.read) run(() => update({ id: open._id, read: true }));
+  }, [open, update, run]);
 
   const pick = (f) => { setFolder(f); setOpenId(null); };
   const archive = (m) => {
     setOpenId(null);
-    run(() => update({ token, id: m._id, archived: !m.archived }).then(() => true)).then((ok) => {
-      if (ok) toast(m.archived ? 'Moved to inbox.' : 'Archived.', 'ok', { label: 'Undo', fn: () => run(() => update({ token, id: m._id, archived: m.archived }), 'Undone.') });
+    run(() => update({ id: m._id, archived: !m.archived }).then(() => true)).then((ok) => {
+      if (ok) toast(m.archived ? 'Moved to inbox.' : 'Archived.', 'ok', { label: 'Undo', fn: () => run(() => update({ id: m._id, archived: m.archived }), 'Undone.') });
     });
   };
   const copy = async (email) => {
@@ -51,7 +51,7 @@ export default function Messages({ token }) {
       <div className={`adm-inbox${open ? ' is-reading' : ''}`}>
         <ul className="adm-card adm-inbox__list" aria-label={`${FOLDERS.find(([k]) => k === folder)[1]} messages`}>
           {!list ? [0, 1, 2].map((i) => <li key={i} className="adm-skel" style={{ height: 58, margin: 6 }} aria-hidden="true" />) : list.length === 0 ? (
-            <li className="adm-muted adm-empty">{archived ? 'Nothing archived. Archived messages land here.' : 'No messages yet. Messages from the contact form appear here within a second.'}</li>
+            <li className="adm-muted adm-empty">{archived ? 'Nothing archived. Archived messages land here.' : 'No messages yet. Messages from the contact form appear here.'}</li>
           ) : shown.length === 0 ? (
             query ? <li><NoMatches query={query} onClear={() => setQuery('')} /></li> : <li className="adm-muted adm-empty">All read. Nothing new.</li>
           ) : shown.map((m) => (
@@ -73,7 +73,7 @@ export default function Messages({ token }) {
                 <a className="adm-btn" href={`mailto:${open.email}?subject=${encodeURIComponent(`Re: ${open.subject}`)}`}>Reply by email</a>
                 <button type="button" className="adm-btn adm-btn--ghost" onClick={() => copy(open.email)}>Copy address</button>
                 <button type="button" className="adm-btn adm-btn--ghost" onClick={() => archive(open)}>{open.archived ? 'Move to inbox' : 'Archive'}</button>
-                <button type="button" className="adm-btn adm-btn--ghost" onClick={() => run(() => update({ token, id: open._id, read: !open.read }))}>Mark {open.read ? 'unread' : 'read'}</button>
+                <button type="button" className="adm-btn adm-btn--ghost" onClick={() => run(() => update({ id: open._id, read: !open.read }))}>Mark {open.read ? 'unread' : 'read'}</button>
                 <button type="button" className="adm-btn adm-btn--danger" onClick={() => setDeleting(open)}>Delete…</button>
               </div>
             </>
@@ -86,7 +86,7 @@ export default function Messages({ token }) {
           onCancel={() => setDeleting(null)}
           actions={[
             ...(deleting.archived ? [] : [{ label: 'Archive instead', onClick: () => { const m = deleting; setDeleting(null); archive(m); } }]),
-            { label: 'Delete for good', kind: 'danger', onClick: () => { const m = deleting; setDeleting(null); setOpenId(null); run(() => remove({ token, id: m._id }), 'Message deleted.'); } },
+            { label: 'Delete for good', kind: 'danger', onClick: () => { const m = deleting; setDeleting(null); setOpenId(null); run(() => remove({ id: m._id }), 'Message deleted.'); } },
           ]}
         >The message from {deleting.name} is removed for good. Archiving keeps it out of your inbox instead.</Confirm>
       )}

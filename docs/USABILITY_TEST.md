@@ -42,4 +42,4 @@ Score each from 1 (strongly disagree) to 5 (strongly agree).
 Average SUS: ___  Fix the most common problem first, then test again.
 
 ## Analytics
-None by decision (6 Dec 2026): the site keeps `script-src 'self'` and sets no cookies. If wanted later, prefer a same-origin, cookieless page counter stored in Convex.
+None by decision (6 Dec 2026): the site keeps `script-src 'self'` and sets no cookies. If wanted later, prefer a same-origin, cookieless page counter stored in Postgres.

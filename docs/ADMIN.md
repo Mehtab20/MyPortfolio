@@ -1,42 +1,73 @@
 # Admin dashboard (`/admin`)
 
-Manage everything on the site in realtime. Content lives in Convex; the site
-renders the content baked into the build first (so pre-rendered pages and SEO
-stay intact), then subscribes to Convex and swaps in published changes live.
+Manage everything on the site. Content lives in Postgres on Neon. The browser
+never connects to the database: the admin goes through `/api/admin/*` and
+signs in with Neon Auth through `/api/auth/*`, both Vercel functions on this
+site. Visitors get the content baked into the build first (so pre-rendered
+pages and SEO stay intact), then the latest published content from
+`/api/content` once the page has loaded.
 
 ## Setup (once)
 
-1. Vercel → my-portfolio → Settings → Environment Variables:
-   `CONVEX_DEPLOY_KEY` = a **Production** deploy key (starts with `prod:`), Production only.
-2. Convex dashboard → mehtabakbar-portfolio → **Production** → Settings →
-   Environment Variables: `ADMIN_PASSWORD` = a password of 12+ characters.
-3. Deploy (merge to main). The first production build seeds Convex from
-   `frontend/src/content/*.json`.
+1. **Connect Neon** (done December 2026): Vercel → my-portfolio → Storage →
+   Neon database, connected to Production and Preview. That sets
+   `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`,
+   `NEON_AUTH_JWKS_URL` and `VITE_NEON_AUTH_URL`. Nobody pastes secrets.
+2. **Tables and content:** every build runs `scripts/migrate.mjs`, which
+   applies new files in `frontend/db/migrations/` once each and seeds the
+   content from `frontend/src/content/*.json` into an empty database. To run
+   it by hand: `DATABASE_URL_UNPOOLED=… npm run db:migrate`.
+3. **Trusted domains:** Neon Auth only accepts sign-ins from sites on its list.
+   Add `https://mehtabakbar.vercel.app` (and the preview address you test on)
+   in the Neon Console under Auth settings, or with
+   `neon neon-auth domain add https://mehtabakbar.vercel.app`.
+4. **First sign-in:** see below.
+5. **Switch sign-ups off** once your account works:
+   `neon neon-auth config email-password update --disable-sign-up`
+   (or the same setting in the Neon Console, or the Neon API field
+   `disable_sign_up`). New accounts can't get into the admin anyway (only
+   ids in `admins` can), but this stops strangers creating accounts at all.
+
+## First sign-in
+
+1. Open `/admin` → **First time here? Create the admin account** → your email
+   and a password (12+ characters).
+2. The page says the account isn't an admin yet. In the Neon Console → SQL
+   Editor, run (with your email):
+
+   ```sql
+   insert into admins (user_id, email)
+   select id::text, email from neon_auth."user" where email = 'you@example.com';
+   ```
+3. Sign in. Then switch sign-ups off (Setup, step 5).
 
 ## How it works
 
 | Action | Effect |
 |---|---|
 | Edit + **Save draft** | Saved, not visible on the site |
-| **Publish** | Live for every visitor within about a second. Blocked if the text contains an unverified claim (same rules as `scripts/check-content.mjs`) |
+| **Publish** | Live for visitors on their next page load (the public content is cached for up to 30 seconds). Blocked if the text contains an unverified claim (same rules as `scripts/check-content.mjs`). One database transaction: the replaced version goes to history in the same step |
 | **Versions → Restore** | Puts an earlier published version back as a draft |
 | **Hide from site** / **Delete** | Removes an item (both keep a version for undo) |
-| ↑ ↓ in a list | Reorders on the site immediately |
+| ↑ ↓ in a list | Reorders on the site |
 | **Messages** | Contact-form inbox: read, archive, reply by email |
+
+Admin screens reload after every change you make, when you come back to the
+tab, and every 30 seconds while it's open. There is no realtime push.
 
 Search engines see published changes after the next production build. A new
 case study is live at once as a normal page; its pre-rendered copy (better for
-search engines) is added on the next approved deploy, and the editor says so.
+search engines) is added on the next deploy, and the editor says so.
+
+If the database is paused or unreachable, the public site keeps working from
+the content it was built with, and builds fall back to the repository content.
 
 ## Forgot the admin password
 
-The password is `ADMIN_PASSWORD` in the Convex production deployment (Settings → Environment Variables). If you can’t open the Convex dashboard, set a new one through Vercel instead:
-
-1. Vercel → my-portfolio → Settings → Environment Variables: add `ADMIN_PASSWORD_RESET` for **Production**, value = the new password (at least 12 characters).
-2. Deployments → the latest production deployment → ⋯ → **Redeploy**. The build log says “Admin password changed”.
-3. Delete `ADMIN_PASSWORD_RESET` again, then sign in with the new password.
-
-The value goes from the build to Convex through standard input and is never printed.
+Neon Auth keeps the password. Ways back in: reset it from the Neon Console
+(Auth → Users) if your console offers it there, or create a fresh account
+while sign-ups are briefly switched back on and put its id in `admins`
+(First sign-in, step 2), then delete the old row.
 
 ## Getting around
 
@@ -67,7 +98,7 @@ The **Overview** separates real *unpublished changes* (edits to something on the
 
 ## Messages
 
-- Contact-form messages arrive here within a second. Unread ones have a dot.
+- Contact-form messages arrive here (the list reloads every 30 seconds and when you come back to the tab). Unread ones have a dot.
 - **Reply by email** opens your mail app; **Archive** moves a message out of the inbox; **Delete** removes it for good (asks first).
 - Search covers name, email, subject and message text.
 
@@ -75,7 +106,7 @@ Folders: **Inbox**, **Unread** and **Archived**. **Copy address** copies the sen
 
 ## Site errors
 
-Script errors that visitors' browsers hit on the public site (render crashes caught by the error boundary, uncaught errors, unhandled promise rejections) are sent to `/api/report` on the same origin and stored in Convex (newest 500). Open **Site errors** to read them; **Clear all** empties the list. Needs `SERVER_SECRET` set to the same value in Vercel and Convex; without it reports are dropped.
+Script errors that visitors' browsers hit on the public site (render crashes caught by the error boundary, uncaught errors, unhandled promise rejections) are sent to `/api/report` on the same origin and stored in Postgres (newest 500). Open **Site errors** to read them; **Clear all** empties the list. Without `DATABASE_URL` reports are dropped.
 
 ## Keyboard shortcuts
 
@@ -105,13 +136,27 @@ Fields whose meaning isn't obvious show one line of help under them in the edito
 
 ## Security
 
-- One admin, password stored only in Convex's environment; 8 failed attempts lock sign-in for 15 minutes.
-- Sessions are random 256-bit tokens, stored hashed, valid 14 days.
-- Every admin function checks the session on the server. The public can only read published content, submit the contact form and run the one-time seed.
+- Sign-in is Neon Auth (email and password). Its session cookie is set for this
+  site only (`Path=/api/auth`, `HttpOnly`, `Secure`, `SameSite=Strict`), so
+  browsers that block third-party cookies still work.
+- Every `/api/admin/*` call carries a short-lived Neon Auth token (15 minutes).
+  The function checks its signature (EdDSA, Neon's public keys), issuer,
+  audience and expiry, then that the user id is in `admins`: otherwise 401
+  (not signed in) or 403 (not an admin). Nothing is checked only in the browser.
+- The auth proxy passes on only sign-in, sign-up, sign-out, get-session and
+  token. Sign-up is there for the first account; switch it off afterwards.
+- `DATABASE_URL` is used only by the Vercel functions and the build. The public
+  can read published content (`/api/content`), send the contact form (rate
+  limited per hashed IP in Postgres) and report errors.
 
 ## Files
 
-- `frontend/convex/` functions: `content.js`, `messages.js`, `auth.js`, `schema.js`, `lib.js`
-- `frontend/src/admin/` UI, one file per screen: `AdminApp.jsx` (sign-in gate), `Login`, `Shell` (menu + shortcuts), `Overview`, `Collection`, `Editor` (+ `Versions`, `useLocalBackup`), `Messages`; shared parts `FieldEditor` (one form for any content shape), `fields.js` (hints), `Search`, `Help`, `Shortcuts`, `Feedback`, `shared.js`; styles `admin.css`
-- `frontend/src/data/site.js` + `live.js` content provider and realtime subscription
-- `frontend/scripts/vercel-build.mjs`, `pull-content.mjs` build steps
+- `frontend/db/migrations/`: `001_schema.sql` (tables), `002_functions.sql`
+  (publish, undo, reorder… one transaction each), `003_seed.sql` (generated by
+  `scripts/seed-sql.mjs`)
+- `frontend/api/`: `admin.js` (admin API), `auth.js` (Neon Auth proxy),
+  `content.js` (public content), `contact.js`, `report.js`; shared `_db.js`,
+  `_auth.js` (token check), `_http.js`
+- `frontend/src/admin/` UI, one file per screen: `AdminApp.jsx` (sign-in gate), `Login`, `Shell` (menu + shortcuts), `Overview`, `Collection`, `Editor` (+ `Versions`, `useLocalBackup`), `Messages`; shared parts `data.js` (sign-in, API calls, reloads), `FieldEditor` (one form for any content shape), `fields.js` (hints), `Search`, `Help`, `Shortcuts`, `Feedback`, `shared.js`; styles `admin.css`
+- `frontend/src/data/site.js` + `live.js` content provider and the `/api/content` fetch
+- `frontend/scripts/vercel-build.mjs`, `migrate.mjs`, `pull-content.mjs` build steps
