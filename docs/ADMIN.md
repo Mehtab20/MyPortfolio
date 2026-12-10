@@ -51,6 +51,7 @@ pages and SEO stay intact), then the latest published content from
 | **Hide from site** / **Delete** | Removes an item (both keep a version for undo) |
 | ↑ ↓ in a list | Reorders on the site |
 | **Messages** | Contact-form inbox: read, archive, reply by email |
+| **Profile → Change photo** | Uploads a new profile photo (cropped square in the browser). Saved with the draft; Publish to use it. **Use the original photo** reverts |
 
 Admin screens reload after every change you make, when you come back to the
 tab, and every 30 seconds while it's open. There is no realtime push.

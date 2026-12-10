@@ -13,6 +13,7 @@
  */
 import { createContext, createElement, useContext, useEffect, useState } from 'react';
 import profile from '../content/profile.json';
+import defaultPortrait from '../assets/portrait.webp';
 import aboutFile from '../content/about.json';
 import services from '../content/services.json';
 import skills from '../content/skills.json';
@@ -29,6 +30,9 @@ const STATIC = shapeContent(STATIC_RAW);
 
 // Static exports for build-time code (SEO, pre-rendering).
 export { profile, services, experience, education };
+
+/** The profile photo: one uploaded from the admin (/api/media/<id>), or the one built into the site. */
+export const photoOf = (p) => (typeof p?.photo === 'string' && /^\/api\/media\/[0-9a-f-]{36}$/i.test(p.photo) ? p.photo : defaultPortrait);
 export const about = STATIC.about;
 export const glance = STATIC.glance;
 export const toolkit = STATIC.toolkit;

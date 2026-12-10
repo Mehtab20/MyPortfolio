@@ -99,6 +99,22 @@ await admin.locator('.adm-list li >> text=Restore').last().click(); await admin.
 await admin.click('.adm-actions >> text=Publish');
 ok('restore an older version + publish reverts site', await siteShows(async () => (await site.locator('.s-hero__tag').innerText()) !== TAG));
 
+// Profile photo: upload (cropped in the browser), publish, then back to the original.
+const heroSrc = () => site.locator('.s-photo img').getAttribute('src');
+const builtIn = await heroSrc();
+ok('profile editor has a photo control', (await admin.locator('legend:has-text("Profile photo")').count()) === 1);
+await admin.setInputFiles('#adm-photo-file', new URL('../public/icons/icon-512.png', import.meta.url).pathname);
+ok('photo uploads and previews', await waitFor(async () => (await admin.locator('.adm-photo .adm-msg').innerText()).includes('New photo ready'), 10000)
+  && /^\/api\/media\//.test(await admin.locator('.adm-photo__img').getAttribute('src')));
+await admin.click('.adm-actions >> button:has-text("Publish")');
+ok('new photo shows on the site', await siteShows(async () => /^\/api\/media\//.test(await heroSrc())));
+ok('nav avatar uses it too', /^\/api\/media\//.test(await site.locator('.s-avatar').first().getAttribute('src')));
+const shown = await site.evaluate(() => { const i = document.querySelector('.s-photo img'); return i.complete && i.naturalWidth; });
+ok(`uploaded photo loads (${shown}px wide)`, shown > 0 && shown <= 640);
+await admin.click('text=Use the original photo');
+await admin.click('.adm-actions >> button:has-text("Publish")');
+ok('back to the original photo', await siteShows(async () => (await heroSrc()) === builtIn));
+
 await admin.click('.adm-side nav >> text=Projects'); await admin.waitForSelector('.adm-rowitem');
 const nProjects = await admin.locator('.adm-rowitem').count();
 ok('projects list', nProjects >= 2);

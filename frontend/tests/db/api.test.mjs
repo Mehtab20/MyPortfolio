@@ -33,7 +33,7 @@ async function call(handler, { method = 'GET', url = '/', body, headers = {} } =
 }
 
 describe('database and server functions', { skip }, () => {
-  let db, auth, admin, content, report, authProxy;
+  let db, auth, admin, content, report, authProxy, media;
   let adminToken, userToken;
   const as = (token) => ({ authorization: `Bearer ${token}` });
   const get = (path, token = adminToken) => call(admin, { url: `/api/admin/${path}`, headers: as(token) });
@@ -51,6 +51,7 @@ describe('database and server functions', { skip }, () => {
     ({ default: content } = await import('../../api/content.js'));
     ({ default: report } = await import('../../api/report.js'));
     ({ default: authProxy } = await import('../../api/auth.js'));
+    ({ default: media } = await import('../../api/media.js'));
   });
   after(async () => { await auth?.close(); await db?.close(); });
 
@@ -215,6 +216,35 @@ describe('database and server functions', { skip }, () => {
     assert.equal((await db.query('select count(*)::int as n from client_errors'))[0].n, 500);
     await post('errors-clear', {});
     assert.equal((await get('errors')).json.length, 0);
+  });
+
+  test('profile photo: admin-only upload, checked, served from /api/media with long caching', async () => {
+    const webp = fs.readFileSync(new URL('../../src/assets/portrait.webp', import.meta.url));
+    const body = { contentType: 'image/webp', data: webp.toString('base64'), width: 320, height: 320 };
+    assert.equal((await call(admin, { method: 'POST', url: '/api/admin/upload-image', body })).status, 401, 'needs sign-in');
+    assert.equal((await post('upload-image', body, userToken)).status, 403, 'needs an admin');
+    assert.equal((await post('upload-image', { ...body, contentType: 'image/svg+xml' })).status, 400, 'no SVG (could carry script)');
+    assert.equal((await post('upload-image', { ...body, contentType: 'image/png' })).status, 400, 'bytes must match the type');
+    assert.equal((await post('upload-image', { ...body, data: Buffer.alloc(1_000_001, 1).toString('base64') })).status, 400, 'too large');
+    const up = await post('upload-image', body);
+    assert.equal(up.status, 200);
+    assert.match(up.json.url, /^\/api\/media\/[0-9a-f-]{36}$/);
+    const got = await call(media, { url: up.json.url });
+    assert.equal(got.status, 200);
+    assert.equal(got.headers['content-type'], 'image/webp');
+    assert.match(got.headers['cache-control'], /immutable/);
+    assert.equal(Number(got.headers['content-length']), webp.length);
+    assert.equal((await call(media, { url: '/api/media/00000000-0000-0000-0000-000000000000' })).status, 404);
+    assert.equal((await call(media, { url: '/api/media/../../etc' })).status, 404);
+
+    const [row] = (await get('content?collection=profile')).json;
+    await post('save-draft', { id: row._id, draft: { ...row.data, photo: up.json.url } });
+    assert.deepEqual((await post('publish', { id: row._id })).json, { ok: true });
+    assert.equal((await call(content, { url: '/api/content' })).json.profile.photo, up.json.url);
+    const versions = (await get(`versions?id=${row._id}`)).json;
+    await post('restore', { historyId: versions[0]._id });
+    await post('publish', { id: row._id });
+    assert.equal((await call(content, { url: '/api/content' })).json.profile.photo, undefined, 'undo goes back to the built-in photo');
   });
 
   test('auth proxy: sign in, sign up, token, sign out; first-party cookie; nothing else passed on', async () => {
