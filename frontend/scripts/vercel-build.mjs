@@ -1,46 +1,32 @@
 /*
  * Vercel build entry.
  *
- * Production (CONVEX_DEPLOY_KEY set): deploy the Convex functions, pull the
- * published content into src/content so pre-rendered pages match the admin,
- * then build. VITE_CONVEX_URL is set by `convex deploy` for the inner command.
+ * 1. Apply any new SQL migrations (db/migrations) with DATABASE_URL_UNPOOLED.
+ *    Already-applied files are skipped. If the database can't be reached the
+ *    build carries on; the site still works from the repository content.
+ * 2. Pull the published content into src/content (scripts/pull-content.mjs),
+ *    so pre-rendered pages match the admin. Falls back to the repository.
+ * 3. Build.
  *
- * `convex deploy --cmd` runs the command BEFORE it pushes the functions, so a
- * first plain deploy pushes them; otherwise pull-content would call the
- * previous deployment's functions and miss new ones (such as a migration).
- *
- * Preview builds (no key): plain build from the content in the repository.
- *
- * Password reset without the Convex dashboard: set ADMIN_PASSWORD_RESET in
- * Vercel (Production), redeploy, then delete it. The build hands the value to
- * Convex as ADMIN_PASSWORD through stdin; it is never printed or logged.
+ * Both variables are set by the Vercel–Neon integration. Without them (for
+ * example a fork) this is a plain build from the repository content.
  */
 import { spawnSync } from 'node:child_process';
+import { migrate } from './migrate.mjs';
 
 const run = (cmd, args) => {
   const r = spawnSync(cmd, args, { stdio: 'inherit', shell: false });
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 
-function resetAdminPassword() {
-  const value = process.env.ADMIN_PASSWORD_RESET;
-  if (!value) return;
-  if (value.length < 12) {
-    console.error('[admin] ADMIN_PASSWORD_RESET is shorter than 12 characters, so the admin password was NOT changed.');
-    return;
+if (process.env.DATABASE_URL_UNPOOLED) {
+  try {
+    await migrate(process.env.DATABASE_URL_UNPOOLED);
+  } catch (err) {
+    console.warn(`[db] Migrations not applied (${err.message}). Building from the content in the repository.`);
   }
-  // stdout/stderr are swallowed so nothing the CLI might echo can reach the build log.
-  const r = spawnSync('npx', ['convex', 'env', 'set', 'ADMIN_PASSWORD'], { input: value, stdio: ['pipe', 'ignore', 'ignore'], shell: false });
-  console.log(r.status === 0
-    ? '[admin] Admin password changed from ADMIN_PASSWORD_RESET. Delete that variable in Vercel now.'
-    : '[admin] Could not change the admin password (convex env set failed). The old password still works.');
-}
-
-if (process.env.CONVEX_DEPLOY_KEY) {
-  resetAdminPassword();
-  run('npx', ['convex', 'deploy', '--typecheck=disable']);
-  run('npx', ['convex', 'deploy', '--typecheck=disable', '--cmd-url-env-var-name', 'VITE_CONVEX_URL', '--cmd', 'node scripts/pull-content.mjs && npm run build']);
 } else {
-  console.log('[build] No CONVEX_DEPLOY_KEY: building from repository content (preview).');
-  run('npm', ['run', 'build']);
+  console.log('[db] DATABASE_URL_UNPOOLED not set: no database for this build.');
 }
+run('node', ['scripts/pull-content.mjs']);
+run('npm', ['run', 'build']);

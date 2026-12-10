@@ -2,6 +2,23 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 2.0.0 — 2026-12-10 — Content and admin move from Convex to Neon Postgres
+
+### Changed
+- **Database:** content, version history, messages, the contact rate limit and site errors now live in Postgres on Neon (Vercel–Neon integration, free plan) instead of Convex. Schema, functions and seed are plain SQL in `frontend/db/migrations/`; every build applies new files once (`scripts/migrate.mjs`).
+- **Admin sign-in:** email and password with Neon Auth, replacing the single admin password. A first account can be created on the sign-in page; it can only open the admin once its id is in the `admins` table (see `docs/ADMIN.md` → First sign-in).
+- **Admin data:** all reads and changes go through `/api/admin/*`, which checks the Neon Auth token and the `admins` table on the server (401 / 403). Publish, restore, reorder and delete each run as one database transaction. Screens reload after every change, on returning to the tab and every 30 seconds.
+- **Public site:** after the page loads it fetches the latest published content once from `/api/content` (published only, cached 30 seconds). Published edits now show on a visitor’s next page load instead of instantly. If the database is paused or unreachable, the site and the build use the content in the repository.
+- **Contact form:** always goes through `/api/contact`, which now stores the message for the admin inbox and keeps the rate limit in Postgres.
+- Case study “This portfolio” updated to describe the Neon setup.
+
+### Removed
+- `frontend/convex/`, the `convex` package, admin sessions and login lockout tables, `ADMIN_PASSWORD`, `ADMIN_PASSWORD_RESET`, `CONVEX_DEPLOY_KEY`, `VITE_CONVEX_URL` and `SERVER_SECRET`. The Content Security Policy no longer allows any Convex host (`connect-src 'self'`).
+
+### Tests
+- New `npm run test:db`: migrations, seed, 401 on every admin route without a token, 403 for non-admins, drafts never public, publish/undo, banned claims, create/reorder/hide/delete, inbox, error reports (500 cap), durable contact rate limit, auth proxy cookie rewrite.
+- `npm run test:admin` (admin end-to-end) now runs in CI against a throwaway Postgres and a stand-in for Neon Auth: 62 checks.
+
 ## 1.6.2 — 2026-12-10 — Admin: say when the server can’t be reached
 
 ### Fixed

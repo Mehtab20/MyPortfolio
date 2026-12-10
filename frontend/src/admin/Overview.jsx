@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation, useQuery } from 'convex/react';
+import { useMutation, useQuery } from './data';
 import HelpLink from './Help';
 import SearchBox from './Search';
 import Confirm from './Dialog';
@@ -10,9 +10,9 @@ import { api, matches, recentTitle, sectionOf, useAdmin, when } from './shared';
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-export default function Overview({ token }) {
-  const o = useQuery(api.content.overview, { token });
-  const errors = useQuery(api.errors.list, { token });
+export default function Overview() {
+  const o = useQuery(api.content.overview, {});
+  const errors = useQuery(api.errors.list, {});
   const publish = useMutation(api.content.publish);
   const remove = useMutation(api.content.remove);
   const { run, toast } = useAdmin();
@@ -28,7 +28,7 @@ export default function Overview({ token }) {
   const recentErrors = errors ? errors.filter((e) => e.at >= since).length : null;
   const live = o.live || o.counts;
   const showAgain = async (d) => {
-    const r = await run(() => publish({ token, id: d._id }));
+    const r = await run(() => publish({ id: d._id }));
     if (!r) return;
     if (r.ok) toast(`${d.title} is on the site again.`);
     else toast(`Can’t show it yet: ${r.problems.join('; ')}. Open it to fix.`, 'err');
@@ -91,7 +91,7 @@ export default function Overview({ token }) {
         <Confirm
           title={`Delete “${deleting.title}”?`}
           onCancel={() => setDeleting(null)}
-          actions={[{ label: 'Delete for good', kind: 'danger', onClick: async () => { const d = deleting; setDeleting(null); await run(() => remove({ token, id: d._id }), `${d.title} deleted.`); } }]}
+          actions={[{ label: 'Delete for good', kind: 'danger', onClick: async () => { const d = deleting; setDeleting(null); await run(() => remove({ id: d._id }), `${d.title} deleted.`); } }]}
         >It disappears from the admin as well as the site, and this can’t be undone. To keep it out of sight but recoverable, leave it here.</Confirm>
       )}
     </>

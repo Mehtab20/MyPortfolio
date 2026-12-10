@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useMutation, useQuery } from 'convex/react';
+import { useMutation, useQuery } from './data';
 import FieldEditor from './FieldEditor';
 import { ProjectPreview, ProjectTabs } from './ProjectParts';
 import { problems, tabOfProblem } from './checks';
@@ -10,12 +10,12 @@ import Confirm from './Dialog';
 import { useLocalBackup } from './useLocalBackup';
 import { STATE, api, sectionOf, titleOf, useAdmin, when } from './shared';
 
-export default function Editor({ token }) {
+export default function Editor() {
   const { collection, id } = useParams();
   const section = sectionOf(collection);
-  const rows = useQuery(api.content.adminList, { token, collection });
+  const rows = useQuery(api.content.adminList, { collection });
   const row = rows?.find((r) => r._id === id);
-  const versions = useQuery(api.content.versions, row ? { token, id } : 'skip');
+  const versions = useQuery(api.content.versions, row ? { id } : 'skip');
   const saveDraft = useMutation(api.content.saveDraft);
   const publish = useMutation(api.content.publish);
   const discard = useMutation(api.content.discardDraft);
@@ -59,7 +59,7 @@ export default function Editor({ token }) {
   const act = async (fn, ok) => { setBusy(true); try { return await run(fn, ok); } finally { setBusy(false); } };
   const save = async () => {
     if (!dirty) return toast('Nothing to save: no unsaved edits.');
-    const r = await act(() => saveDraft({ token, id, draft: local }).then(() => true), 'Draft saved. Not on the site yet.');
+    const r = await act(() => saveDraft({ id, draft: local }).then(() => true), 'Draft saved. Not on the site yet.');
     if (r) { setEdits(null); clearBackup(); }
   };
 
@@ -83,8 +83,8 @@ export default function Editor({ token }) {
       return;
     }
     const r = await act(async () => {
-      if (dirty) await saveDraft({ token, id, draft: local });
-      return publish({ token, id });
+      if (dirty) await saveDraft({ id, draft: local });
+      return publish({ id });
     });
     if (!r) return;
     setEdits(null);
@@ -129,7 +129,7 @@ export default function Editor({ token }) {
             <button type="button" className="adm-btn" onClick={doPublish} disabled={busy}>{busy ? 'Working…' : 'Publish'}</button>
             <button type="button" className="adm-btn adm-btn--ghost" onClick={save} disabled={!dirty || busy} title="Save draft (Ctrl/⌘ + S)">Save draft</button>
             {(row.draft !== null || dirty) && row.data && (
-              <button type="button" className="adm-btn adm-btn--ghost" onClick={async () => { if (await act(() => discard({ token, id }).then(() => true), 'Changes discarded.')) { setEdits(null); clearBackup(); } }}>Discard changes</button>
+              <button type="button" className="adm-btn adm-btn--ghost" onClick={async () => { if (await act(() => discard({ id }).then(() => true), 'Changes discarded.')) { setEdits(null); clearBackup(); } }}>Discard changes</button>
             )}
             <a className="adm-btn adm-btn--ghost" href={live} target="_blank" rel="noreferrer">View on site ↗</a>
             <p className="adm-muted adm-small">Last published {when(row.publishedAt)}</p>
@@ -139,15 +139,15 @@ export default function Editor({ token }) {
           </div>
           {!section?.single && (
             <div className="adm-card adm-actions">
-              {row.data && <button type="button" className="adm-btn adm-btn--ghost" onClick={() => act(() => unpublish({ token, id }), 'Hidden from the site. It stays here as a draft.')}>Hide from site</button>}
+              {row.data && <button type="button" className="adm-btn adm-btn--ghost" onClick={() => act(() => unpublish({ id }), 'Hidden from the site. It stays here as a draft.')}>Hide from site</button>}
               {confirmDelete ? (
-                <button type="button" className="adm-btn adm-btn--danger" onClick={async () => { if (await act(() => remove({ token, id }).then(() => true), 'Deleted.')) { clearBackup(); navigate(`/admin/${collection}`); } }}>Confirm delete</button>
+                <button type="button" className="adm-btn adm-btn--danger" onClick={async () => { if (await act(() => remove({ id }).then(() => true), 'Deleted.')) { clearBackup(); navigate(`/admin/${collection}`); } }}>Confirm delete</button>
               ) : (
                 <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setConfirmDelete(true)}>Delete…</button>
               )}
             </div>
           )}
-          <Versions versions={versions} onRestore={async (v) => { if (await act(() => restore({ token, historyId: v._id }).then(() => true), 'Version restored as a draft. Review, then publish.')) setEdits(null); }} />
+          <Versions versions={versions} onRestore={async (v) => { if (await act(() => restore({ historyId: v._id }).then(() => true), 'Version restored as a draft. Review, then publish.')) setEdits(null); }} />
         </aside>
       </div>
       {leaveTo && (
@@ -156,7 +156,7 @@ export default function Editor({ token }) {
           onCancel={() => setLeaveTo(null)}
           actions={[
             { label: 'Discard edits', kind: 'danger', onClick: () => { const to = leaveTo; setEdits(null); clearBackup(); setLeaveTo(null); navigate(to); } },
-            { label: 'Save draft & leave', kind: 'primary', onClick: async () => { const to = leaveTo; setLeaveTo(null); const r = await act(() => saveDraft({ token, id, draft: local }).then(() => true), 'Draft saved. Not on the site yet.'); if (r) { setEdits(null); clearBackup(); navigate(to); } } },
+            { label: 'Save draft & leave', kind: 'primary', onClick: async () => { const to = leaveTo; setLeaveTo(null); const r = await act(() => saveDraft({ id, draft: local }).then(() => true), 'Draft saved. Not on the site yet.'); if (r) { setEdits(null); clearBackup(); navigate(to); } } },
           ]}
         >You have edits that aren’t saved yet. Save them as a draft (not on the site), or throw them away. Cancel keeps editing.</Confirm>
       )}

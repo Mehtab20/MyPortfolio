@@ -13,10 +13,8 @@ runs again on every change.
 | Contact API | `node scripts/test-contact.mjs` | spam, rate-limit or validation scenarios regress |
 | Dependencies | `npm audit --omit=dev --audit-level=high` | a high or critical vulnerability ships to visitors |
 | Quality gate | `node scripts/check-quality.mjs` | any axe WCAG 2.2 A/AA or best-practice violation on 6 routes × 2 themes × 2 widths; a weak or missing security header; any CSP violation or JS error; contact errors not tied to their field |
-
-Admin end-to-end checks (login, drafts, realtime publish, banned-claim block, versions,
-reorder, inbox, unsaved-edit recovery, session expiry, mobile layout) need a Convex
-backend, so they run locally before each admin change rather than in CI.
+| Database and API | `npm run test:db` (throwaway Postgres in CI) | migrations or seed break; any `/api/admin/*` route answers without a valid token (401) or to a non-admin (403); publish, undo, reorder, delete, inbox, error reports, contact rate limit or the auth proxy regress |
+| Admin end-to-end | `npm run test:admin` (Postgres + a stand-in for Neon Auth, in CI) | sign-in, first account, non-admin refusal, drafts, publish, banned-claim block, versions, reorder, inbox, unsaved-edit recovery, ended session, phone layout |
 
 ## HCI
 
@@ -42,20 +40,20 @@ backend, so they run locally before each admin change rather than in CI.
 | Performance efficiency | Pre-rendered HTML, lazy admin and résumé routes, live content client loaded after first paint, 82 KB unused legacy CSS removed from the public bundle | Lab, 390 px, 4× CPU, ~1.6 Mbps: LCP 1.87 s on `/`, 0.94 s on a case study; CLS 0 |
 | Compatibility | Works without JS (pre-rendered); no inline scripts | Quality gate under production CSP |
 | Maintainability | Content as JSON with one shape function; admin and site share tokens | Lint, check-content |
-| Reliability | Contact form: Convex inbox → `/api/contact` → mailto fallback; build never fails if Convex is down | `scripts/pull-content.mjs`, test-contact |
+| Reliability | Contact form: `/api/contact` (email + inbox) → mailto fallback; build and site never fail if the database is down (built-in content is used) | `scripts/pull-content.mjs`, `scripts/vercel-build.mjs`, test-contact |
 | Functional suitability | Every architecture claim on a case study carries an evidence grade and source | check-content |
 
 ## Security (OWASP Top 10:2025)
 
 | Risk | Implementation | Evidence |
 |---|---|---|
-| A01 Broken access control | Every admin query and mutation calls `requireAdmin`; `/admin` is `noindex` and `no-store` | `convex/lib.js`, `vercel.json` |
+| A01 Broken access control | Every `/api/admin/*` call verifies the Neon Auth token and the `admins` table on the server before anything else (401/403); the browser never connects to the database; `/admin` is `noindex` and `no-store` | `api/_auth.js`, `api/admin.js`, `tests/db/api.test.mjs` |
 | A02 Security misconfiguration | CSP (`script-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options, COOP, HSTS (Vercel) | Quality gate, header step |
 | A03 Supply chain | Lockfile, `npm ci`, audit gate | `npm audit` = 0 vulnerabilities (runtime and dev) |
-| A04 Cryptographic failures | Session tokens are 256-bit random, stored only as SHA-256 hashes, 14-day expiry; constant-time password compare | `convex/lib.js` |
-| A05 Injection | React escaping; no `dangerouslySetInnerHTML` with user input; Convex validators on every argument | Code review |
-| A07 Authentication failures | 8 failed sign-ins in 15 minutes locks sign-in; password lives only in the Convex environment | Observed lockout during local testing |
-| A09 Logging | Convex logs every function call; contact rate limit 30/hour | Convex dashboard |
+| A04 Cryptographic failures | Passwords and sessions are handled by Neon Auth; admin tokens are EdDSA-signed JWTs checked against Neon's public keys with issuer, audience and 15-minute expiry; the session cookie is HttpOnly, Secure, SameSite=Strict | `api/_auth.js`, `api/auth.js` |
+| A05 Injection | React escaping; no `dangerouslySetInnerHTML` with user input; parameterised SQL only; ids checked as UUIDs; table checks on every column | `api/admin.js`, `db/migrations/001_schema.sql` |
+| A07 Authentication failures | Neon Auth (Better Auth) handles sign-in and its rate limiting; sign-ups switched off after the owner's account exists; a new account gets nothing until listed in `admins` | `docs/ADMIN.md`, `tests/db/api.test.mjs` |
+| A09 Logging | Vercel function logs (errors logged without personal data); contact rate limit 5 per 10 minutes per hashed IP | Vercel dashboard |
 
 ## SQA (ISO 9001:2026, IEEE 730-2026, IEEE 1012-2024)
 
@@ -63,7 +61,7 @@ backend, so they run locally before each admin change rather than in CI.
 - **Verification vs validation:** the gates above verify; the owner validates on the preview before merging.
 - **Traceability:** this file. Add a row when a rule gets a new implementation or check.
 - **Known gaps (not yet met):**
-  - Admin e2e is local only; moving it to CI needs a throwaway Convex deployment.
+  - The admin e2e uses a stand-in for Neon Auth; the real sign-in is checked by hand on the Vercel preview.
   - Field-level validation inside the generic admin editor (it validates on publish only).
   - Real-user Core Web Vitals aren't collected; the numbers above are lab measurements.
 
@@ -88,8 +86,8 @@ Structure is checked on every PR (`tests/e2e.mjs`, "SR" checks: landmarks, one `
 | Concern | What is in place | Check |
 |---|---|---|
 | HTTPS only | `Strict-Transport-Security: max-age=63072000` declared in `vercel.json` (the live site already sent it by Vercel default on 6 Dec 2026; now it can't silently disappear). `includeSubDomains` is left off until every subdomain is confirmed HTTPS. | `check-quality.mjs` fails if HSTS is missing or under 1 year |
-| Contact rate limit | `/api/contact` keeps its per-IP limit (5 per 10 min) in Convex (`rateHits`, keyed by a SHA-256 of the IP) when `SERVER_SECRET` is set in Vercel and Convex, so restarts don't reset it; in-memory fallback otherwise. The Convex form path also caps the inbox at 30 messages per hour. | `tests/contact-durable.mjs` (local Convex): 5 allowed, 6th limited, still limited after a cold start |
-| Error tracking | Error boundary, `window.onerror` and unhandled rejections → `/api/report` (same origin, CSP unchanged) → Convex `clientErrors` (newest 500) → admin **Site errors**. | `tests/admin-e2e.mjs`: a thrown error on the site appears in admin |
+| Contact rate limit | `/api/contact` keeps its per-IP limit (5 per 10 min) in Postgres (`rate_hits`, keyed by a SHA-256 of the IP) so restarts don't reset it; in-memory fallback without a database. | `tests/db/api.test.mjs`: 5 allowed, 6th limited, still limited after a cold start |
+| Error tracking | Error boundary, `window.onerror` and unhandled rejections → `/api/report` (same origin, CSP unchanged) → Postgres `client_errors` (newest 500) → admin **Site errors**. | `tests/admin-e2e.mjs`: a thrown error on the site appears in admin |
 | Uptime | Recommended: a free external monitor (e.g. UptimeRobot or Better Stack) pinging the live address (`site.config.js`, now `https://mehtabakbar.vercel.app`) every 5 minutes with email alerts. Needs no site change. | Owner sets it up |
 
 
@@ -144,7 +142,7 @@ Structure is checked on every PR (`tests/e2e.mjs`, "SR" checks: landmarks, one `
 | Quality · ISO 25010 | Performance efficiency | Applied | LCP 884 / 1,256 ms, CLS 0, JS 100 KB gzip; budget enforced in CI |
 | Quality · ISO 25010 | Compatibility | Applied | e2e runs on Chromium, Firefox and WebKit in CI |
 | Quality · ISO 25010 | Interaction capability | Applied | All usability rows below applied |
-| Quality · ISO 25010 | Reliability | Applied · owner step | Error boundary, email fallback, durable rate limit and error reporting in code and tested locally. Owner: set `SERVER_SECRET` in Vercel + Convex to switch the durable parts on; add an uptime monitor |
+| Quality · ISO 25010 | Reliability | Applied · owner step | Error boundary, email fallback, durable rate limit and error reporting in code and tested locally. On automatically with the Neon connection. Owner: add an uptime monitor |
 | Quality · ISO 25010 | Security | Applied | CSP `script-src 'self'`, HSTS declared + gated, X-Frame DENY, nosniff, Referrer/Permissions, hashed sessions, lockout, server validation, `npm audit` |
 | Quality · ISO 25010 | Maintainability | Applied | All five sub-rows below applied |
 | Quality · ISO 25010 | Flexibility | Applied | 360 px → desktop; content edited in admin; installable |
@@ -175,26 +173,26 @@ Structure is checked on every PR (`tests/e2e.mjs`, "SR" checks: landmarks, one `
 | Engineering · Design | O — Open/closed | Applied | New collections edited by generic FieldEditor |
 | Engineering · Design | L — Liskov substitution | N/A | No class hierarchies (React function components; one ErrorBoundary class) |
 | Engineering · Design | I — Interface segregation | Applied | Small, specific props |
-| Engineering · Design | D — Dependency inversion | Applied | Components depend on ContentProvider, not Convex |
+| Engineering · Design | D — Dependency inversion | Applied | Components depend on ContentProvider, not the database or API |
 | Engineering · Design | DRY | Applied | One implementation per section; shared validation in `api/_validate.js` |
 | Engineering · Design | KISS | Applied | Plain CSS + tokens; no UI framework |
 | Engineering · Design | YAGNI | Applied | Stripe, AI chat, dashboard, Supabase auth, Express backend removed |
-| Engineering · Design | Separation of concerns | Applied | Content / data / view / styles / API / Convex separate |
+| Engineering · Design | Separation of concerns | Applied | Content / data / view / styles / API / SQL separate |
 | Engineering · Design | High cohesion, low coupling | Applied | Sections depend only on provider + shared UI |
 | Engineering · Design | Composition over inheritance | Applied | Composed function components |
 | Engineering · Design | Law of Demeter | Applied | No deep reach-through chains |
 | Engineering · Design | Single source of truth | Applied | Tokens, constants and content each defined once; spec matches code |
 | Engineering · Design | Least astonishment | Applied | No admin door for visitors; no truncated identity |
-| Engineering · Code | Clear naming | Applied | `useLocalBackup`, `diagramLayout`, `SERVER_SECRET` |
+| Engineering · Code | Clear naming | Applied | `useLocalBackup`, `diagramLayout`, `requireAdmin` |
 | Engineering · Code | Small functions | Applied | Diagram layout split into pure functions + NodeShape; admin per screen |
 | Engineering · Code | No magic numbers | Applied | Colours and phone sizes are tokens; breakpoints listed once in `00-tokens.css` |
 | Engineering · Code | Consistent style and linting | Applied | ESLint 0 errors 0 warnings; CI step |
 | Engineering · Code | Boy Scout rule | Applied | Legacy cleared; stale comments fixed |
 | Engineering · Code | Fail fast, meaningful errors | Applied | Early validation with codes; expected outcomes not logged as errors |
-| Engineering · Security | Least privilege | Applied | Unused Supabase client and key removed; secrets only server-side; admin functions check the session |
+| Engineering · Security | Least privilege | Applied | Unused Supabase client and key removed; `DATABASE_URL` only server-side; every admin function checks the token and `admins` |
 | Engineering · Security | Defence in depth | Applied | CSP + headers + validation + rate limits + lockout |
 | Engineering · Security | Secure by default | Applied | Strict CSP; error reports same-origin; durable features off until a secret is set |
-| Engineering · Security | Validate all input | Applied | Contact, report and Convex args validated (unit tests) |
+| Engineering · Security | Validate all input | Applied | Contact, report and admin API inputs validated (unit and database tests) |
 | Engineering · Security | Never expose secrets | Applied | Names only in code and docs; `ADMIN_TEST_PASSWORD` read from env |
 | Engineering · Process | Version control, branches, PRs | Applied | PRs #16–#21, one per phase |
 | Engineering · Process | Code review | Applied · owner step | Every change via PR with evidence. Owner: add the `main` branch ruleset in `docs/RELEASING.md` so CI must pass |

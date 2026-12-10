@@ -1,12 +1,11 @@
-/* Realtime subscription to published content. Loaded lazily by ContentProvider. */
-import { ConvexClient } from 'convex/browser';
-import { anyApi } from 'convex/server';
+/*
+ * The latest published content, from GET /api/content (same origin, published
+ * items only). Loaded lazily by ContentProvider after the page has rendered.
+ */
+const TIMEOUT_MS = 6000;
 
-export function subscribe(url, onData) {
-  const client = new ConvexClient(url);
-  const unsubscribe = client.onUpdate(anyApi.content.published, {}, onData, () => {});
-  return () => {
-    unsubscribe();
-    client.close();
-  };
+export async function fetchPublished() {
+  const r = await fetch('/api/content', { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!r.ok) throw new Error(`content ${r.status}`);
+  return r.json();
 }

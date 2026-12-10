@@ -10,8 +10,19 @@ on:
 
 jobs:
   build:
-    name: Build, lint, unit, e2e (Chromium), quality
+    name: Build, lint, unit, database, e2e (Chromium), quality
     runs-on: ubuntu-latest
+    # A throwaway Postgres for the database, API and admin tests (no real data, no secrets).
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
     defaults:
       run:
         working-directory: frontend
@@ -29,6 +40,8 @@ jobs:
         run: npm run check:version
       - name: Unit tests
         run: npm run test:unit
+      - name: Database and API tests (migrations, admin auth 401/403, publish, undo, contact, auth proxy)
+        run: npm run test:db
       - run: node scripts/check-content.mjs
       - run: npm run build
       - run: node scripts/check-build.mjs
@@ -42,6 +55,10 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
       - name: End-to-end (Chromium)
         run: npm run test:e2e
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Admin end-to-end (Postgres + stand-in Neon Auth)
+        run: npm run test:admin
         env:
           CHROME_PATH: /usr/bin/google-chrome
       - name: Responsive sweep (10 sizes x 2 themes x 6 pages)

@@ -1,8 +1,8 @@
 /*
  * POST /api/contact — portfolio contact form (Vercel serverless function).
  *
- * Pipeline: validate → spam checks → email to Mehtab (Resend) → optional copy
- * in Supabase. No npm dependencies; uses the platform fetch.
+ * Pipeline: rate limit → validate → spam checks → Turnstile → email to Mehtab
+ * (Resend) and a copy in the admin inbox (the messages table in Neon).
  *
  * Environment variables (set in Vercel → Project → Settings → Environment Variables):
  *   RESEND_API_KEY            required to send email (https://resend.com, free tier)
@@ -10,15 +10,13 @@
  *   CONTACT_FROM              verified sender (default: Portfolio <onboarding@resend.dev>;
  *                             resend.dev can only deliver to the Resend account's own email)
  *   TURNSTILE_SECRET_KEY      optional: Cloudflare Turnstile verification
- *   SUPABASE_URL              optional: also store messages in the `contacts` table
- *   SUPABASE_SERVICE_ROLE_KEY optional: server-only key for the insert above
- *   SERVER_SECRET             optional: one random value set in both Vercel and Convex
- *                             (also used by /api/report). With VITE_CONVEX_URL set, the
- *                             per-IP rate limit is kept in Convex and survives restarts;
- *                             without it, an in-memory limit is used.
+ *   DATABASE_URL              set by the Vercel–Neon integration: stores the message for
+ *                             /admin and keeps the per-IP rate limit, so it survives
+ *                             restarts. Without it, an in-memory limit is used.
  */
 
 import { isSpam, parseBody, validateMessage } from './_validate.js';
+import { dbConfigured, query } from './_db.js';
 
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 5;
@@ -47,21 +45,14 @@ const sha256 = async (text) => {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 };
 
-/** Durable limit in Convex (keyed by a hash of the IP, never the IP itself). Null when not configured or unreachable. */
+/** Durable limit in Postgres (keyed by a hash of the IP, never the IP itself). Null when not configured or unreachable. */
 async function durableLimited(ip) {
-  const url = process.env.VITE_CONVEX_URL || process.env.CONVEX_URL;
-  const secret = process.env.SERVER_SECRET;
-  if (!url || !secret) return null;
+  if (!dbConfigured()) return null;
   try {
-    const r = await fetch(`${url.replace(/\/$/, '')}/api/mutation`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: 'limits:hit', args: { secret, key: await sha256(`contact:${ip}`) }, format: 'json' }),
-    });
-    const data = await r.json();
-    if (data.status !== 'success' || !data.value?.ok) return null;
-    return data.value.limited;
-  } catch {
+    const [row] = await query('select rate_hit($1, $2, $3) as limited', [await sha256(`contact:${ip}`), WINDOW_MS / 1000, LIMIT]);
+    return row.limited;
+  } catch (err) {
+    console.error('[contact] rate limit', err?.message || err);
     return null;
   }
 }
@@ -119,15 +110,8 @@ async function sendEmail(m) {
 }
 
 async function storeMessage(m) {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return { skipped: true };
-  const r = await fetch(`${url.replace(/\/$/, '')}/rest/v1/contacts`, {
-    method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ name: m.name, email: m.email, subject: m.subject, message: m.message }),
-  });
-  if (!r.ok) throw new Error(`supabase_${r.status}`);
+  if (!dbConfigured()) return { skipped: true };
+  await query('insert into messages (name, email, subject, message) values ($1, $2, $3, $4)', [m.name, m.email, m.subject, m.message]);
   return { stored: true };
 }
 
@@ -159,7 +143,7 @@ export default async function handler(req, res) {
     return json(res, 403, { error: 'challenge_failed' });
   }
 
-  if (!process.env.RESEND_API_KEY && !(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)) {
+  if (!process.env.RESEND_API_KEY && !dbConfigured()) {
     return json(res, 503, { error: 'not_configured' });
   }
 

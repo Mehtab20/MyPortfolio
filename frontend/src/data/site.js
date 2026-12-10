@@ -2,10 +2,11 @@
  * Public site content.
  *
  * The site first renders the content baked into the build (src/content/*.json,
- * which the Vercel build refreshes from Convex), so pre-rendered HTML and the
- * first paint always match. When VITE_CONVEX_URL is set, LiveContent then
- * subscribes to the published content in Convex and swaps it in, so edits
- * published from /admin appear for visitors within a second.
+ * which the Vercel build refreshes from the database), so pre-rendered HTML
+ * and the first paint always match. After that, ContentProvider asks
+ * /api/content for the latest published content once and swaps it in, so
+ * edits published from /admin show on a visitor's next page load. If that
+ * request fails (database paused, offline), the built-in content stays.
  *
  * Rule: everything shown must match what the project repositories actually
  * show. No invented metrics, clients, users or results.
@@ -38,24 +39,20 @@ const ContentContext = createContext(STATIC);
 export const useContent = () => useContext(ContentContext);
 
 
-/** Provides content; upgrades to live Convex data after the first render, when configured. */
+/** Provides content; upgrades to the latest published content after the first render. */
 export function ContentProvider({ children }) {
   const [value, setValue] = useState(STATIC);
   useEffect(() => {
-    const url = import.meta.env.VITE_CONVEX_URL;
-    if (!url) return undefined;
-    let stop = () => {};
     let cancelled = false;
-    // Loaded after hydration so visitors never wait for the realtime client.
-    import('./live').then(({ subscribe }) => {
-      if (cancelled) return;
-      stop = subscribe(url, (raw) => {
-        if (looksValid(raw)) setValue(shapeContent(mergeLive(STATIC_RAW, raw)));
-      });
-    }).catch(() => {});
+    // Loaded after hydration so visitors never wait for it.
+    import('./live')
+      .then(({ fetchPublished }) => fetchPublished())
+      .then((raw) => {
+        if (!cancelled && looksValid(raw)) setValue(shapeContent(mergeLive(STATIC_RAW, raw)));
+      })
+      .catch(() => { /* keep the built-in content */ });
     return () => {
       cancelled = true;
-      stop();
     };
   }, []);
   return createElement(ContentContext.Provider, { value }, children);

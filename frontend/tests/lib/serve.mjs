@@ -15,15 +15,14 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 export async function serve(root = path.join(here, '../../dist'), { api = false } = {}) {
   const vc = JSON.parse(fs.readFileSync(path.join(here, '../../vercel.json'), 'utf8'));
   const headers = Object.fromEntries(vc.headers.find((h) => h.source === '/(.*)').headers.map((h) => [h.key, h.value]));
-  // Local http: drop the https-only upgrade and let a local Convex (if any) connect.
-  headers['Content-Security-Policy'] = headers['Content-Security-Policy']
-    .replace('connect-src', 'connect-src http://127.0.0.1:3210 ws://127.0.0.1:3210')
-    .replace('; upgrade-insecure-requests', '');
+  // Local http: drop the https-only upgrade.
+  headers['Content-Security-Policy'] = headers['Content-Security-Policy'].replace('; upgrade-insecure-requests', '');
   delete headers['Strict-Transport-Security'];
   const server = http.createServer((q, s) => {
     const u = decodeURIComponent(q.url.split('?')[0]);
     if (u.startsWith('/api/')) {
-      const name = u.slice(5).replace(/[^a-z-]/g, '');
+      // /api/admin/overview runs api/admin.js, as the rewrites in vercel.json do.
+      const name = u.slice(5).split('/')[0].replace(/[^a-z-]/g, '');
       if (!api || !fs.existsSync(path.join(here, '../../api', `${name}.js`))) { s.writeHead(404); return s.end(); }
       return import(`../../api/${name}.js`).then(({ default: fn }) => fn(q, s)).catch(() => { s.statusCode = 500; s.end(); });
     }

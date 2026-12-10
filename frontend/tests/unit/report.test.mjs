@@ -15,7 +15,7 @@ const call = async (body, { method = 'POST', ip = '10.1.1.1' } = {}) => {
 test('only POST is accepted', async () => assert.equal(await call({}, { method: 'GET', ip: 'a' }), 405));
 test('a report needs a message', async () => assert.equal(await call({ where: '/' }, { ip: 'b' }), 400));
 test('oversized reports are refused', async () => assert.equal(await call({ message: 'x'.repeat(5000) }, { ip: 'c' }), 413));
-test('without Convex configured, reports are accepted and dropped', async () => assert.equal(await call({ message: 'boom', where: '/' }, { ip: 'd' }), 204));
+test('without a database configured, reports are accepted and dropped', async () => assert.equal(await call({ message: 'boom', where: '/' }, { ip: 'd' }), 204));
 test('more than 20 reports in 10 minutes from one IP are refused', async () => {
   let last;
   for (let i = 0; i < 21; i++) last = await call({ message: `e${i}` }, { ip: 'e' });

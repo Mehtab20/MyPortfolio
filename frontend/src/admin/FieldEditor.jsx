@@ -9,7 +9,7 @@ import { COUNTED, ENUMS, HINTS, LABELS, PICTURE_HINT, blankLike, isPicturePath }
 
 const LONG_KEYS = /^(body|summary|detail|d|why|note|tagline|intro|lede|about|caption|problem|approach|text)$/i;
 
-// Convex returns object keys sorted, so put the fields people look for first:
+// The database (Postgres jsonb) returns object keys reordered, so put the fields people look for first:
 // identity, then short facts, then text, then nested groups and lists.
 // Case study sections follow the order they appear on the page.
 const FIRST = ['title', 'name', 'degree', 'layer', 't', 'label', 'skill', 'k', 'slug', 'index', 'kind', 'role', 'org', 'school', 'where', 'when', 'year', 'status', 'tone', 'featured', 'repoPrivate', 'positioning', 'tagline', 'intro', 'summary', 'body', 'detail', 'd', 'why', 'note', 'proof', 'v', 'ev', 'evidence', 'src', 'alt', 'frame', 'source', 'href', 'problem', 'approach', 'architecture', 'decisions', 'contribution', 'built', 'next', 'gallery', 'images'];

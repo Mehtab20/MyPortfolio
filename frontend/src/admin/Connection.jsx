@@ -1,33 +1,30 @@
 import { useEffect, useState } from 'react';
-import { useConvex } from 'convex/react';
+import { useConnection } from './data';
 
-// How long the connection may be down before we say so (short blips stay quiet).
+// How long the server may be unreachable before we say so (short blips stay quiet).
 const GRACE_MS = 8000;
 
 /**
  * Tells you when the admin can't reach its server, instead of leaving screens
- * loading forever. A connection that was never made usually means the network
- * blocks it; one that dropped is retried by the client on its own.
+ * loading forever. Every request reports whether it got through; open screens
+ * retry on their own when the tab is focused and every 30 seconds.
  */
 export default function ConnectionBanner() {
-  const convex = useConvex();
-  const [down, setDown] = useState(null); // null, or { never: boolean }
+  const conn = useConnection();
+  const { online, everOnline } = conn;
+  // The connection state this banner has waited out; a new outage starts a new wait.
+  const [shownFor, setShownFor] = useState(null);
   useEffect(() => {
-    let timer = null;
-    const check = (s) => {
-      if (s.isWebSocketConnected) { clearTimeout(timer); timer = null; setDown(null); return; }
-      if (!timer) timer = setTimeout(() => setDown({ never: !convex.connectionState().hasEverConnected }), GRACE_MS);
-    };
-    check(convex.connectionState());
-    const stop = convex.subscribeToConnectionState(check);
-    return () => { stop(); clearTimeout(timer); };
-  }, [convex]);
-  if (!down) return null;
+    if (online) return undefined;
+    const timer = setTimeout(() => setShownFor(conn), GRACE_MS);
+    return () => clearTimeout(timer);
+  }, [online, conn]);
+  if (online || shownFor !== conn) return null;
   return (
     <div className="adm-conn" role="alert">
-      {down.never
-        ? <><b>Can’t reach the admin server from this connection.</b> Your network may be blocking it. Try mobile data, another Wi-Fi, or a VPN, then reload.</>
-        : <><b>Connection lost. Reconnecting…</b> Changes you make now are sent when it’s back; drafts are also kept in this browser.</>}
+      {!everOnline
+        ? <><b>Can’t reach the admin server from this connection.</b> Check that you’re online, or try mobile data or another Wi-Fi, then reload.</>
+        : <><b>Connection lost.</b> Changes you make now won’t save until it’s back; drafts are also kept in this browser.</>}
     </div>
   );
 }

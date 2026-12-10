@@ -7,7 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 
 import { ContentProvider } from './data/site';
 
-/* Public site plus the Convex-backed admin at /admin (its own lazy chunk). */
+/* Public site plus the admin (Neon Postgres behind /api/admin) at /admin (its own lazy chunk). */
 const Resume = lazy(() => import('./pages/Resume'));
 const Admin = lazy(() => import('./admin/AdminApp'));
 const NotFound = lazy(() => import('./pages/NotFound'));

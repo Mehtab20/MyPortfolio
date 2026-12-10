@@ -1,40 +1,41 @@
 /*
- * /admin — manage everything on the site in realtime.
+ * /admin — manage everything on the site.
  *
- * Content lives in Convex. Edits are saved as drafts; Publish makes them live
- * for every visitor within a second. Publishing runs the same accuracy rules as
- * the build, and every published version is kept for undo.
+ * Content lives in Postgres (Neon) behind the /api/admin functions; sign-in is
+ * Neon Auth through /api/auth. Edits are saved as drafts; Publish makes them
+ * live (visitors see them on their next page load). Publishing runs the same
+ * accuracy rules as the build, and every replaced version is kept for undo.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ConvexProvider, ConvexReactClient, useMutation, useQuery } from 'convex/react';
+import { useCallback, useEffect, useState } from 'react';
 import { AdminFeedback } from './Feedback';
 import Login from './Login';
 import ConnectionBanner from './Connection';
 import Shell from './Shell';
-import { URL_, api, getToken, setStoredToken } from './shared';
+import { checkSession, signOut as endSession } from './data';
 import '../styles/site.css';
 import './admin.css';
 
-function Gate() {
-  const [token, setToken] = useState(getToken);
-  const valid = useQuery(api.auth.check, token ? { token } : 'skip');
-  const logout = useMutation(api.auth.logout);
-  const [notice, setNotice] = useState('');
-  const signIn = (t) => { setStoredToken(t); setToken(t); setNotice(''); };
-  const signOut = async () => { try { await logout({ token }); } catch { /* already gone */ } setStoredToken(''); setToken(''); };
-  const onExpired = useCallback(() => {
-    setStoredToken('');
-    setToken('');
-    setNotice('Your session ended. Sign in again; unsaved edits are kept in this browser.');
-  }, []);
+const EXPIRED = 'Your session ended. Sign in again; unsaved edits are kept in this browser.';
 
-  if (!token || valid === false) return <Login onToken={signIn} notice={notice || (valid === false ? 'Your session ended. Sign in again.' : '')} />;
-  if (valid === undefined) return <p className="adm-muted adm-pad">Loading…</p>;
-  return <AdminFeedback onExpired={onExpired}><Shell token={token} onSignOut={signOut} onExpired={onExpired} /></AdminFeedback>;
+function Gate() {
+  // undefined = checking, false = signed out, true = signed in
+  const [signedIn, setSignedIn] = useState(undefined);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    let alive = true;
+    checkSession().then((ok) => alive && setSignedIn(ok), () => alive && setSignedIn(false));
+    return () => { alive = false; };
+  }, []);
+  const signIn = () => { setNotice(''); setSignedIn(true); };
+  const signOut = async () => { await endSession(); setSignedIn(false); };
+  const onExpired = useCallback(() => { setNotice(EXPIRED); setSignedIn(false); }, []);
+
+  if (signedIn === undefined) return <p className="adm-muted adm-pad">Loading…</p>;
+  if (!signedIn) return <Login onSignedIn={signIn} notice={notice} />;
+  return <AdminFeedback onExpired={onExpired}><Shell onSignOut={signOut} onExpired={onExpired} /></AdminFeedback>;
 }
 
 export default function AdminApp() {
-  const client = useMemo(() => (URL_ ? new ConvexReactClient(URL_) : null), []);
   useEffect(() => {
     document.title = 'Admin — Mehtab Akbar';
     const m = document.createElement('meta');
@@ -45,11 +46,8 @@ export default function AdminApp() {
   }, []);
   return (
     <div className="site adm">
-      {client ? (
-        <ConvexProvider client={client}><ConnectionBanner /><Gate /></ConvexProvider>
-      ) : (
-        <p className="adm-pad">The admin needs a Convex deployment (VITE_CONVEX_URL). It’s set automatically on production builds.</p>
-      )}
+      <ConnectionBanner />
+      <Gate />
     </div>
   );
 }
