@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 2.2.0 — 2026-12-10 — New logo: open ring M
+
+### Changed
+- New site icon (browser tab, bookmarks, phone home screen): a bold M inside an open teal ring, echoing the rotating ring around the profile photo. It replaces the small “MA” text icon, which was hard to read at 16 px. Same dark tile in both themes, so it stays clear on light and dark browser bars; the teal ring and light M on near-black both pass 3:1 contrast for graphics. The phone (maskable) icon keeps the mark inside Android’s safe zone.
+
 ## 2.1.0 — 2026-12-10 — Change the profile photo from the admin
 
 ### Added
