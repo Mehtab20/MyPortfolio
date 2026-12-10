@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import Account from './Account';
 import { useQuery } from './data';
 import { AdminBoundary } from './Feedback';
 import Overview from './Overview';
@@ -89,6 +90,8 @@ export default function Shell({ onSignOut, onExpired }) {
           <p className="adm-grp">Inbox</p>
           <NavItem to="/admin/messages" icon="mail" label="Messages" badge={unread} />
           <NavItem to="/admin/errors" icon="flag" label="Site errors" />
+          <p className="adm-grp">You</p>
+          <NavItem to="/admin/account" icon="user" label="Account" />
         </nav>
         <div className="adm-signout">
           <a href={SITE_URL} target="_blank" rel="noreferrer" title="View live site"><Icon name="external" size={20} /><span className="adm-lbl">View live site<span className="adm-sr"> (opens in a new tab)</span></span></a>
@@ -117,6 +120,7 @@ export default function Shell({ onSignOut, onExpired }) {
             <Route index element={<Overview />} />
             <Route path="messages" element={<Messages />} />
             <Route path="errors" element={<Errors />} />
+            <Route path="account" element={<Account />} />
             <Route path=":collection" element={<Collection />} />
             <Route path=":collection/:id" element={<Editor />} />
           </Routes>

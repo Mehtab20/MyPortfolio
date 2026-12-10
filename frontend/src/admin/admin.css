@@ -304,3 +304,8 @@ a.adm-stat:hover { border-color: var(--s-accent); }
 .adm-photo__row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .adm-photo__img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 2px solid var(--adm-edge); }
 .adm-photo__tools { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Account */
+.adm-account { display: grid; gap: 14px; max-width: 480px; }
+.adm-account h2 { margin: 0; font-size: 18px; }
+.adm-account .adm-check { min-height: 44px; font-weight: 500; }

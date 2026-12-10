@@ -63,6 +63,11 @@ search engines) is added on the next deploy, and the editor says so.
 If the database is paused or unreachable, the public site keeps working from
 the content it was built with, and builds fall back to the repository content.
 
+## Change the admin password
+
+Admin → **Account** → Change password. You need your current password; other
+devices are signed out afterwards.
+
 ## Forgot the admin password
 
 Neon Auth keeps the password. Ways back in: reset it from the Neon Console
@@ -144,8 +149,8 @@ Fields whose meaning isn't obvious show one line of help under them in the edito
   The function checks its signature (EdDSA, Neon's public keys), issuer,
   audience and expiry, then that the user id is in `admins`: otherwise 401
   (not signed in) or 403 (not an admin). Nothing is checked only in the browser.
-- The auth proxy passes on only sign-in, sign-up, sign-out, get-session and
-  token. Sign-up is there for the first account; switch it off afterwards.
+- The auth proxy passes on only sign-in, sign-up, change-password, sign-out,
+  get-session and token. Sign-up is there for the first account; switch it off afterwards.
 - `DATABASE_URL` is used only by the Vercel functions and the build. The public
   can read published content (`/api/content`), send the contact form (rate
   limited per hashed IP in Postgres) and report errors.
