@@ -123,6 +123,28 @@ export async function signUp(email, password) {
   }
 }
 
+/**
+ * Change the signed-in account's password (Neon Auth needs the current one).
+ * Other devices are signed out. Resolves to { ok: true } or { ok: false, error: 'wrong' | 'weak' | 'unreachable' | 'failed' }.
+ */
+export async function changePassword(currentPassword, newPassword) {
+  let r;
+  try {
+    r = await authFetch('change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword, newPassword, revokeOtherSessions: true }),
+    });
+  } catch {
+    return { ok: false, error: 'unreachable' };
+  }
+  if (r.ok) { jwt = null; return { ok: true }; }
+  const code = String((await r.json().catch(() => ({})))?.code || '');
+  if (/PASSWORD_TOO/.test(code)) return { ok: false, error: 'weak' };
+  if (/INVALID_PASSWORD|INVALID_EMAIL_OR_PASSWORD/.test(code) || r.status === 401) return { ok: false, error: 'wrong' };
+  return { ok: false, error: 'failed' };
+}
+
 export async function signOut() {
   jwt = null;
   try { await authFetch('sign-out', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch { /* already gone */ }

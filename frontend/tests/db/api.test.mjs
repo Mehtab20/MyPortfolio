@@ -275,6 +275,9 @@ describe('database and server functions', { skip }, () => {
     auth.disableSignUp();
     assert.equal((await call(authProxy, { method: 'POST', url: '/api/auth/sign-up/email', body: { email: 'late@example.com', password: 'long enough pw' }, headers: { origin, 'content-type': 'application/json' } })).status, 400, 'closed once sign-ups are off');
     assert.equal((await call(authProxy, { method: 'POST', url: '/api/auth/admin/create-user', body: {} })).status, 404, 'other auth calls are not passed on');
+    const cp = await call(authProxy, { method: 'POST', url: '/api/auth/change-password', body: { currentPassword: 'correct horse', newPassword: 'battery staple long' }, headers: { cookie: pair, origin, 'content-type': 'application/json' } });
+    assert.equal(cp.status, 200, 'change-password is passed on');
+    assert.equal((await call(authProxy, { method: 'POST', url: '/api/auth/sign-in/email', body: { email: 'owner@example.com', password: 'battery staple long' }, headers: { origin, 'content-type': 'application/json' } })).status, 200, 'new password works');
     assert.equal((await call(authProxy, { method: 'GET', url: '/api/auth/sign-in/email' })).status, 405);
     await call(authProxy, { method: 'POST', url: '/api/auth/sign-out', body: {}, headers: { cookie: pair, origin } });
     assert.equal((await call(authProxy, { url: '/api/auth/token', headers: { cookie: pair } })).status, 401);

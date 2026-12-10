@@ -14,7 +14,7 @@
  */
 import { clientIp, readText, sendJson, subPath } from './_http.js';
 
-const ALLOWED = { 'sign-in/email': 'POST', 'sign-up/email': 'POST', 'sign-out': 'POST', 'get-session': 'GET', token: 'GET' };
+const ALLOWED = { 'sign-in/email': 'POST', 'sign-up/email': 'POST', 'sign-out': 'POST', 'change-password': 'POST', 'get-session': 'GET', token: 'GET' };
 const MAX_BODY = 4000;
 const TIMEOUT_MS = 10000;
 export const COOKIE_PATH = '/api/auth';

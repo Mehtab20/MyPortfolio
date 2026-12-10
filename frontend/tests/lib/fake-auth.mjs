@@ -67,6 +67,17 @@ export async function fakeAuth({ users = [] } = {}) {
         'Set-Cookie': `${COOKIE}=${sid}; Max-Age=604800; Path=/; HttpOnly; Secure; SameSite=None`,
       });
     }
+    if (path === '/change-password' && req.method === 'POST') {
+      const me = sessionOf(req);
+      if (!me) return json(res, 401, { code: 'UNAUTHORIZED' });
+      let body = '';
+      for await (const c of req) body += c;
+      const { currentPassword, newPassword } = JSON.parse(body || '{}');
+      if (me.password !== currentPassword) return json(res, 400, { code: 'INVALID_PASSWORD' });
+      if (String(newPassword || '').length < 8) return json(res, 400, { code: 'PASSWORD_TOO_SHORT' });
+      me.password = newPassword;
+      return json(res, 200, { token: null });
+    }
     if (path === '/sign-out' && req.method === 'POST') {
       const m = String(req.headers.cookie || '').match(/session_token=([^;]+)/);
       if (m) sessions.delete(m[1]);

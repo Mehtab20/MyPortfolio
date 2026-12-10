@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 2.3.0 — 2026-12-11 — Change the admin password
+
+### Added
+- **Admin → Account → Change password:** enter your current password and a new one (12+ characters, typed twice). Neon Auth checks the current password; other devices are signed out afterwards. Mismatched or too-short passwords are caught before anything is sent.
+
 ## 2.2.0 — 2026-12-10 — New logo: open ring M
 
 ### Changed

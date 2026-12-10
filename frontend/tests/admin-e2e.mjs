@@ -20,6 +20,7 @@ import { fakeAuth } from './lib/fake-auth.mjs';
 if (!hasTestDb()) { console.error('Set TEST_DATABASE_URL (a local Postgres the tests may create databases on).'); process.exit(2); }
 const EMAIL = 'owner@example.com';
 const PASSWORD = 'test-only password';
+const NEW_PASSWORD = 'a brand new password';
 const db = await testDb();
 const auth = await fakeAuth({ users: [{ email: EMAIL, password: PASSWORD }, { email: 'visitor@example.com', password: PASSWORD }] });
 process.env.NEON_AUTH_BASE_URL = auth.base;
@@ -236,12 +237,24 @@ await admin.locator('.adm-item >> nth=0').evaluate((d) => (d.open = true));
 await admin.screenshot({ path: path.join(SHOTS, 'adm-editor.png') });
 await admin.click('.adm-side nav >> text=Overview'); await admin.waitForTimeout(600);
 await admin.screenshot({ path: path.join(SHOTS, 'adm-overview.png') });
+// Account: change the password, then sign in with the new one.
+await admin.click('.adm-side nav >> text=Account'); await admin.waitForSelector('#acc-current');
+await admin.fill('#acc-current', 'wrong one'); await admin.fill('#acc-new', 'a brand new password'); await admin.fill('#acc-again', 'a brand new password');
+await admin.click('button:has-text("Change password")');
+ok('wrong current password refused', await waitFor(async () => (await admin.locator('.adm-account .adm-msg[role=status]').innerText()).includes('isn’t right')));
+errs.splice(0, errs.length, ...errs.filter((e) => !/status of 400/.test(e))); // that refusal was expected
+await admin.fill('#acc-again', 'a different password');
+ok('mismatched new passwords caught before sending', (await admin.locator('.adm-account [role=alert]').innerText()).includes('don’t match'));
+await admin.fill('#acc-current', PASSWORD); await admin.fill('#acc-again', 'a brand new password');
+await admin.click('button:has-text("Change password")');
+ok('password changed', await waitFor(async () => (await admin.locator('.adm-account .adm-msg[role=status]').innerText()).includes('Password changed')));
+
 await admin.click('text=Sign out');
 ok('sign out returns to login', await waitFor(async () => (await admin.locator('#adm-pw').count()) === 1));
 
 const m = await b.newPage({ viewport: { width: 390, height: 844 } });
 await m.goto(B + '/admin'); await m.waitForSelector('#adm-pw');
-await signIn(m, EMAIL, PASSWORD);
+await signIn(m, EMAIL, NEW_PASSWORD);
 ok('signs in on a phone', await waitFor(async () => (await m.locator('h1').innerText()) === 'Overview'));
 auth.endSessions(); // the session is revoked (signed out elsewhere, or expired)
 await m.reload();
