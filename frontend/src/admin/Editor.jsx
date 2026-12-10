@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from './data';
 import FieldEditor from './FieldEditor';
+import PhotoField from './PhotoField';
 import { ProjectPreview, ProjectTabs } from './ProjectParts';
 import { problems, tabOfProblem } from './checks';
 import HelpLink from './Help';
@@ -9,6 +10,17 @@ import Versions from './Versions';
 import Confirm from './Dialog';
 import { useLocalBackup } from './useLocalBackup';
 import { STATE, api, sectionOf, titleOf, useAdmin, when } from './shared';
+
+/** Profile: the photo control, then every other field (the photo's address isn't edited by hand). */
+function ProfileFields({ value, onChange, path }) {
+  const { photo, ...fields } = value;
+  return (
+    <>
+      <PhotoField value={value} onChange={onChange} />
+      <FieldEditor value={fields} onChange={(v) => onChange(photo === undefined ? v : { ...v, photo })} path={path} />
+    </>
+  );
+}
 
 export default function Editor() {
   const { collection, id } = useParams();
@@ -115,7 +127,9 @@ export default function Editor() {
         <div className="adm-card adm-editor__form">
           {collection === 'projects'
             ? <ProjectTabs value={local} onChange={setEdits} path={id} tab={tab} setTab={setTab} problemsByTab={tried ? issues.reduce((m, p) => ({ ...m, [tabOfProblem(p)]: (m[tabOfProblem(p)] || 0) + 1 }), {}) : null} />
-            : <FieldEditor value={local} onChange={(v) => { setEdits(v); }} path={id} />}
+            : collection === 'profile'
+              ? <ProfileFields value={local} onChange={setEdits} path={id} />
+              : <FieldEditor value={local} onChange={(v) => { setEdits(v); }} path={id} />}
         </div>
         <aside className={`adm-editor__side${collection === 'projects' ? ' adm-editor__side--tall' : ''}`} aria-label="Publishing">
           {collection === 'projects' && <ProjectPreview value={local} />}

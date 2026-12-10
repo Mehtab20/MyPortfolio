@@ -1,5 +1,4 @@
-import portrait from '../../assets/portrait.webp';
-import { useContent } from '../../data/site';
+import { photoOf, useContent } from '../../data/site';
 import { RESUME_PDF, useSectionNav } from './nav';
 import { Icon } from './Icons';
 
@@ -52,7 +51,7 @@ export default function Hero() {
           </div>
         </div>
         <div className="s-photo s-enter" style={{ '--d': '0.1s' }}>
-          <img src={portrait} alt={`Portrait of ${profile.name}`} width="320" height="320" fetchPriority="high" />
+          <img src={photoOf(profile)} alt={`Portrait of ${profile.name}`} width="320" height="320" fetchPriority="high" />
         </div>
       </div>
       <div className="s-container s-hero__foot">

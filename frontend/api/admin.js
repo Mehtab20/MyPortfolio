@@ -12,6 +12,14 @@ import { readJson, sendJson, subPath } from './_http.js';
 
 const COLLECTIONS = ['profile', 'about', 'projects', 'experience', 'education', 'services', 'skills'];
 const MAX_BODY = 250_000;
+const MAX_UPLOAD_BODY = 1_500_000; // a ≤ 1 MB picture, base64-encoded
+const MAX_PICTURE = 1_000_000;
+// The first bytes of each picture type we accept, so a renamed file can't slip through.
+const SIGNATURES = {
+  'image/webp': (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP',
+  'image/jpeg': (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  'image/png': (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 class BadRequest extends Error {}
@@ -99,6 +107,19 @@ const WRITES = {
   },
   'message-remove': (b) => query('delete from messages where id = $1', [id(b.id)]),
   'errors-clear': () => query('delete from client_errors'),
+  'upload-image': async (b) => {
+    const type = b.contentType;
+    if (!Object.hasOwn(SIGNATURES, type) || typeof b.data !== 'string') throw new BadRequest('Use a WebP, JPEG or PNG picture.');
+    const bytes = Buffer.from(b.data, 'base64');
+    if (!bytes.length || bytes.length > MAX_PICTURE) throw new BadRequest('That picture is too large (1 MB at most).');
+    if (!SIGNATURES[type](bytes)) throw new BadRequest('That file isn’t the kind of picture it says it is.');
+    const size = (n) => (Number.isInteger(n) && n > 0 && n <= 4000 ? n : null);
+    const [row] = await query(
+      "insert into media (content_type, bytes, width, height) values ($1, decode($2, 'base64'), $3, $4) returning id",
+      [type, bytes.toString('base64'), size(b.width), size(b.height)],
+    );
+    return { url: `/api/media/${row.id}` };
+  },
 };
 
 export default async function handler(req, res) {
@@ -120,7 +141,7 @@ export default async function handler(req, res) {
     }
     let body;
     try {
-      body = await readJson(req, MAX_BODY);
+      body = await readJson(req, route === 'upload-image' ? MAX_UPLOAD_BODY : MAX_BODY);
     } catch {
       return sendJson(res, 400, { error: 'Draft is too large or not valid JSON' });
     }

@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 2.1.0 — 2026-12-10 — Change the profile photo from the admin
+
+### Added
+- **Profile → Profile photo:** choose a picture on your phone or computer; it's cropped to a square from the middle and shrunk to 640 px in the browser, then saved with the draft. Publish to show it in the header and on the home page. **Use the original photo** goes back to the built-in one, and Versions → Restore undoes it like any other edit.
+- Pictures are stored in Postgres (`media` table, migration 005) and served from `/api/media/<id>` with a one-year cache. Only signed-in admins can upload; only WebP, JPEG and PNG up to 1 MB are accepted, and the file's first bytes must match its type.
+
 ## 2.0.0 — 2026-12-10 — Content and admin move from Convex to Neon Postgres
 
 ### Changed

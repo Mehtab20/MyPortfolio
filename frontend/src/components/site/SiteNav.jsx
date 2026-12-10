@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from './Icons';
 import { RESUME_PDF, PDF_NAME, NAV_ITEMS, useSectionNav } from './nav';
-import { profile } from '../../data/site';
-import portrait from '../../assets/portrait.webp';
+import { photoOf, useContent } from '../../data/site';
 
 
 function Mark({ onClick }) {
+  const { profile } = useContent();
   return (
     <Link to="/" className="s-mono-mark" onClick={onClick} aria-label={`${profile.name}, home`}>
-      <span className="s-avatar-ring"><img className="s-avatar" src={portrait} alt="" width="36" height="36" /></span>
+      <span className="s-avatar-ring"><img className="s-avatar" src={photoOf(profile)} alt="" width="36" height="36" /></span>
       <span className="s-mono-mark__name">Mehtab <em>Akbar</em></span>
     </Link>
   );
