@@ -1,7 +1,9 @@
 /*
  * Writes db/migrations/003_seed.sql from src/content/*.json: one published row
  * per item, in file order. The seed only fills an empty database; after that
- * the admin is the source of truth.
+ * the admin is the source of truth. 003 is already applied in production, so
+ * content fixes for existing databases go in a new numbered migration (like
+ * 004_fix_seeded_text.sql), not in a regenerated 003.
  *
  *   node scripts/seed-sql.mjs
  */

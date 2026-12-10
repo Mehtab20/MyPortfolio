@@ -62,7 +62,7 @@
           ]
         },
         {
-          "label": "Neon Postgres",
+          "label": "Convex",
           "nodes": [
             {
               "t": "Context assembly",
@@ -604,7 +604,7 @@
           ]
         },
         {
-          "label": "Neon Postgres",
+          "label": "Convex",
           "nodes": [
             {
               "t": "21 tables",
@@ -744,7 +744,7 @@
     "featured": true,
     "index": "04",
     "title": "This portfolio",
-    "kind": "Personal site with a real-time CMS and quality gates",
+    "kind": "Personal site with an editable CMS and quality gates",
     "year": "2026",
     "status": {
       "label": "Live",
@@ -828,7 +828,7 @@
           "nodes": [
             {
               "t": "Vercel",
-              "d": "Static pages and two small serverless functions (contact form and error reports) behind a strict Content Security Policy.",
+              "d": "Static pages plus small serverless functions (public content, admin, sign-in, contact form and error reports) behind a strict Content Security Policy.",
               "src": "https://github.com/Mehtab20/MyPortfolio/blob/main/frontend/vercel.json",
               "ev": "verified"
             }
