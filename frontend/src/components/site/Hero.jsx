@@ -2,9 +2,17 @@ import { photoOf, useContent } from '../../data/site';
 import { RESUME_PDF, useSectionNav } from './nav';
 import { Icon } from './Icons';
 
+// The hero statement; the tagline under it stays editable in the admin (Profile → Tagline).
+const HEADLINE = 'I turn complex ideas into working software products.';
+
 export default function Hero() {
   const { profile, work, education } = useContent();
   const goTo = useSectionNav();
+  // Go to the contact form with the right inquiry path already picked.
+  const ask = (type) => (e) => {
+    goTo(e, 'contact');
+    window.dispatchEvent(new CustomEvent('portfolio:inquiry', { detail: type }));
+  };
   const [first, ...rest] = profile.name.split(' ');
   // Facts are counted from the content itself, so they can never drift from the truth.
   const facts = [
@@ -29,13 +37,17 @@ export default function Hero() {
           <h1 id="hero-title" className="s-display s-hero__name s-enter" style={{ '--d': '0.15s' }}>
             {first} <em>{rest.join(' ')}</em>
           </h1>
+          <p className="s-hero__lead s-enter" style={{ '--d': '0.2s' }}>{HEADLINE}</p>
           <p className="s-hero__tag s-enter" style={{ '--d': '0.25s' }}>
             {profile.tagline}
             <span className="s-caret" aria-hidden="true" />
           </p>
           <div className="s-hero__ctas s-enter" style={{ '--d': '0.35s' }}>
-            <a href="/#contact" className="s-btn" onClick={(e) => goTo(e, 'contact')}>
-              <Icon name="chat" /> Let’s talk <span className="s-btn__arrow" aria-hidden="true">→</span>
+            <a href="/?inquiry=employment#contact" className="s-btn" onClick={ask('employment')}>
+              <Icon name="chat" /> Hire me <span className="s-btn__arrow" aria-hidden="true">→</span>
+            </a>
+            <a href="/?inquiry=freelance#contact" className="s-btn s-btn--outline" onClick={ask('freelance')}>
+              Start a project
             </a>
             <a href="/#work" className="s-btn s-btn--outline" onClick={(e) => goTo(e, 'work')}>
               <span className="s-only-wide"><Icon name="grid" /></span><span className="s-only-phone"><Icon name="external" /></span> View projects

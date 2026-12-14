@@ -15,7 +15,7 @@
  *                             restarts. Without it, an in-memory limit is used.
  */
 
-import { isSpam, parseBody, validateMessage } from './_validate.js';
+import { formatInquiry, isSpam, parseBody, validateMessage } from './_validate.js';
 import { dbConfigured, query } from './_db.js';
 
 const WINDOW_MS = 10 * 60 * 1000;
@@ -137,7 +137,7 @@ export default async function handler(req, res) {
 
   const v = validateMessage(body);
   if (!v.ok) return json(res, 422, { error: v.error });
-  const m = v.message;
+  const m = formatInquiry(v.message);
 
   if (!(await verifyTurnstile(body.turnstileToken, ip))) {
     return json(res, 403, { error: 'challenge_failed' });

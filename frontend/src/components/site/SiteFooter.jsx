@@ -16,6 +16,7 @@ export default function SiteFooter() {
             <li key={n.id}><a href={`/#${n.id}`} onClick={(e) => goTo(e, n.id)}>{n.label}</a></li>
           ))}
           <li><Link to={profile.resume}>Résumé</Link></li>
+          <li><Link to="/privacy">Privacy</Link></li>
           <li><a href={profile.github} target="_blank" rel="noreferrer">GitHub<span className="s-sr"> (opens in a new tab)</span></a></li>
           <li>
             <button type="button" className="s-footer__motion" aria-pressed={motion.paused} onClick={motion.toggle}>

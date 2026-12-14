@@ -30,6 +30,13 @@ for (const [file, must] of Object.entries(routes)) {
   if (html.includes('%VITE_SITE_URL%')) errors.push(`${file}: site address placeholder not replaced`);
   if (!html.includes('application/ld+json')) errors.push(`${file}: JSON-LD missing`);
 }
+// Short pages: present, titled and canonical, without the length rule.
+for (const [file, must] of Object.entries({ 'privacy/index.html': 'Privacy' })) {
+  if (!fs.existsSync(path.join(dist, file))) { errors.push(`missing ${file}`); continue; }
+  const html = read(file);
+  if (!textOf(html).includes(must)) errors.push(`${file}: expected "${must}" in pre-rendered text`);
+  if (!html.includes(`<link rel="canonical" href="${SITE_URL}/privacy`)) errors.push(`${file}: canonical missing`);
+}
 for (const f of ['llms.txt', 'sitemap.xml', 'robots.txt', 'app.html']) if (!fs.existsSync(path.join(dist, f))) errors.push(`missing ${f}`);
 
 // No server secrets in client assets.

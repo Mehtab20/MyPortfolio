@@ -6,6 +6,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import Landing from './pages/Landing';
 import CaseStudy from './pages/CaseStudy';
 import Resume from './pages/Resume';
+import Privacy from './pages/Privacy';
 
 export { pageMeta, prerenderRoutes, llmsTxt, sitemapXml, SITE_URL } from './seo';
 
@@ -17,6 +18,7 @@ export function render(url) {
           <Route path="/" element={<Landing />} />
           <Route path="/work/:slug" element={<CaseStudy />} />
           <Route path="/resume" element={<Resume />} />
+          <Route path="/privacy" element={<Privacy />} />
         </Routes>
       </ThemeProvider>
     </StaticRouter>,

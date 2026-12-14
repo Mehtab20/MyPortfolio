@@ -8,6 +8,8 @@
  *    so pre-rendered pages match the admin. Falls back to the repository.
  * 3. Build.
  *
+ * Preview builds skip step 1: they share the production database.
+ *
  * Both variables are set by the Vercel–Neon integration. Without them (for
  * example a fork) this is a plain build from the repository content.
  */
@@ -19,7 +21,11 @@ const run = (cmd, args) => {
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 
-if (process.env.DATABASE_URL_UNPOOLED) {
+// Preview and production share one Neon database, so only production builds change its schema.
+const preview = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
+if (preview) {
+  console.log(`[db] ${process.env.VERCEL_ENV} build: migrations skipped (they run on production deploys only).`);
+} else if (process.env.DATABASE_URL_UNPOOLED) {
   try {
     await migrate(process.env.DATABASE_URL_UNPOOLED);
   } catch (err) {

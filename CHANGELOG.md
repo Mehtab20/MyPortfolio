@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 2.4.0 — 2026-12-14 — Portfolio 2.0, part 1: hiring and project paths
+
+### Added
+- **Hero:** the statement “I turn complex ideas into working software products.” above the tagline, and two buttons, **Hire me** and **Start a project**, that open the contact form with the right path already picked.
+- **Contact:** visitors pick a job or interview, a freelance project or something else. Freelance adds optional budget and timeline. The type leads the subject (for example “[Freelance project] …”) and budget and timeline follow the message, so the inbox shows them with no database change. Links like `/?inquiry=freelance#contact` pick a path too.
+- **Privacy page** at `/privacy`, linked in the footer and listed in the sitemap.
+- `docs/PROJECT_AUDIT.md`: audit, gaps against the Portfolio 2.0 brief and the plan for the next parts.
+
+### Changed
+- Preview builds no longer run database migrations. Preview and production share one Neon database, so only a production deploy may change its schema.
+
 ## 2.3.0 — 2026-12-11 — Change the admin password
 
 ### Added

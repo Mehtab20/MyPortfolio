@@ -61,6 +61,14 @@ export function pageMeta(path) {
       jsonLd: [personLd()],
     };
   }
+  if (/^\/privacy\/?$/.test(path)) {
+    return {
+      title: `Privacy — ${profile.name}`,
+      description: 'What this portfolio keeps when you visit or send a message, and how to have it removed.',
+      path: '/privacy',
+      jsonLd: [],
+    };
+  }
   return {
     title: HOME_TITLE,
     description: HOME_DESC,
@@ -77,7 +85,7 @@ export function pageMeta(path) {
   };
 }
 
-export const prerenderRoutes = () => ['/', ...work.filter((p) => p.caseStudy).map((p) => `/work/${p.slug}`), '/resume'];
+export const prerenderRoutes = () => ['/', ...work.filter((p) => p.caseStudy).map((p) => `/work/${p.slug}`), '/resume', '/privacy'];
 
 /** Plain-text summary for AI tools (https://llmstxt.org). */
 export function llmsTxt() {
@@ -100,6 +108,6 @@ export function llmsTxt() {
 }
 
 export function sitemapXml() {
-  const urls = prerenderRoutes().map((r) => `  <url><loc>${SITE_URL}${r === '/' ? '/' : r}</loc><changefreq>monthly</changefreq><priority>${r === '/' ? '1.0' : r === '/resume' ? '0.5' : '0.8'}</priority></url>`);
+  const urls = prerenderRoutes().map((r) => `  <url><loc>${SITE_URL}${r === '/' ? '/' : r}</loc><changefreq>monthly</changefreq><priority>${r === '/' ? '1.0' : r === '/resume' ? '0.5' : r === '/privacy' ? '0.2' : '0.8'}</priority></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }

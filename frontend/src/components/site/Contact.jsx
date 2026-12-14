@@ -4,6 +4,15 @@ import SectionHead from './SectionHead';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Three ways in, so a recruiter and a client each get the right questions.
+const INQUIRIES = [
+  { id: 'employment', label: 'A job or interview', hint: 'Roles, internships, interviews' },
+  { id: 'freelance', label: 'A freelance project', hint: 'Build or improve an app or system' },
+  { id: 'general', label: 'Something else', hint: 'Questions, collaboration, feedback' },
+];
+const SUBJECT_HINT = { employment: 'Role and company', freelance: 'What you want built', general: 'What it’s about' };
+const EMPTY = { type: 'general', name: '', email: '', subject: '', message: '', budget: '', timeline: '', company: '' };
+
 // One message per field, written as what to do rather than what went wrong.
 function validate(f) {
   const e = {};
@@ -23,7 +32,15 @@ export default function Contact() {
     startedAt.current = Date.now();
   }, []);
 
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', company: '' });
+  const [form, setForm] = useState(EMPTY);
+  // Hero buttons and links like /?inquiry=freelance#contact pick the path for the visitor.
+  useEffect(() => {
+    const pick = (type) => INQUIRIES.some((i) => i.id === type) && setForm((f) => ({ ...f, type }));
+    pick(new URLSearchParams(window.location.search).get('inquiry'));
+    const onPick = (e) => pick(e.detail);
+    window.addEventListener('portfolio:inquiry', onPick);
+    return () => window.removeEventListener('portfolio:inquiry', onPick);
+  }, []);
   const [state, setState] = useState({ status: 'idle', msg: '' });
   const [errors, setErrors] = useState({});
   const onChange = (e) => {
@@ -50,7 +67,7 @@ export default function Contact() {
     }
     setState({ status: 'sending', msg: '' });
     const done = () => {
-      setForm({ name: '', email: '', subject: '', message: '', company: '' });
+      setForm((f) => ({ ...EMPTY, type: f.type }));
       setState({ status: 'ok', msg: 'Thanks. Your message has been sent, and I’ll reply by email.' });
     };
     // /api/contact emails me and stores the message in the admin inbox.
@@ -58,7 +75,7 @@ export default function Contact() {
       const r = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, startedAt: startedAt.current }),
+        body: JSON.stringify({ ...form, ...(form.type === 'freelance' ? {} : { budget: '', timeline: '' }), startedAt: startedAt.current }),
       });
       if (r.status === 429) {
         setState({ status: 'error', msg: 'Too many messages in a short time. Please try again in a few minutes.' });
@@ -78,7 +95,7 @@ export default function Contact() {
   return (
     <section id="contact" className="s-section" aria-labelledby="contact-title" data-field="0.65">
       <div className="s-container">
-        <SectionHead id="contact-title" eyebrow="Contact" title={['Let’s ', { em: 'talk' }]} subtitle="Have a role, a project or a hard problem? Send a message." />
+        <SectionHead id="contact-title" eyebrow="Contact" title={['Let’s ', { em: 'talk' }]} subtitle="Hiring, or have a project in mind? Pick what fits and I’ll reply by email." />
         <div className="s-contact" data-reveal>
           <form className="s-form" onSubmit={onSubmit} noValidate aria-label="Send a message">
             {/* Spam trap: hidden from people, filled in by bots. */}
@@ -86,6 +103,15 @@ export default function Contact() {
               <label htmlFor="c-company">Company</label>
               <input id="c-company" name="company" tabIndex={-1} autoComplete="off" value={form.company} onChange={onChange} />
             </div>
+            <fieldset className="s-choices">
+              <legend>What is this about?</legend>
+              {INQUIRIES.map((i) => (
+                <label key={i.id} className="s-choice">
+                  <input type="radio" name="type" value={i.id} checked={form.type === i.id} onChange={onChange} />
+                  <span className="s-choice__body"><b>{i.label}</b><span>{i.hint}</span></span>
+                </label>
+              ))}
+            </fieldset>
             <div className="s-form__row">
               <div className="s-field">
                 <label htmlFor="c-name">Name</label>
@@ -100,13 +126,25 @@ export default function Contact() {
             </div>
             <div className="s-field">
               <label htmlFor="c-subject">Subject</label>
-              <input id="c-subject" name="subject" className="s-input" value={form.subject} onChange={onChange} placeholder="Role, project, question…" />
+              <input id="c-subject" name="subject" className="s-input" value={form.subject} onChange={onChange} placeholder={SUBJECT_HINT[form.type]} />
             </div>
             <div className="s-field">
               <label htmlFor="c-message">Message</label>
-              <textarea id="c-message" name="message" className="s-input" required rows={5} value={form.message} onChange={onChange} placeholder="A few lines about what you have in mind." {...fieldProps('message')} />
+              <textarea id="c-message" name="message" className="s-input" required rows={5} value={form.message} onChange={onChange} placeholder={form.type === 'freelance' ? 'What it should do, who uses it and what exists today.' : 'A few lines about what you have in mind.'} {...fieldProps('message')} />
               {fieldError('message')}
             </div>
+            {form.type === 'freelance' && (
+              <div className="s-form__row">
+                <div className="s-field">
+                  <label htmlFor="c-budget">Budget <span className="s-field__opt">(optional)</span></label>
+                  <input id="c-budget" name="budget" className="s-input" maxLength={100} value={form.budget} onChange={onChange} placeholder="A range is fine" />
+                </div>
+                <div className="s-field">
+                  <label htmlFor="c-timeline">Timeline <span className="s-field__opt">(optional)</span></label>
+                  <input id="c-timeline" name="timeline" className="s-input" maxLength={100} value={form.timeline} onChange={onChange} placeholder="For example, 6 weeks" />
+                </div>
+              </div>
+            )}
             <p className={`s-form__status${state.status === 'ok' ? ' s-form__status--ok' : state.status === 'error' ? ' s-form__status--err' : ''}`} role="status" aria-live="polite">
               {state.msg}
             </p>
