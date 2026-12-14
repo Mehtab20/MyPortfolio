@@ -12,6 +12,9 @@ const Resume = lazy(() => import('./pages/Resume'));
 const Admin = lazy(() => import('./admin/AdminApp'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const Projects = lazy(() => import('./pages/Projects'));
+const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
 
 export default function App() {
   return (
@@ -25,6 +28,9 @@ export default function App() {
               <Route path="/work/:slug" element={<CaseStudy />} />
               <Route path="/resume" element={<Resume />} />
               <Route path="/privacy" element={<Privacy />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/about" element={<AboutPage />} />
               <Route path="/admin/*" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

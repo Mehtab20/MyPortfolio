@@ -19,7 +19,7 @@ const errors = [];
 const read = (p) => fs.readFileSync(path.join(dist, p), 'utf8');
 const textOf = (html) => (html.split('<div id="root">')[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-const routes = { 'index.html': 'Mehtab Akbar', 'resume/index.html': 'Experience', 'work/mehzu-ai/index.html': 'MehZu AI', 'work/medref/index.html': 'MedRef', 'work/gohar-hms/index.html': 'Gohar' };
+const routes = { 'index.html': 'Mehtab Akbar', 'resume/index.html': 'Experience', 'work/mehzu-ai/index.html': 'MehZu AI', 'work/medref/index.html': 'MedRef', 'work/gohar-hms/index.html': 'Gohar', 'projects/index.html': 'All projects', 'services/index.html': 'How a project', 'about/index.html': 'Skills by' };
 for (const [file, must] of Object.entries(routes)) {
   if (!fs.existsSync(path.join(dist, file))) { errors.push(`missing ${file}`); continue; }
   const html = read(file);

@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 2.6.0 — 2026-12-14 — Portfolio 2.0, part 3: Projects, Services and About pages
+
+### Added
+- **/projects:** every project with its status and stack, filterable by any technology used in two or more projects. Linked from the home page's Work section and the footer.
+- **/services:** the services list, how a project runs in four steps (no prices or delivery promises), links to the case studies as evidence, and a **Start a project** button that opens the freelance inquiry.
+- **/about:** the about section, every skill group (learning groups marked), experience and education, with résumé download and **Talk about a role**.
+- All three are pre-rendered with their own title, description and canonical, listed in the sitemap and checked by `check-build`. No new tables or API changes.
+
 ## 2.5.0 — 2026-12-14 — Portfolio 2.0, part 2: lead pipeline
 
 ### Added

@@ -61,6 +61,30 @@ export function pageMeta(path) {
       jsonLd: [personLd()],
     };
   }
+  if (/^\/projects\/?$/.test(path)) {
+    return {
+      title: `Projects — ${profile.name}`,
+      description: `All projects by ${profile.name}, with their status, technologies and case studies.`,
+      path: '/projects',
+      jsonLd: [personLd()],
+    };
+  }
+  if (/^\/services\/?$/.test(path)) {
+    return {
+      title: `Services — ${profile.name}`,
+      description: `What ${profile.name} builds for clients, the projects that show it, and how a project runs.`,
+      path: '/services',
+      jsonLd: [personLd()],
+    };
+  }
+  if (/^\/about\/?$/.test(path)) {
+    return {
+      title: `About — ${profile.name}`,
+      description: `${profile.name}: ${profile.positioning.join(', ')}. Background, skills by area, experience and education.`,
+      path: '/about',
+      jsonLd: [personLd()],
+    };
+  }
   if (/^\/privacy\/?$/.test(path)) {
     return {
       title: `Privacy — ${profile.name}`,
@@ -85,7 +109,7 @@ export function pageMeta(path) {
   };
 }
 
-export const prerenderRoutes = () => ['/', ...work.filter((p) => p.caseStudy).map((p) => `/work/${p.slug}`), '/resume', '/privacy'];
+export const prerenderRoutes = () => ['/', ...work.filter((p) => p.caseStudy).map((p) => `/work/${p.slug}`), '/projects', '/services', '/about', '/resume', '/privacy'];
 
 /** Plain-text summary for AI tools (https://llmstxt.org). */
 export function llmsTxt() {

@@ -78,6 +78,7 @@ export default function Work() {
         <div className="s-projects">
           {list.map((p, i) => <ProjectCard key={p.slug} p={p} i={i} />)}
         </div>
+        <p className="s-page__next"><Link to="/projects">All projects, filtered by technology →</Link></p>
       </div>
     </section>
   );

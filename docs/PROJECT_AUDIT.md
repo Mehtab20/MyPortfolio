@@ -45,7 +45,7 @@ Database: tables `content` (jsonb per item: profile, about, projects, experience
 
 1. **2.4.0 (this branch):** hero statement and CTAs, inquiry paths, privacy page, preview-safe builds.
 2. **2.5.0 Lead pipeline:** migration 006 adds `type`, `budget`, `timeline`, `status`, `notes` to `messages`; inbox gets a status filter and notes. Migration applies only on the production deploy.
-3. **2.6.0 Pages:** `/projects` with technology filter, `/services` with deliverables and evidence, `/about` (skills grouped by area, education, experience). Same content collections, no new tables.
+3. **2.6.0 Pages (done):** `/projects` with technology filter, `/services` with deliverables and evidence, `/about` (skills grouped by area, education, experience). Same content collections, no new tables.
 4. **2.7.0 Admin settings:** availability for work, résumé versions (uses existing `media` table pattern).
 5. **Then:** production Lighthouse run, docs refresh.
 
