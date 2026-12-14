@@ -228,6 +228,8 @@ export const api = {
   messages: {
     list: read('messages', ({ archived }) => ({ archived: String(Boolean(archived)) })),
     update: write('message-update'),
+    setStatus: write('message-status'),
+    setNotes: write('message-notes'),
     remove: write('message-remove'),
   },
   errors: {

@@ -111,7 +111,16 @@ async function sendEmail(m) {
 
 async function storeMessage(m) {
   if (!dbConfigured()) return { skipped: true };
-  await query('insert into messages (name, email, subject, message) values ($1, $2, $3, $4)', [m.name, m.email, m.subject, m.message]);
+  try {
+    await query(
+      'insert into messages (name, email, subject, message, type, budget, timeline) values ($1, $2, $3, $4, $5, $6, $7)',
+      [m.name, m.email, m.subject, m.message, m.type, m.budget, m.timeline],
+    );
+  } catch (err) {
+    // Before migration 006 the lead columns don't exist; the subject and message still carry them.
+    if (err?.code !== '42703') throw err;
+    await query('insert into messages (name, email, subject, message) values ($1, $2, $3, $4)', [m.name, m.email, m.subject, m.message]);
+  }
   return { stored: true };
 }
 

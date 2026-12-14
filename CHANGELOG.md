@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): **major** for a redesign or a removed page, **minor** for a new feature or section, **patch** for fixes and content. Every PR that changes the site bumps `frontend/package.json` and adds an entry here; CI checks the two match (`scripts/check-version.mjs`).
 
+## 2.5.0 — 2026-12-14 — Portfolio 2.0, part 2: lead pipeline
+
+### Added
+- **Admin → Messages:** each message is a lead with a stage: New, Reviewing, Qualified, Contacted, Proposal, Won or Lost. Change the stage from the message, filter the list by stage, keep private notes, and see when each stage was set. List rows show the inquiry type (Job, Project, General) and the stage.
+- Migration 006 adds `type`, `budget`, `timeline`, `status`, `notes` and `status_at` to `messages` and a `message_events` table for stage history. Additive only; existing messages start as New, and messages from 2.4.0 get their type from the subject.
+- Contact messages now store type, budget and timeline in their own columns. Until migration 006 has run (for example on a preview), the form and the inbox fall back to the 2.4.0 behaviour.
+
 ## 2.4.0 — 2026-12-14 — Portfolio 2.0, part 1: hiring and project paths
 
 ### Added

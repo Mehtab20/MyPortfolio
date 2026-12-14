@@ -201,6 +201,23 @@ describe('database and server functions', { skip }, () => {
       assert.equal((await get('overview')).json.unread, 3);
       await post('message-remove', { id: inbox[2]._id });
       assert.equal((await get('messages')).json.length, 3);
+
+      // Lead pipeline: new by default, status changes are recorded once, notes saved, bad input refused.
+      const lead = (await get('messages')).json[0];
+      assert.equal(lead.status, 'new');
+      assert.equal(lead.type, 'general');
+      assert.deepEqual(lead.events, []);
+      assert.equal((await post('message-status', { id: lead._id, status: 'qualified' })).status, 200);
+      await post('message-status', { id: lead._id, status: 'qualified' });
+      await post('message-notes', { id: lead._id, notes: 'Call on Monday' });
+      const after = (await get('messages')).json.find((m) => m._id === lead._id);
+      assert.equal(after.status, 'qualified');
+      assert.equal(after.notes, 'Call on Monday');
+      assert.equal(after.events.length, 1, 'unchanged status is not recorded twice');
+      assert.ok(after.statusAt > 0);
+      assert.equal((await post('message-status', { id: lead._id, status: 'hired' })).status, 400);
+      assert.equal((await post('message-notes', { id: lead._id, notes: 'x'.repeat(5001) })).status, 400);
+      assert.equal((await post('message-status', { id: lead._id, status: 'won' }, userToken)).status, 403);
     } finally {
       globalThis.fetch = realFetch;
     }

@@ -309,3 +309,12 @@ a.adm-stat:hover { border-color: var(--s-accent); }
 .adm-account { display: grid; gap: 14px; max-width: 480px; }
 .adm-account h2 { margin: 0; font-size: 18px; }
 .adm-account .adm-check { min-height: 44px; font-weight: 500; }
+
+/* Lead pipeline */
+.adm-lead { display: grid; gap: 12px; margin: 16px 0; padding-top: 14px; border-top: 1px solid var(--s-line); }
+.adm-lead__filter { max-width: 260px; margin-bottom: 12px; }
+.adm-lead__history { margin: 0; padding-left: 18px; font-size: 13px; color: var(--s-text-2); }
+.adm-msgrow small .adm-pill { font-size: 11px; padding: 1px 8px; }
+.adm-pill--new, .adm-pill--reviewing { background: var(--adm-draft-bg); color: var(--adm-draft); }
+.adm-pill--qualified, .adm-pill--contacted, .adm-pill--proposal, .adm-pill--won { background: var(--s-accent-soft); color: var(--s-accent); }
+.adm-pill--lost { background: var(--s-raised); color: var(--s-text-2); }

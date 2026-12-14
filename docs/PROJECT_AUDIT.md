@@ -34,7 +34,7 @@ Database: tables `content` (jsonb per item: profile, about, projects, experience
 | Privacy page, sitemap entry | Done in 2.4.0 |
 | Dedicated `/about`, `/skills`, `/projects` (with filters), `/services`, `/experience`, `/contact` pages | Missing — home sections only |
 | Services: deliverables, workflow, suitable client, evidence | Partial — 4 services with short text |
-| Lead pipeline NEW → REVIEWING → QUALIFIED → CONTACTED → PROPOSAL → WON / LOST, notes | Missing — inbox has read/archived only (needs migration 006) |
+| Lead pipeline NEW → REVIEWING → QUALIFIED → CONTACTED → PROPOSAL → WON / LOST, notes | Done in 2.5.0 (migration 006; runs on the production deploy) |
 | Availability for work, set in admin | Missing |
 | Résumé versions in admin | Missing — `public/resume.pdf` is fixed |
 | Testimonials | Not built; only worth adding once real, authorized ones exist |

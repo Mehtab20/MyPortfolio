@@ -20,6 +20,7 @@ const SIGNATURES = {
   'image/jpeg': (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   'image/png': (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
 };
+const STATUSES = ['new', 'reviewing', 'qualified', 'contacted', 'proposal', 'won', 'lost'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 class BadRequest extends Error {}
@@ -75,11 +76,29 @@ const READS = {
   },
 
   async messages(q) {
-    const rows = await query(
-      'select id, name, email, subject, message, created_at, read, archived from messages where archived = $1 order by created_at desc limit 200',
-      [q.get('archived') === 'true'],
-    );
-    return rows.map(({ id: _id, created_at, ...m }) => ({ _id, ...m, createdAt: ms(created_at) }));
+    const archived = q.get('archived') === 'true';
+    let rows;
+    try {
+      rows = await query(
+        `select m.id, m.name, m.email, m.subject, m.message, m.created_at, m.read, m.archived,
+                m.type, m.budget, m.timeline, m.status, m.notes, m.status_at,
+                coalesce((select json_agg(json_build_object('status', e.status, 'at', e.at) order by e.at)
+                          from message_events e where e.message_id = m.id), '[]') as events
+         from messages m where m.archived = $1 order by m.created_at desc limit 200`,
+        [archived],
+      );
+    } catch (err) {
+      // Database not migrated to 006 yet (for example a preview): the plain inbox still works.
+      if (err?.code !== '42703' && err?.code !== '42P01') throw err;
+      rows = await query(
+        'select id, name, email, subject, message, created_at, read, archived from messages where archived = $1 order by created_at desc limit 200',
+        [archived],
+      );
+    }
+    return rows.map(({ id: _id, created_at, status_at, events, ...m }) => ({
+      _id, ...m, createdAt: ms(created_at),
+      ...(m.status ? { statusAt: ms(status_at), events: (events || []).map((e) => ({ status: e.status, at: ms(e.at) })) } : {}),
+    }));
   },
 
   async errors() {
@@ -104,6 +123,20 @@ const WRITES = {
     const read = typeof b.read === 'boolean' ? b.read : null;
     const archived = typeof b.archived === 'boolean' ? b.archived : null;
     return query('update messages set read = coalesce($2, read), archived = coalesce($3, archived) where id = $1', [id(b.id), read, archived]);
+  },
+  'message-status': async (b) => {
+    if (!STATUSES.includes(b.status)) throw new BadRequest('Unknown status');
+    // Change the status and record it in one statement; nothing is recorded when it is unchanged.
+    await query(
+      `with u as (update messages set status = $2, status_at = now() where id = $1 and status <> $2 returning id)
+       insert into message_events (message_id, status) select id, $2 from u`,
+      [id(b.id), b.status],
+    );
+    return null;
+  },
+  'message-notes': (b) => {
+    if (typeof b.notes !== 'string' || b.notes.length > 5000) throw new BadRequest('Notes can be up to 5,000 characters.');
+    return query('update messages set notes = $2 where id = $1', [id(b.id), b.notes]);
   },
   'message-remove': (b) => query('delete from messages where id = $1', [id(b.id)]),
   'errors-clear': () => query('delete from client_errors'),
