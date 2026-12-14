@@ -12,7 +12,7 @@ export default function SiteFooter() {
       <div className="s-container s-footer__grid">
         <p>© {new Date().getFullYear()} {profile.name}</p>
         <ul className="s-footer__links">
-          {NAV_ITEMS.map((n) => (
+          {NAV_ITEMS.filter((n) => n.id !== 'about' && n.id !== 'services').map((n) => (
             <li key={n.id}><a href={`/#${n.id}`} onClick={(e) => goTo(e, n.id)}>{n.label}</a></li>
           ))}
           <li><Link to="/projects">All projects</Link></li>
